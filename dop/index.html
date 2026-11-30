@@ -12,12 +12,12 @@
 <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 /* VOICE occasion: a studio site, calm and precise, all white
-   IDEA the O of the DOP mark as a molecule: a pale honeycomb network that carries soft light to the logo
-   PICTURE WebGL network behind; the vector logo appears in the centre, catches one star of light, then sinks back blurred
+   IDEA the O of the DOP mark as a real object in a white, misty landscape
+   PICTURE WebGL: the O of the mark drawn as wireframe, lit into a solid 3D object in white fog, one star of light, then it sinks into the fog
    COLOUR white ground, near-black ink, one cool light blue for the travelling light
    TYPE Chakra Petch everywhere: cut corners like the DOP letters
    LAYOUT hero centred over the sunken logo; sections in one 1240px column, projects as a swipeable slider */
-:root{color-scheme:light;--bg:#ffffff;--soft:#f5f7f9;--line:#e5e9ee;--line2:#d2d8df;--ink:#0c0e11;--muted:#5a6370;--light:#1aa6d6;--font:"Chakra Petch","Segoe UI",system-ui,sans-serif;--wm:.22}
+:root{color-scheme:light;--bg:#ffffff;--soft:#f5f7f9;--line:#e5e9ee;--line2:#d2d8df;--ink:#0c0e11;--muted:#5a6370;--light:#1aa6d6;--font:"Chakra Petch","Segoe UI",system-ui,sans-serif}
 *{box-sizing:border-box;min-width:0}
 html{scroll-behavior:smooth;background:var(--bg)}
 html.intro{overflow:hidden}
@@ -28,18 +28,10 @@ h3{font-size:21px;line-height:1.2}
 p{margin:0}
 a{color:inherit}
 img{max-width:100%;display:block}
-.sky{position:fixed;inset:0;z-index:0;background:radial-gradient(120% 90% at 50% 45%,#ffffff 0,#ffffff 38%,#eef1f4 100%)}
-#scene{position:fixed;inset:0;width:100%;height:100%;z-index:0;display:block}
-.stage{position:fixed;inset:0;z-index:1;display:grid;place-items:center;pointer-events:none}
-.mark{position:relative;width:min(560px,74vw);opacity:0;filter:blur(18px);transform:scale(.94);transition:opacity 1.6s ease,filter 1.6s ease,transform 1.9s cubic-bezier(.2,.8,.2,1)}
-.mark>img{width:100%;height:auto;filter:drop-shadow(0 26px 34px rgba(12,14,17,.2)) drop-shadow(0 4px 7px rgba(12,14,17,.16))}
-.logo-in .mark{opacity:1;filter:blur(0);transform:scale(1)}
-.logo-back .mark{opacity:var(--wm);filter:blur(10px);transform:scale(.86);transition:opacity 1.6s ease,filter 1.6s ease,transform 1.8s cubic-bezier(.2,.8,.2,1)}
-.settled .mark{transition:none}
-.glint{position:absolute;left:70%;top:27.5%;width:46px;height:46px;margin:-23px 0 0 -23px;opacity:0;transform:scale(0)}
-.glint svg{width:100%;height:100%;overflow:visible;filter:drop-shadow(0 0 5px #8fe2ff) drop-shadow(0 0 14px rgba(26,166,214,.75))}
-.glint-on .glint{animation:twinkle 1s ease-in-out forwards}
-@keyframes twinkle{0%{opacity:0;transform:scale(0) rotate(-35deg)}45%{opacity:1;transform:scale(1) rotate(0)}100%{opacity:0;transform:scale(0) rotate(35deg)}}
+#scene{position:fixed;inset:0;width:100%;height:100%;z-index:0;display:block;background:#e6eaee}
+.hero::before{content:"";position:absolute;inset:0;background:radial-gradient(60% 55% at 50% 50%,rgba(240,243,246,.75),rgba(240,243,246,0) 75%);opacity:0;transition:opacity 1.2s ease;pointer-events:none}
+.show-text .hero::before{opacity:1}
+.hero .copy{position:relative}
 main,footer{position:relative;z-index:2}
 .wrap{max-width:1240px;margin-inline:auto}
 .band{padding-block:clamp(72px,9vw,128px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
@@ -198,17 +190,10 @@ footer{border-top:1px solid var(--line);background:#fff}
 
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}html{scroll-behavior:auto}.slides{scroll-behavior:auto}}
 </style>
-<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 </head>
 <body>
-<div class="sky" aria-hidden="true"></div>
 <canvas id="scene" aria-hidden="true"></canvas>
-<div class="stage" aria-hidden="true">
-  <div class="mark">
-    <img src="assets/dop-logo.svg" alt="" width="399" height="195">
-    <span class="glint"><svg viewBox="0 0 24 24"><path fill="#fff" d="M12 0C12.6 7 17 11.4 24 12C17 12.6 12.6 17 12 24C11.4 17 7 12.6 0 12C7 11.4 11.4 7 12 0Z"/><circle cx="12" cy="12" r="1.6" fill="#fff"/></svg></span>
-  </div>
-</div>
 <button class="skip" id="skip" type="button">Intro überspringen</button>
 
 <header class="nav" id="nav">
@@ -374,33 +359,24 @@ footer{border-top:1px solid var(--line);background:#fff}
   const mail = document.getElementById('mail-link');
   mail.textContent = CONTACT_EMAIL; mail.href = 'mailto:' + CONTACT_EMAIL;
 
-  /* ---------- intro: logo appears, one small star, logo sinks back, text comes forward ---------- */
+  /* ---------- intro timeline (the 3D scene reads DOP.t0 and plays in step) ---------- */
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const ARRIVE = 2400; // ms: when the light reaches the logo (the WebGL module uses the same value)
-  const steps = [[450, 'logo-in'], [ARRIVE, 'glint-on'], [ARRIVE + 1000, 'logo-back'], [ARRIVE + 1500, 'show-text'], [ARRIVE + 2200, 'show-nav'], [ARRIVE + 2900, 'settled']];
-  window.DOP = { t0: performance.now(), arrive: ARRIVE / 1000, end: (ARRIVE + 2200) / 1000, skipped: false };
+  const TEXT = 4800, NAV = 5500;
+  window.DOP = { t0: performance.now(), end: NAV / 1000, skipped: false };
   const timers = [];
-  const finish = () => {
-    timers.forEach(clearTimeout);
-    root.classList.add('logo-in', 'logo-back', 'show-text', 'show-nav', 'settled');
-    root.classList.remove('intro'); DOP.skipped = true;
-  };
+  const finish = () => { timers.forEach(clearTimeout); root.classList.add('show-text', 'show-nav'); root.classList.remove('intro'); DOP.skipped = true; };
   if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
   if (reduce || location.hash.length > 1) finish();
   else {
     scrollTo(0, 0);
-    steps.forEach(([ms, c]) => timers.push(setTimeout(() => { root.classList.add(c); if (c === 'show-nav') root.classList.remove('intro'); }, ms)));
+    timers.push(setTimeout(() => root.classList.add('show-text'), TEXT));
+    timers.push(setTimeout(() => { root.classList.add('show-nav'); root.classList.remove('intro'); }, NAV));
   }
   document.getElementById('skip').addEventListener('click', finish);
   addEventListener('keydown', e => { if (e.key === 'Escape' && root.classList.contains('intro')) finish(); });
 
-  // the sunken logo fades further as the page scrolls
   const nav = document.getElementById('nav');
-  const onScroll = () => {
-    nav.classList.toggle('solid', scrollY > 40);
-    const p = Math.min(1, scrollY / innerHeight);
-    root.style.setProperty('--wm', (0.22 * (1 - 0.6 * p)).toFixed(3));
-  };
+  const onScroll = () => nav.classList.toggle('solid', scrollY > 40);
   addEventListener('scroll', onScroll, { passive: true }); onScroll();
 
   const menu = document.getElementById('menu'), sheet = document.getElementById('sheet');
@@ -461,164 +437,6 @@ footer{border-top:1px solid var(--line);background:#fff}
 }
 </script>
 
-<script type="module">
-import * as THREE from 'three';
-
-/* A pale honeycomb network built from the O hexagon. Soft light travels along it,
-   reaches the logo in the centre at DOP.arrive, then drifts on quietly. */
-const DOP = window.DOP;
-const canvas = document.getElementById('scene');
-let renderer;
-try { renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true }); } catch (e) { canvas.remove(); throw e; }
-const PR = Math.min(devicePixelRatio || 1, 2);
-renderer.setPixelRatio(PR);
-renderer.setClearColor(0x000000, 0);
-
-const scene = new THREE.Scene();
-scene.fog = new THREE.Fog(0xffffff, 13, 34);
-const camera = new THREE.PerspectiveCamera(40, innerWidth / innerHeight, 0.1, 100);
-camera.position.set(0, 0, 14);
-
-let seed = 20261130;
-const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647;
-const BASE = new THREE.Color(0xb9c2cc), LIGHT = new THREE.Color(0x1aa6d6), WHITE = new THREE.Color(0xffffff);
-
-const LZ = -6, S = 0.95, HW = 22, HH = 14;
-const lattice = new THREE.Group(); lattice.position.z = LZ; scene.add(lattice);
-const nodes = [], nodeIdx = new Map(), adj = [], edges = [], edgeIdx = new Map(), centerNodes = [], motif = [];
-const addNode = (x, y) => {
-  const k = Math.round(x * 50) + ',' + Math.round(y * 50);
-  if (nodeIdx.has(k)) return nodeIdx.get(k);
-  nodes.push({ x, y, z: (rnd() - 0.5) * 1.6, big: rnd() < 0.15, e: 0 });
-  adj.push([]); nodeIdx.set(k, nodes.length - 1); return nodes.length - 1;
-};
-for (let r = -12; r <= 12; r++) for (let q = -20; q <= 20; q++) {
-  const cx = S * Math.sqrt(3) * (q + r / 2), cy = S * 1.5 * r;
-  if (Math.abs(cx) > HW || Math.abs(cy) > HH) continue;
-  const ids = [];
-  for (let k = 0; k < 6; k++) { const a = Math.PI / 6 + k * Math.PI / 3; ids.push(addNode(cx + S * Math.cos(a), cy + S * Math.sin(a))); }
-  if (q === 0 && r === 0) centerNodes.push(...ids);
-  for (let k = 0; k < 6; k++) {
-    const a = ids[k], b = ids[(k + 1) % 6], ek = a < b ? a + '-' + b : b + '-' + a;
-    if (edgeIdx.has(ek)) continue;
-    if (Math.hypot(cx, cy) > 3 && rnd() < 0.2) { edgeIdx.set(ek, -1); continue; }
-    edgeIdx.set(ek, edges.length); edges.push({ a, b, e: 0 }); adj[a].push(b); adj[b].push(a);
-  }
-  if (Math.hypot(cx, cy) > 4 && rnd() < 0.07) motif.push([cx, cy]);
-}
-const edgeOf = (a, b) => edgeIdx.get(a < b ? a + '-' + b : b + '-' + a);
-
-const ePos = new Float32Array(edges.length * 6), eCol = new Float32Array(edges.length * 6);
-edges.forEach((e, i) => { const A = nodes[e.a], B = nodes[e.b]; ePos.set([A.x, A.y, A.z, B.x, B.y, B.z], i * 6); });
-const eGeo = new THREE.BufferGeometry();
-eGeo.setAttribute('position', new THREE.BufferAttribute(ePos, 3));
-eGeo.setAttribute('color', new THREE.BufferAttribute(eCol, 3).setUsage(THREE.DynamicDrawUsage));
-lattice.add(new THREE.LineSegments(eGeo, new THREE.LineBasicMaterial({ vertexColors: true })));
-
-// the O's three capsules repeated in a few cells
-const mPos = [];
-motif.forEach(([cx, cy]) => { for (let k = 0; k < 3; k++) {
-  const t = k * 2 * Math.PI / 3, rc = 0.39 * S, h = 0.25 * S, px = cx + rc * Math.cos(t), py = cy + rc * Math.sin(t), dx = -Math.sin(t) * h, dy = Math.cos(t) * h;
-  mPos.push(px - dx, py - dy, 0, px + dx, py + dy, 0);
-} });
-const mGeo = new THREE.BufferGeometry(); mGeo.setAttribute('position', new THREE.Float32BufferAttribute(mPos, 3));
-const mMat = new THREE.LineBasicMaterial({ color: 0xb9c2cc, transparent: true, opacity: 0 });
-lattice.add(new THREE.LineSegments(mGeo, mMat));
-
-const dotMat = (color, glow) => new THREE.ShaderMaterial({
-  transparent: true, depthWrite: false,
-  uniforms: { uScale: { value: 60 * PR }, uFade: { value: 0 }, uBase: { value: new THREE.Color(color) }, uHot: { value: LIGHT.clone() }, uGlow: { value: glow } },
-  vertexShader: `attribute float aSize; attribute float aE; uniform float uScale; varying float vE;
-    void main(){ vE=aE; vec4 mv=modelViewMatrix*vec4(position,1.); gl_PointSize=aSize*(1.+aE*1.2)*uScale/(-mv.z); gl_Position=projectionMatrix*mv; }`,
-  fragmentShader: `uniform vec3 uBase; uniform vec3 uHot; uniform float uFade; uniform float uGlow; varying float vE;
-    void main(){ float d=length(gl_PointCoord-.5); if(d>.5) discard;
-      float core=smoothstep(.22,.12,d), halo=pow(smoothstep(.5,0.,d),2.)*uGlow;
-      vec3 col=mix(uBase,uHot,clamp(vE,0.,1.));
-      gl_FragColor=vec4(col, uFade*max(core,halo*.55)); }`
-});
-const nPos = new Float32Array(nodes.length * 3), nSize = new Float32Array(nodes.length), nE = new Float32Array(nodes.length);
-nodes.forEach((n, i) => { nPos.set([n.x, n.y, n.z], i * 3); nSize[i] = n.big ? 1.9 : 1.1; });
-const nGeo = new THREE.BufferGeometry();
-nGeo.setAttribute('position', new THREE.BufferAttribute(nPos, 3));
-nGeo.setAttribute('aSize', new THREE.BufferAttribute(nSize, 1));
-nGeo.setAttribute('aE', new THREE.BufferAttribute(nE, 1).setUsage(THREE.DynamicDrawUsage));
-const nMat = dotMat(0xa7b1bc, 0.4);
-lattice.add(new THREE.Points(nGeo, nMat));
-
-// travelling lights
-const MAXP = 200;
-const hPos = new Float32Array(MAXP * 3);
-const hGeo = new THREE.BufferGeometry();
-hGeo.setAttribute('position', new THREE.BufferAttribute(hPos, 3).setUsage(THREE.DynamicDrawUsage));
-hGeo.setAttribute('aSize', new THREE.BufferAttribute(new Float32Array(MAXP).fill(3.2), 1));
-hGeo.setAttribute('aE', new THREE.BufferAttribute(new Float32Array(MAXP).fill(1), 1));
-const hMat = dotMat(0x1aa6d6, 1); hMat.uniforms.uFade.value = 1;
-lattice.add(new THREE.Points(hGeo, hMat));
-
-const dist = new Int32Array(nodes.length).fill(-1), queue = [...centerNodes];
-centerNodes.forEach(i => dist[i] = 0);
-for (let qi = 0; qi < queue.length; qi++) { const a = queue[qi]; adj[a].forEach(b => { if (dist[b] < 0) { dist[b] = dist[a] + 1; queue.push(b); } }); }
-const pathToCenter = s => { const p = [s]; let c = s; while (dist[c] > 0) { const nx = adj[c].filter(b => dist[b] === dist[c] - 1); c = nx[Math.floor(Math.random() * nx.length)]; p.push(c); } return p; };
-const randomWalk = (s, n) => { const p = [s]; let prev = -1, c = s; for (let i = 0; i < n; i++) { const nx = adj[c].filter(b => b !== prev); if (!nx.length) break; prev = c; c = nx[Math.floor(Math.random() * nx.length)]; p.push(c); } return p; };
-
-const SPEED = 6, pulses = [], scheduled = [];
-nodes.forEach((n, i) => { if (dist[i] >= 4 && dist[i] <= 13 && rnd() < 0.1) scheduled.push({ at: Math.max(0.2, DOP.arrive - dist[i] / SPEED - rnd() * 0.1), node: i }); });
-scheduled.sort((a, b) => a.at - b.at);
-
-const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
-const smooth = (a, b, t) => { const x = clamp((t - a) / (b - a)); return x * x * (3 - 2 * x); };
-let mx = 0, my = 0, tmx = 0, tmy = 0, pointer = null;
-addEventListener('pointermove', e => { tmx = e.clientX / innerWidth * 2 - 1; tmy = -(e.clientY / innerHeight * 2 - 1); pointer = [e.clientX, e.clientY]; }, { passive: true });
-const ray = new THREE.Raycaster(), plane = new THREE.Plane(new THREE.Vector3(0, 0, 1), -LZ), hit = new THREE.Vector3(), ndc = new THREE.Vector2();
-let nextAmbient = 0, last = performance.now();
-const tmp = new THREE.Color();
-
-function frame(now) {
-  const dt = Math.min((now - last) / 1000, 0.05); last = now;
-  const T = DOP.skipped ? 99 : (now - DOP.t0) / 1000;
-  mx += (tmx - mx) * 0.04; my += (tmy - my) * 0.04;
-  const p = clamp(scrollY / innerHeight);
-
-  while (scheduled.length && scheduled[0].at <= T && T < DOP.arrive + 0.3) { const s = scheduled.shift(); pulses.push({ path: pathToCenter(s.node), i: 0, t: 0, v: SPEED }); }
-  if (T > DOP.end && now / 1000 > nextAmbient && pulses.length < 26) {
-    nextAmbient = now / 1000 + 0.3;
-    pulses.push({ path: randomWalk(Math.floor(Math.random() * nodes.length), 6 + Math.floor(Math.random() * 8)), i: 0, t: 0, v: 1.8 + Math.random() * 1.4 });
-  }
-  let hc = 0;
-  for (let k = pulses.length - 1; k >= 0; k--) {
-    const P = pulses[k]; P.t += dt * P.v;
-    while (P.t >= 1 && P.i < P.path.length - 1) { P.t -= 1; const ei = edgeOf(P.path[P.i], P.path[P.i + 1]); if (ei >= 0) edges[ei].e = 1; P.i++; nodes[P.path[P.i]].e = 1; }
-    if (P.i >= P.path.length - 1) { pulses.splice(k, 1); continue; }
-    if (hc < MAXP) { const A = nodes[P.path[P.i]], B = nodes[P.path[P.i + 1]];
-      hPos[hc * 3] = A.x + (B.x - A.x) * P.t; hPos[hc * 3 + 1] = A.y + (B.y - A.y) * P.t; hPos[hc * 3 + 2] = A.z + (B.z - A.z) * P.t; hc++; }
-  }
-  hGeo.setDrawRange(0, hc); hGeo.attributes.position.needsUpdate = true;
-
-  let px = 1e9, py = 1e9;
-  if (pointer && T > DOP.end) { ndc.set(pointer[0] / innerWidth * 2 - 1, -(pointer[1] / innerHeight * 2 - 1)); ray.setFromCamera(ndc, camera);
-    if (ray.ray.intersectPlane(plane, hit)) { px = hit.x - lattice.position.x; py = hit.y - lattice.position.y; } }
-
-  const fade = smooth(0, 1.4, T) * (1 - 0.35 * p), decay = Math.exp(-dt * 1.6);
-  for (let i = 0; i < nodes.length; i++) { const n = nodes[i]; n.e *= decay;
-    if (px < 1e8) { const d = Math.hypot(n.x - px, n.y - py); if (d < 1.8) n.e = Math.max(n.e, (1 - d / 1.8) * 0.6); }
-    nE[i] = n.e; }
-  nGeo.attributes.aE.needsUpdate = true; nMat.uniforms.uFade.value = fade;
-  for (let i = 0; i < edges.length; i++) { const e = edges[i]; e.e *= decay;
-    tmp.copy(BASE).lerp(LIGHT, e.e * 0.8).lerp(WHITE, 1 - fade);
-    const o = i * 6; eCol[o] = eCol[o + 3] = tmp.r; eCol[o + 1] = eCol[o + 4] = tmp.g; eCol[o + 2] = eCol[o + 5] = tmp.b; }
-  eGeo.attributes.color.needsUpdate = true;
-  mMat.opacity = 0.8 * fade;
-
-  lattice.rotation.x = my * 0.05 - 0.06 + Math.sin(now / 9000) * 0.02;
-  lattice.rotation.y = mx * 0.07 + Math.cos(now / 11000) * 0.03;
-  lattice.position.y = scrollY * 0.003;
-  camera.position.x = mx * 0.3; camera.position.y = my * 0.2; camera.lookAt(0, 0, 0);
-  renderer.render(scene, camera);
-  requestAnimationFrame(frame);
-}
-function resize() { camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); renderer.setSize(innerWidth, innerHeight, false); }
-addEventListener('resize', resize); resize();
-requestAnimationFrame(frame);
-</script>
+<script type="module" src="scene.js"></script>
 </body>
 </html>
