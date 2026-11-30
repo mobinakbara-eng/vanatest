@@ -4,7 +4,6 @@
    0.3  wireframe of the O is drawn, a thin network of lines appears around it
    1.2  a band of light runs over the O from top to bottom and leaves it solid
    2.3  fog, snowy ground and mist form around it, the lines fade
-   3.3  one small star shines on a corner for one second
    4.2  the O sinks back into the fog; the page text comes in front of it */
 import * as THREE from 'three';
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
@@ -85,7 +84,7 @@ const R = 2, RIN = R * 0.68, DEPTH = 0.62;
 const O = new THREE.Group(), spin = new THREE.Group();
 O.add(spin); scene.add(O);
 
-const shared = { uCut: { value: 4 }, uGlow: { value: 1.4 }, uCol: { value: new THREE.Color(1.0, 1.0, 1.0) } };
+const shared = { uCut: { value: 4 }, uGlow: { value: 0.35 }, uCol: { value: new THREE.Color(1.0, 1.0, 1.0) } };
 const objMat = new THREE.MeshPhysicalMaterial({
   color: 0xf3f6f9, roughness: 0.32, metalness: 0, clearcoat: 0.75, clearcoatRoughness: 0.22,
   sheen: 0.6, sheenRoughness: 0.45, sheenColor: new THREE.Color(0xd9e7f2), envMapIntensity: 0.75
@@ -129,7 +128,7 @@ for (let k = 0; k < 3; k++) {
   pushEdges(new THREE.WireframeGeometry(new THREE.CapsuleGeometry(w / 2, len - w, 2, 8)), m.matrix);
 }
 const wireGeo = new THREE.BufferGeometry(); wireGeo.setAttribute('position', new THREE.Float32BufferAttribute(wirePos, 3));
-const wireMat = new THREE.LineBasicMaterial({ color: new THREE.Color(1.7, 1.8, 1.9), transparent: true, opacity: 0, fog: false, depthWrite: false });
+const wireMat = new THREE.LineBasicMaterial({ color: new THREE.Color(1.05, 1.08, 1.1), transparent: true, opacity: 0, fog: false, depthWrite: false });
 const wire = new THREE.LineSegments(wireGeo, wireMat); spin.add(wire);
 const WSEG = wirePos.length / 3;
 
@@ -146,7 +145,7 @@ netPts.forEach((p, i) => {
     .forEach(([j]) => { const key = i < j ? i + '-' + j : j + '-' + i; if (seen.has(key)) return; seen.add(key); netPos.push(p.x, p.y, p.z, netPts[j].x, netPts[j].y, netPts[j].z); });
 });
 const netGeo = new THREE.BufferGeometry(); netGeo.setAttribute('position', new THREE.Float32BufferAttribute(netPos, 3));
-const netMat = new THREE.LineBasicMaterial({ color: new THREE.Color(1.5, 1.55, 1.6), transparent: true, opacity: 0, depthWrite: false });
+const netMat = new THREE.LineBasicMaterial({ color: new THREE.Color(1.0, 1.02, 1.05), transparent: true, opacity: 0, depthWrite: false });
 scene.add(new THREE.LineSegments(netGeo, netMat));
 
 /* ---------- mist at the base ---------- */
@@ -165,40 +164,16 @@ for (let i = 0; i < (mobile ? 40 : 70); i++) {
   mist.add(s);
 }
 
-/* ---------- the one small star ---------- */
-const starTex = (() => {
-  const c = document.createElement('canvas'); c.width = c.height = 256; const x = c.getContext('2d');
-  const halo = x.createRadialGradient(128, 128, 0, 128, 128, 90);
-  halo.addColorStop(0, 'rgba(255,255,255,1)'); halo.addColorStop(0.12, 'rgba(210,240,255,.9)'); halo.addColorStop(0.4, 'rgba(120,200,240,.25)'); halo.addColorStop(1, 'rgba(120,200,240,0)');
-  x.fillStyle = halo; x.fillRect(0, 0, 256, 256);
-  x.translate(128, 128);
-  for (const [rot, L] of [[0, 120], [Math.PI / 2, 120], [Math.PI / 4, 46], [-Math.PI / 4, 46]]) {
-    x.save(); x.rotate(rot);
-    const g = x.createLinearGradient(-L, 0, L, 0);
-    g.addColorStop(0, 'rgba(255,255,255,0)'); g.addColorStop(0.5, 'rgba(255,255,255,1)'); g.addColorStop(1, 'rgba(255,255,255,0)');
-    x.fillStyle = g; x.beginPath(); x.moveTo(-L, 0); x.lineTo(0, -3.2); x.lineTo(L, 0); x.lineTo(0, 3.2); x.closePath(); x.fill();
-    x.restore();
-  }
-  return new THREE.CanvasTexture(c);
-})();
-const star = new THREE.Sprite(new THREE.SpriteMaterial({ map: starTex, color: new THREE.Color(1.6, 1.75, 1.9), transparent: true, opacity: 0, depthTest: false, depthWrite: false, fog: false }));
-star.position.set(R * Math.cos(Math.PI / 6) * 1.03, R * Math.sin(Math.PI / 6) * 1.03, DEPTH / 2 + 0.15);
-spin.add(star);
-
 /* ---------- timeline ---------- */
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 const sm = (a, b, t) => { const x = clamp((t - a) / (b - a)); return x * x * (3 - 2 * x); };
 const inOut = x => x < 0.5 ? 4 * x * x * x : 1 - (-2 * x + 2) ** 3 / 2;
-let mx = 0, my = 0, tmx = 0, tmy = 0;
-addEventListener('pointermove', e => { tmx = e.clientX / innerWidth * 2 - 1; tmy = -(e.clientY / innerHeight * 2 - 1); }, { passive: true });
 
 const fit = () => { const h = 2 * 11 * Math.tan(THREE.MathUtils.degToRad(18)), wv = h * camera.aspect; return Math.min(1, (wv * 0.72) / (2 * R)); };
 let objScale = fit();
 
 function frame(now) {
   const T = !isNaN(FREEZE) ? FREEZE : DOP.skipped ? Math.max(9, (now - DOP.t0) / 1000) : (now - DOP.t0) / 1000;
-  const t = now / 1000;
-  mx += (tmx - mx) * 0.04; my += (tmy - my) * 0.04;
   const p = clamp(scrollY / innerHeight);
 
   // wireframe and network
@@ -209,7 +184,7 @@ function frame(now) {
 
   // light band leaves the O solid, top to bottom
   shared.uCut.value = THREE.MathUtils.lerp(2.9, -2.9, inOut(clamp((T - 1.2) / 1.5))) + O.position.y;
-  shared.uGlow.value = T < 2.7 ? 1.4 : 1.4 * Math.exp(-(T - 2.7) * 3);
+  shared.uGlow.value = T < 2.7 ? 0.35 : 0.35 * Math.exp(-(T - 2.7) * 3);
 
   // the world forms around it
   const world = sm(2.2, 3.4, T);
@@ -221,22 +196,16 @@ function frame(now) {
   mist.scale.setScalar(0.6 + 0.8 * sm(2.3, 4.6, T));
   mist.children.forEach(s => { s.userData.a += s.userData.sp * 0.016; s.position.x = Math.cos(s.userData.a) * s.userData.r; });
 
-  // one small star, one second
-  const g = clamp((T - 3.3) / 1.0), on = g > 0 && g < 1 ? Math.sin(Math.PI * g) : 0;
-  star.material.opacity = on; star.material.rotation = g * 0.9;
-  star.scale.setScalar(0.05 + 1.3 * on);
-
   // sink back into the fog
   const back = inOut(sm(4.2, 5.7, T));
   O.position.set(0, 0.15 + 0.9 * back + p * 1.5, -6 * back - p * 4);
   O.scale.setScalar(objScale * (0.97 + 0.03 * sm(1.2, 2.8, T)));
   scene.fog.density = 0.016 + 0.014 * back + 0.02 * p;
-  spin.rotation.y = -0.38 + Math.sin(t * 0.32) * 0.18 * sm(3, 5, T) + mx * 0.18 + p * 1.2;
-  spin.rotation.x = 0.06 + Math.sin(t * 0.27) * 0.04 - my * 0.08;
 
-  camera.position.set(mx * 0.45, 1.9 + my * 0.25, 11.6 - 0.6 * sm(0, 3, T));
+  camera.position.set(0, 1.9, 11.6 - 0.6 * sm(0, 3, T));
   camera.lookAt(0, -0.1, -2);
-  bloom.strength = 0.25 + 0.3 * (1 - world);
+  O.lookAt(camera.position); // always square to the viewer, never tilted
+  bloom.strength = 0.12 * (1 - world);
 
   composer.render();
   requestAnimationFrame(frame);
