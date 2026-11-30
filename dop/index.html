@@ -1,0 +1,739 @@
+<!doctype html>
+<html lang="de" class="intro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="claude:viewport-fit-sides" content="cover">
+<title>DOP Berlin</title>
+<meta name="description" content="DOP baut immersive Websites, KI-Automatisierungen mit n8n und KI-Agenten für Unternehmen in Berlin.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE occasion: a studio site, confident and technical, one dark world
+   IDEA the hexagon "O" of the DOP mark read as a molecule: a live honeycomb that carries electric current
+   PICTURE WebGL scene: charged lattice, lightning converging, the O emerging in 3D
+   COLOUR near-black ground, white ink, electric cyan as the only accent
+   TYPE Space Grotesk (geometric, like the wordmark) + Inter
+   LAYOUT laptop: text left, 3D mark right; phone: mark in the top half, text below */
+:root{color-scheme:dark;--bg:#04060a;--surface:#0a0e14;--surface2:#0e131b;--line:#1a2230;--line2:#243041;--ink:#eaf0f6;--muted:#93a0b0;--volt:#5ee1ff;--volt-soft:rgba(94,225,255,.12);--r:14px}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;background:var(--bg)}
+html.intro{overflow:hidden}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+h1,h2,h3{font-family:"Space Grotesk",Inter,sans-serif;letter-spacing:-.02em;line-height:1.05;margin:0}
+h2{font-size:clamp(30px,4.2vw,48px);font-weight:600}
+h3{font-size:20px;font-weight:600;line-height:1.2}
+p{margin:0}
+a{color:inherit}
+img{max-width:100%;display:block}
+#scene{position:fixed;inset:0;width:100%;height:100%;z-index:0;display:block}
+#flash{position:fixed;inset:0;z-index:5;background:#dff8ff;opacity:0;pointer-events:none}
+main,footer{position:relative;z-index:2}
+section{scroll-margin-top:70px}
+.wrap{max-width:1240px;margin-inline:auto}
+.band{padding-block:clamp(64px,9vw,120px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+
+/* nav */
+.nav{position:fixed;top:0;left:0;right:0;z-index:20;padding:calc(env(safe-area-inset-top,0px) + 14px) max(5vw,16px,env(safe-area-inset-right,0px)) 14px max(5vw,16px,env(safe-area-inset-left,0px));transform:translateY(-120%);transition:transform .9s cubic-bezier(.2,.8,.2,1),background .3s}
+.show-nav .nav{transform:none}
+.nav.solid{background:rgba(4,6,10,.92);border-bottom:1px solid var(--line)}
+.nav-in{max-width:1240px;margin-inline:auto;display:flex;align-items:center;gap:28px}
+.brand img{height:30px;width:auto}
+.links{display:flex;gap:26px;margin-left:auto;font-size:15px}
+.links a{text-decoration:none;color:var(--muted);transition:color .2s}
+.links a:hover{color:var(--ink)}
+.btn{display:inline-flex;align-items:center;gap:10px;height:48px;padding:0 22px;border-radius:999px;font:600 15px/1 Inter,sans-serif;text-decoration:none;border:1px solid var(--line2);color:var(--ink);background:transparent;cursor:pointer;transition:border-color .2s,background .2s,color .2s;white-space:nowrap}
+.btn:hover{border-color:var(--volt)}
+.btn.primary{background:var(--ink);color:#05070b;border-color:var(--ink)}
+.btn.primary:hover{background:var(--volt);border-color:var(--volt)}
+.btn:focus-visible,.links a:focus-visible,summary:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:2px solid var(--volt);outline-offset:3px}
+.nav .btn{height:42px;padding:0 18px}
+.menu{display:none;margin-left:auto;width:44px;height:44px;border-radius:10px;border:1px solid var(--line2);background:transparent;color:var(--ink);cursor:pointer}
+.sheet{display:none}
+@media(max-width:860px){.links,.nav .btn{display:none}.menu{display:grid;place-items:center}.sheet.open{display:grid;gap:4px;max-width:1240px;margin:12px auto 0;padding:10px;border:1px solid var(--line);border-radius:var(--r);background:var(--surface)}.sheet a{padding:12px;text-decoration:none;border-radius:8px}.sheet a:hover{background:var(--surface2)}}
+
+/* hero */
+.hero{min-height:100svh;display:grid;align-items:center;padding-top:110px;padding-bottom:90px;position:relative}
+.hero::before{content:"";position:absolute;inset:0;background:radial-gradient(70% 70% at 18% 55%,rgba(4,6,10,.78),rgba(4,6,10,0) 70%);pointer-events:none}
+.hero .wrap{width:100%;display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);position:relative}
+.copy{display:grid;gap:24px;max-width:600px}
+.tag{display:inline-flex;align-items:center;gap:10px;justify-self:start;padding:7px 14px;border:1px solid var(--line2);border-radius:999px;font-size:14px;color:var(--muted);background:rgba(10,14,20,.7)}
+.tag i{width:8px;height:8px;border-radius:50%;background:var(--volt);box-shadow:0 0 12px var(--volt)}
+h1{font-size:clamp(38px,5.4vw,70px);font-weight:600}
+.lead{font-size:clamp(17px,1.4vw,19px);color:#c3ccd7;max-width:540px}
+.ctas{display:flex;flex-wrap:wrap;gap:12px;padding-top:6px}
+.rv{opacity:0;transform:translateY(22px);transition:opacity .9s ease,transform .9s cubic-bezier(.2,.8,.2,1)}
+.show-text .rv{opacity:1;transform:none}
+.show-text .rv:nth-child(2){transition-delay:.12s}.show-text .rv:nth-child(3){transition-delay:.26s}.show-text .rv:nth-child(4){transition-delay:.4s}
+.cue{position:absolute;left:50%;bottom:28px;transform:translateX(-50%);display:grid;justify-items:center;gap:8px;font-size:13px;color:var(--muted);opacity:0;transition:opacity .8s .6s}
+.show-nav .cue{opacity:1}
+.cue span{width:1px;height:42px;background:linear-gradient(var(--volt),transparent);animation:drip 2s infinite}
+@keyframes drip{0%{transform:scaleY(0);transform-origin:top}50%{transform:scaleY(1);transform-origin:top}51%{transform-origin:bottom}100%{transform:scaleY(0);transform-origin:bottom}}
+.skip{position:fixed;right:max(16px,env(safe-area-inset-right,0px));bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:30;height:40px;padding:0 16px;border-radius:999px;border:1px solid var(--line2);background:rgba(10,14,20,.8);color:var(--muted);font:500 14px Inter,sans-serif;cursor:pointer}
+.show-nav .skip{display:none}
+.fallback-mark{display:none}
+.no-gl .fallback-mark{display:block;width:min(340px,70%);justify-self:center;align-self:center}
+@media(max-width:900px){.hero{align-items:end;padding-top:46svh}.hero .wrap{grid-template-columns:1fr}.hero::before{background:linear-gradient(rgba(4,6,10,0) 35%,rgba(4,6,10,.85) 62%)}.no-gl .hero{padding-top:120px}.no-gl .fallback-mark{order:-1;margin-bottom:24px}}
+
+/* shared section heads */
+.head{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px 48px;align-items:end;margin-bottom:48px}
+.head p{color:var(--muted);font-size:17px;max-width:520px}
+@media(max-width:760px){.head{grid-template-columns:1fr}}
+.solid-bg{background:linear-gradient(rgba(4,6,10,.0),rgba(4,6,10,.88) 120px)}
+
+/* services */
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+@media(max-width:980px){.grid3{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:620px){.grid3{grid-template-columns:1fr}}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:28px;display:grid;gap:14px;align-content:start;transition:border-color .25s,transform .25s}
+.card:hover{border-color:var(--line2);transform:translateY(-3px)}
+.card p{color:var(--muted)}
+.ico{width:46px;height:46px;display:grid;place-items:center;color:var(--volt);background:var(--volt-soft);clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%)}
+.ico svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.chips{display:flex;flex-wrap:wrap;gap:6px;padding-top:4px}
+.chips span{font-size:13px;padding:4px 10px;border-radius:999px;border:1px solid var(--line);color:#b6c1ce}
+
+/* flow */
+.flowbox{background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:clamp(22px,3vw,40px)}
+.flow{position:relative;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px;margin-top:28px}
+.track{position:absolute;left:10%;right:10%;top:34px;height:2px;background:var(--line2)}
+.track b{position:absolute;top:-4px;width:10px;height:10px;border-radius:50%;background:var(--volt);box-shadow:0 0 14px 3px var(--volt);animation:run 6s linear infinite}
+@keyframes run{0%{left:0;opacity:1}80%{left:100%;opacity:1}100%{left:100%;opacity:0}}
+.step{position:relative;display:grid;gap:10px;justify-items:start}
+.dot{width:68px;height:68px;display:grid;place-items:center;background:var(--surface2);border:1px solid var(--line2);clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);color:var(--muted);font:600 15px "Space Grotesk",sans-serif;animation:lit 6s infinite;animation-delay:calc(var(--i) * 1.2s)}
+@keyframes lit{0%,18%{background:var(--volt);color:#03131a}26%,100%{background:var(--surface2);color:var(--muted)}}
+.step h3{font-size:17px}
+.step p{font-size:15px;color:var(--muted)}
+.note{margin-top:22px;font-size:14px;color:var(--muted)}
+@media(max-width:860px){.flow{grid-template-columns:1fr;gap:22px}.track{left:33px;right:auto;top:20px;bottom:20px;width:2px;height:auto}.track b{left:-4px!important;animation-name:runv}.step{grid-template-columns:68px minmax(0,1fr);column-gap:18px}.step .dot{grid-row:span 2}}
+@keyframes runv{0%{top:0;opacity:1}80%{top:100%;opacity:1}100%{top:100%;opacity:0}}
+
+/* work */
+.work{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+@media(max-width:980px){.work{grid-template-columns:repeat(2,minmax(0,1fr))}.work .w:first-child{grid-column:span 2}}
+@media(max-width:620px){.work{grid-template-columns:1fr}.work .w:first-child{grid-column:auto}}
+.w{display:grid;grid-template-rows:auto 1fr;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);overflow:hidden;text-decoration:none;transition:border-color .25s}
+.w:hover{border-color:var(--volt)}
+.w img{width:100%;height:auto;aspect-ratio:16/10;object-fit:cover;object-position:top;border-bottom:1px solid var(--line);transition:transform .6s}
+.w:hover img{transform:scale(1.03)}
+.w .shot{overflow:hidden}
+.w .txt{padding:22px 24px 24px;display:grid;gap:10px;align-content:start}
+.w .kind{font-size:14px;color:var(--volt)}
+.w p{color:var(--muted);font-size:15px}
+.w .go{margin-top:6px;font-weight:600;font-size:15px}
+
+/* process */
+.proc{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;position:relative}
+.proc::before{content:"";position:absolute;left:0;right:0;top:23px;height:1px;background:linear-gradient(90deg,var(--volt),var(--line2) 60%)}
+.ph{display:grid;gap:12px;align-content:start;position:relative}
+.hx{width:46px;height:46px;background:var(--bg);border:0;display:grid;place-items:center;clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);background:var(--line2)}
+.hx i{width:40px;height:40px;background:var(--bg);clip-path:inherit;display:grid;place-items:center}
+.hx i::after{content:"";width:10px;height:10px;border-radius:50%;background:var(--volt)}
+.ph .when{font-size:14px;color:var(--volt)}
+.ph p{color:var(--muted);font-size:15px}
+@media(max-width:860px){.proc{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:36px}.proc::before{display:none}}
+@media(max-width:520px){.proc{grid-template-columns:1fr}}
+
+/* why */
+.why{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:48px;align-items:start}
+.why h2{max-width:520px}
+.why .sub{color:var(--muted);margin-top:20px;max-width:460px;font-size:17px}
+.list{display:grid;gap:0;border-top:1px solid var(--line)}
+.li{display:grid;grid-template-columns:minmax(0,220px) minmax(0,1fr);gap:20px;padding:22px 0;border-bottom:1px solid var(--line)}
+.li h3{font-size:18px}
+.li p{color:var(--muted);font-size:15px}
+.stack{margin-top:36px;display:flex;flex-wrap:wrap;gap:8px}
+.stack span{padding:8px 14px;border:1px solid var(--line2);border-radius:10px;font:500 14px "Space Grotesk",sans-serif;color:#c9d2dc;background:var(--surface)}
+@media(max-width:860px){.why{grid-template-columns:1fr}.li{grid-template-columns:1fr;gap:6px}}
+
+/* faq */
+.faq{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);gap:48px}
+@media(max-width:860px){.faq{grid-template-columns:1fr}}
+details{border-bottom:1px solid var(--line)}
+details:first-child{border-top:1px solid var(--line)}
+summary{list-style:none;cursor:pointer;padding:22px 40px 22px 0;font:600 18px/1.35 "Space Grotesk",sans-serif;position:relative}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";position:absolute;right:4px;top:18px;font:400 26px Inter,sans-serif;color:var(--volt);transition:transform .25s}
+details[open] summary::after{transform:rotate(45deg)}
+details p{padding:0 0 22px;color:var(--muted);max-width:640px}
+
+/* contact */
+.contact{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:48px;align-items:start}
+.contact .sub{color:var(--muted);font-size:17px;margin-top:20px;max-width:440px}
+.direct{margin-top:32px;display:grid;gap:6px;font-size:15px;color:var(--muted)}
+.direct a{color:var(--ink);font:600 20px "Space Grotesk",sans-serif;text-decoration:none;overflow-wrap:anywhere}
+form{background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:clamp(22px,3vw,36px);display:grid;gap:18px}
+.row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
+@media(max-width:560px){.row2{grid-template-columns:1fr}}
+label{display:grid;gap:8px;font-size:14px;font-weight:500;color:#c9d2dc}
+input,textarea,select{width:100%;font:16px Inter,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line2);border-radius:10px;padding:12px 14px}
+textarea{min-height:120px;resize:vertical}
+.pick{display:flex;flex-wrap:wrap;gap:8px}
+.pick label{display:flex;align-items:center;gap:8px;padding:9px 14px;border:1px solid var(--line2);border-radius:999px;cursor:pointer;font-weight:500}
+.pick input{width:auto;accent-color:var(--volt)}
+.pick label:has(input:checked){border-color:var(--volt);background:var(--volt-soft)}
+.err{color:#ff8a8a;font-size:14px;min-height:0}
+.ok{display:none;padding:14px 16px;border:1px solid var(--volt);border-radius:10px;background:var(--volt-soft);font-size:15px}
+@media(max-width:860px){.contact{grid-template-columns:1fr}}
+
+footer{border-top:1px solid var(--line);background:var(--bg)}
+.foot{display:flex;flex-wrap:wrap;gap:20px 40px;align-items:center;justify-content:space-between;padding-block:36px calc(36px + env(safe-area-inset-bottom,0px))}
+.foot img{height:26px;width:auto}
+.foot nav{display:flex;flex-wrap:wrap;gap:22px;font-size:14px;color:var(--muted)}
+.foot nav a{text-decoration:none}
+.foot nav a:hover{color:var(--ink)}
+.foot small{font-size:14px;color:var(--muted)}
+
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+</head>
+<body>
+<canvas id="scene" aria-hidden="true"></canvas>
+<div id="flash"></div>
+<button class="skip" id="skip" type="button">Intro überspringen</button>
+
+<header class="nav" id="nav">
+  <div class="nav-in">
+    <a class="brand" href="#top" aria-label="DOP Startseite"><img src="assets/dop-logo.png" alt="DOP" width="207" height="100"></a>
+    <nav class="links" aria-label="Hauptnavigation">
+      <a href="#leistungen">Leistungen</a><a href="#projekte">Projekte</a><a href="#ablauf">Ablauf</a><a href="#faq">FAQ</a>
+    </nav>
+    <a class="btn primary" href="#kontakt">Erstgespräch buchen</a>
+    <button class="menu" id="menu" type="button" aria-label="Menü öffnen" aria-expanded="false"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 6h14M3 14h14"/></svg></button>
+  </div>
+  <nav class="sheet" id="sheet" aria-label="Mobile Navigation">
+    <a href="#leistungen">Leistungen</a><a href="#projekte">Projekte</a><a href="#ablauf">Ablauf</a><a href="#faq">FAQ</a><a href="#kontakt">Erstgespräch buchen</a>
+  </nav>
+</header>
+
+<main id="top">
+  <section class="hero band">
+    <div class="wrap">
+      <img class="fallback-mark" src="assets/dop-logo.png" alt="">
+      <div class="copy">
+        <span class="tag rv"><i></i>Studio für Web &amp; KI-Automatisierung in Berlin</span>
+        <h1 class="rv">Websites und Automatisierungen, die für Sie arbeiten.</h1>
+        <p class="lead rv">Wir bauen immersive Websites, verbinden Ihre Tools mit n8n und setzen KI-Agenten ein, die Anfragen beantworten, passende Immobilien finden und Routinearbeit erledigen. Rund um die Uhr.</p>
+        <div class="ctas rv"><a class="btn primary" href="#kontakt">Erstgespräch buchen</a><a class="btn" href="#projekte">Projekte ansehen</a></div>
+      </div>
+    </div>
+    <div class="cue" aria-hidden="true">Scrollen<span></span></div>
+  </section>
+
+  <section class="band solid-bg" id="leistungen">
+    <div class="wrap">
+      <div class="head"><h2>Was wir bauen</h2><p>Design, Entwicklung und Automatisierung aus einer Hand. Sie bekommen ein System, das sichtbar ist und im Hintergrund mitarbeitet.</p></div>
+      <div class="grid3">
+        <article class="card"><div class="ico"><svg viewBox="0 0 24 24"><path d="M12 2.5l8.5 4.8v9.4L12 21.5l-8.5-4.8V7.3z"/><path d="M3.5 7.3L12 12l8.5-4.7M12 12v9.5"/></svg></div><h3>Immersive Websites</h3><p>3D, Animation und eine klare Struktur. Schnell, responsiv und sauber für Google aufgebaut, damit Besucher bleiben und anfragen.</p><div class="chips"><span>3D &amp; WebGL</span><span>SEO</span><span>CMS</span></div></article>
+        <article class="card"><div class="ico"><svg viewBox="0 0 24 24"><circle cx="5" cy="6" r="2.5"/><circle cx="19" cy="6" r="2.5"/><circle cx="12" cy="18" r="2.5"/><path d="M7.5 6h9M6.4 8.2l4.3 7.6M17.6 8.2l-4.3 7.6"/></svg></div><h3>KI-Automatisierung</h3><p>Wir verbinden E-Mail, CRM, Kalender, Formulare und Tabellen mit n8n-Workflows. Wiederkehrende Aufgaben laufen danach von allein.</p><div class="chips"><span>n8n</span><span>API-Integrationen</span><span>Reporting</span></div></article>
+        <article class="card"><div class="ico"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H9.5L4 20z"/><path d="M8 9.5h8M8 12.5h5"/></svg></div><h3>Smart Direct</h3><p>Ein KI-Assistent beantwortet Instagram-Direktnachrichten in Ihrem Ton, erkennt echte Interessenten und übergibt sie an Ihr Team.</p><div class="chips"><span>Instagram</span><span>Lead-Qualifizierung</span><span>CRM</span></div></article>
+        <article class="card"><div class="ico"><svg viewBox="0 0 24 24"><path d="M3 11l8-7 8 7"/><path d="M5 9.5V19h6"/><circle cx="16.5" cy="15.5" r="3"/><path d="M18.7 17.7L21.5 20.5"/></svg></div><h3>Objekt-Finder</h3><p>Ein Agent durchsucht Immobilienportale nach Ihren Kriterien, bewertet neue Angebote und schickt Ihnen die passenden sofort.</p><div class="chips"><span>Immobilien</span><span>Monitoring</span><span>Alerts</span></div></article>
+        <article class="card"><div class="ico"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="8" height="8" rx="1.5"/><rect x="13" y="3" width="8" height="5" rx="1.5"/><rect x="13" y="10" width="8" height="11" rx="1.5"/><rect x="3" y="13" width="8" height="8" rx="1.5"/></svg></div><h3>Web-Apps &amp; Plattformen</h3><p>Dashboards, Kundenportale und eigene SaaS-Produkte, von der ersten Skizze bis zum Login. So ist unsere Plattform AORA entstanden.</p><div class="chips"><span>SaaS</span><span>Dashboards</span><span>Datenbanken</span></div></article>
+        <article class="card"><div class="ico"><svg viewBox="0 0 24 24"><path d="M4 10v4M8 7v10M12 4v16M16 8v8M20 11v2"/></svg></div><h3>KI-Agenten &amp; Chatbots</h3><p>Website-Chat, Telefon-Assistent oder interner Wissens-Bot, angebunden an Ihre Daten und mit klaren Regeln, wann ein Mensch übernimmt.</p><div class="chips"><span>Chat</span><span>Voice</span><span>Wissensbasis</span></div></article>
+      </div>
+    </div>
+  </section>
+
+  <section class="band solid-bg" id="automation">
+    <div class="wrap">
+      <div class="flowbox">
+        <div class="head" style="margin-bottom:0"><h2>Eine Anfrage, null Handgriffe</h2><p>So läuft Smart Direct bei einer Immobilienanfrage. Jeder Schritt ist ein Baustein im Workflow und lässt sich an Ihre Abläufe anpassen.</p></div>
+        <div class="flow">
+          <div class="track" aria-hidden="true"><b></b></div>
+          <div class="step" style="--i:0"><div class="dot">DM</div><h3>Nachricht kommt an</h3><p>„Ist die Wohnung in Mitte noch frei?“</p></div>
+          <div class="step" style="--i:1"><div class="dot">KI</div><h3>Anliegen verstanden</h3><p>Besichtigungswunsch, Objekt erkannt</p></div>
+          <div class="step" style="--i:2"><div class="dot">→</div><h3>Antwort in Ihrem Ton</h3><p>Mit Exposé und freien Terminen</p></div>
+          <div class="step" style="--i:3"><div class="dot">CRM</div><h3>Lead gespeichert</h3><p>Kontakt, Objekt und Verlauf im CRM</p></div>
+          <div class="step" style="--i:4"><div class="dot">✓</div><h3>Termin gebucht</h3><p>Kalendereintrag, Team informiert</p></div>
+        </div>
+        <p class="note">Beispielablauf. Kanäle, Texte und Regeln legen wir gemeinsam fest.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="band solid-bg" id="projekte">
+    <div class="wrap">
+      <div class="head"><h2>Projekte, die live sind</h2><p>Websites, Automatisierungen und eine eigene Plattform für Unternehmen aus Berlin.</p></div>
+      <div class="work">
+        <a class="w" href="https://immocare4u.com" target="_blank" rel="noopener"><div class="shot"><img src="assets/work-immocare.jpg" alt="Startseite von ImmoCare4U" loading="lazy" width="1200" height="750"></div><div class="txt"><span class="kind">Website + Automatisierung</span><h3>ImmoCare4U</h3><p>Immobilienbetrieb in Berlin. Neben der Website laufen der Objekt-Finder und Smart Direct für Instagram-Anfragen.</p><div class="chips"><span>Objekt-Finder</span><span>Smart Direct</span><span>n8n</span></div><span class="go">Website ansehen ↗</span></div></a>
+        <a class="w" href="https://vana-management.com" target="_blank" rel="noopener"><div class="shot"><img src="assets/work-vana.jpg" alt="Startseite von VANA Management" loading="lazy" width="1200" height="750"></div><div class="txt"><span class="kind">Website</span><h3>VANA Management</h3><p>Sanierung, Innenausbau und Trockenbau in Berlin. Ruhiges Design, klare Leistungen und ein direkter Weg zur Besichtigung.</p><div class="chips"><span>Webdesign</span><span>SEO</span></div><span class="go">Website ansehen ↗</span></div></a>
+        <a class="w" href="http://aora-plattform.com" target="_blank" rel="noopener"><div class="shot"><img src="assets/work-aora.jpg" alt="Startseite der Plattform AORA" loading="lazy" width="1200" height="750"></div><div class="txt"><span class="kind">SaaS-Plattform</span><h3>AORA</h3><p>Dienstplanung, Zeiterfassung, Aufgaben und Bestellungen für Gastronomie, Einzelhandel und Hotellerie.</p><div class="chips"><span>Web-App</span><span>Workforce</span></div><span class="go">Plattform ansehen ↗</span></div></a>
+      </div>
+    </div>
+  </section>
+
+  <section class="band solid-bg" id="ablauf">
+    <div class="wrap">
+      <div class="head"><h2>So arbeiten wir</h2><p>Kurze Wege, feste Ansprechpartner und Ergebnisse, die Sie früh sehen und testen können.</p></div>
+      <div class="proc">
+        <div class="ph"><div class="hx"><i></i></div><span class="when">Woche 1</span><h3>Erstgespräch</h3><p>Wir schauen uns Ihre Abläufe an und finden die Stellen, die am meisten Zeit kosten.</p></div>
+        <div class="ph"><div class="hx"><i></i></div><span class="when">Woche 1–2</span><h3>Konzept &amp; Angebot</h3><p>Sie bekommen einen klaren Plan: was gebaut wird, wie es aussieht und was es kostet.</p></div>
+        <div class="ph"><div class="hx"><i></i></div><span class="when">Ab Woche 2</span><h3>Umsetzung</h3><p>Wir bauen in kurzen Etappen. Sie testen Zwischenstände und geben direkt Feedback.</p></div>
+        <div class="ph"><div class="hx"><i></i></div><span class="when">Laufend</span><h3>Launch &amp; Betreuung</h3><p>Live-Gang, Einweisung Ihres Teams und Weiterentwicklung, wenn neue Ideen kommen.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="band solid-bg" id="warum">
+    <div class="wrap why">
+      <div><h2>Technik, die man sieht. Und Technik, die man nicht merkt.</h2><p class="sub">Eine gute Website bringt Anfragen. Eine gute Automatisierung sorgt dafür, dass keine davon liegen bleibt. Wir bauen beides zusammen.</p></div>
+      <div>
+        <div class="list">
+          <div class="li"><h3>Alles aus einer Hand</h3><p>Design, Entwicklung und Automatisierung sprechen dieselbe Sprache. Keine Übergaben zwischen drei Dienstleistern.</p></div>
+          <div class="li"><h3>Aus der Praxis</h3><p>Unsere Systeme laufen in echten Betrieben: Immobilien, Handwerk und Gastronomie.</p></div>
+          <div class="li"><h3>Datenschutz mitgedacht</h3><p>Wir planen Datenflüsse nach DSGVO und setzen, wo möglich, auf Server in der EU.</p></div>
+          <div class="li"><h3>Sie behalten die Kontrolle</h3><p>Workflows, Zugänge und Code gehören Ihnen. Alles ist dokumentiert.</p></div>
+        </div>
+        <div class="stack" aria-label="Technologien"><span>n8n</span><span>OpenAI</span><span>Claude</span><span>Three.js</span><span>Supabase</span><span>WordPress</span><span>Meta API</span><span>Google Workspace</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="band solid-bg" id="faq">
+    <div class="wrap faq">
+      <h2>Häufige Fragen</h2>
+      <div>
+        <details><summary>Wie lange dauert ein Projekt?</summary><p>Eine Website braucht meist zwei bis sechs Wochen. Eine einzelne Automatisierung ist oft in wenigen Tagen live. Den genauen Zeitplan bekommen Sie mit dem Angebot.</p></details>
+        <details><summary>Brauche ich technisches Wissen?</summary><p>Nein. Wir übernehmen Einrichtung, Anbindung und Tests und zeigen Ihrem Team, wie alles funktioniert.</p></details>
+        <details><summary>Mit welchen Tools arbeiten Sie?</summary><p>Für Automatisierungen vor allem n8n, für KI-Funktionen Modelle wie OpenAI und Claude. Wir binden die Tools an, die Sie schon nutzen, zum Beispiel Google Workspace, Ihr CRM oder Instagram.</p></details>
+        <details><summary>Sind KI-Automatisierungen DSGVO-konform?</summary><p>Wir planen jeden Datenfluss mit Ihnen, verarbeiten nur, was nötig ist, und wählen Anbieter und Serverstandorte passend dazu. Die Dokumentation gehört zum Projekt.</p></details>
+        <details><summary>Was passiert nach dem Launch?</summary><p>Wir bleiben Ansprechpartner, überwachen die Workflows und entwickeln sie weiter, wenn sich Ihre Abläufe ändern.</p></details>
+      </div>
+    </div>
+  </section>
+
+  <section class="band solid-bg" id="kontakt">
+    <div class="wrap contact">
+      <div>
+        <h2>Erzählen Sie uns, was Ihnen Zeit kostet.</h2>
+        <p class="sub">Im Erstgespräch schauen wir gemeinsam, wo eine Website oder Automatisierung den größten Unterschied macht. Unverbindlich.</p>
+        <div class="direct">Lieber direkt schreiben?<a id="mail-link" href="#"></a></div>
+      </div>
+      <form id="form" novalidate>
+        <div class="row2">
+          <label for="f-name">Name<input id="f-name" name="name" autocomplete="name" required></label>
+          <label for="f-mail">E-Mail<input id="f-mail" name="email" type="email" autocomplete="email" required></label>
+        </div>
+        <label for="f-firm">Unternehmen<input id="f-firm" name="firma" autocomplete="organization"></label>
+        <div><span style="display:block;font-size:14px;font-weight:500;color:#c9d2dc;margin-bottom:8px">Worum geht es?</span>
+          <div class="pick">
+            <label><input type="checkbox" name="thema" value="Website" id="t-web">Website</label>
+            <label><input type="checkbox" name="thema" value="Automatisierung" id="t-auto">Automatisierung</label>
+            <label><input type="checkbox" name="thema" value="KI-Agent" id="t-agent">KI-Agent</label>
+            <label><input type="checkbox" name="thema" value="Web-App" id="t-app">Web-App</label>
+          </div>
+        </div>
+        <label for="f-msg">Ihre Nachricht<textarea id="f-msg" name="nachricht" placeholder="Zum Beispiel: Wir beantworten jeden Tag 40 gleiche Anfragen per Hand."></textarea></label>
+        <p class="err" id="err" role="alert"></p>
+        <button class="btn primary" type="submit" style="justify-self:start">Anfrage senden</button>
+        <p class="ok" id="ok" role="status"></p>
+      </form>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="band foot" style="padding-block:36px">
+    <div class="wrap" style="width:100%;display:flex;flex-wrap:wrap;gap:20px 40px;align-items:center;justify-content:space-between">
+      <img src="assets/dop-logo.png" alt="DOP" width="207" height="100">
+      <nav aria-label="Rechtliches"><a href="#leistungen">Leistungen</a><a href="#projekte">Projekte</a><a href="impressum.html">Impressum</a><a href="datenschutz.html">Datenschutz</a></nav>
+      <small>© 2026 DOP · Berlin</small>
+    </div>
+  </div>
+</footer>
+
+<script>
+{
+  // Contact address: change it here and it updates everywhere on the page.
+  const CONTACT_EMAIL = 'kontakt@dop.example';
+  const root = document.documentElement;
+  const mail = document.getElementById('mail-link');
+  mail.textContent = CONTACT_EMAIL; mail.href = 'mailto:' + CONTACT_EMAIL;
+
+  // Intro control shared with the WebGL module. The page never stays hidden:
+  // if the 3D scene cannot start, everything is shown after a short wait.
+  window.DOP = {
+    showText(){ root.classList.add('show-text'); },
+    showNav(){ root.classList.add('show-nav'); root.classList.remove('intro'); },
+    started:false
+  };
+  const revealAll = () => { DOP.showText(); DOP.showNav(); };
+  if (location.hash && location.hash.length > 1) revealAll();
+  setTimeout(() => { if (!DOP.started) { root.classList.add('no-gl'); revealAll(); } }, 7000);
+  addEventListener('keydown', e => { if (e.key === 'Escape') { DOP.skip ? DOP.skip() : revealAll(); } });
+  document.getElementById('skip').addEventListener('click', () => { DOP.skip ? DOP.skip() : revealAll(); });
+
+  // nav
+  const nav = document.getElementById('nav');
+  const onScroll = () => nav.classList.toggle('solid', scrollY > 40);
+  addEventListener('scroll', onScroll, {passive:true}); onScroll();
+  const menu = document.getElementById('menu'), sheet = document.getElementById('sheet');
+  menu.addEventListener('click', () => { const o = sheet.classList.toggle('open'); menu.setAttribute('aria-expanded', o); });
+  sheet.addEventListener('click', e => { if (e.target.tagName === 'A') { sheet.classList.remove('open'); menu.setAttribute('aria-expanded', false); } });
+
+  // form: validate, then open a prepared e-mail
+  const form = document.getElementById('form'), err = document.getElementById('err'), ok = document.getElementById('ok');
+  const fName = document.getElementById('f-name'), fMail = document.getElementById('f-mail');
+  [fName, fMail].forEach(i => i.addEventListener('input', () => { err.textContent = ''; }));
+  form.addEventListener('submit', e => {
+    e.preventDefault();
+    if (!fName.value.trim()) { err.textContent = 'Bitte tragen Sie Ihren Namen ein.'; fName.focus(); return; }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(fMail.value.trim())) { err.textContent = 'Bitte prüfen Sie die E-Mail-Adresse, zum Beispiel name@firma.de.'; fMail.focus(); return; }
+    const d = new FormData(form);
+    const themen = d.getAll('thema').join(', ') || 'offen';
+    const body = `Name: ${d.get('name')}\nE-Mail: ${d.get('email')}\nUnternehmen: ${d.get('firma') || '-'}\nThema: ${themen}\n\n${d.get('nachricht') || ''}`;
+    const href = `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent('Anfrage über dop – ' + themen)}&body=${encodeURIComponent(body)}`;
+    ok.style.display = 'block';
+    ok.textContent = `Ihr E-Mail-Programm öffnet sich mit der fertigen Nachricht. Falls nicht, schreiben Sie uns direkt an ${CONTACT_EMAIL}.`;
+    location.href = href;
+  });
+}
+</script>
+
+<script type="module">
+import * as THREE from 'three';
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+
+const DOP = window.DOP;
+const canvas = document.getElementById('scene');
+const flash = document.getElementById('flash');
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+let renderer;
+try { renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' }); }
+catch (e) { document.documentElement.classList.add('no-gl'); DOP.showText(); DOP.showNav(); throw e; }
+const late = document.documentElement.classList.contains('show-nav');
+DOP.started = true;
+document.documentElement.classList.remove('no-gl');
+if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+if (!location.hash) scrollTo(0, 0);
+
+const small = () => innerWidth < 900;
+const PR = Math.min(devicePixelRatio || 1, small() ? 1.5 : 1.75);
+renderer.setPixelRatio(PR);
+renderer.setSize(innerWidth, innerHeight, false);
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x04060a);
+scene.fog = new THREE.FogExp2(0x04060a, 0.032);
+const camera = new THREE.PerspectiveCamera(40, innerWidth / innerHeight, 0.1, 200);
+camera.position.set(0, 0, 14);
+const pmrem = new THREE.PMREMGenerator(renderer);
+scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+const key = new THREE.DirectionalLight(0xbfefff, 1.6); key.position.set(-4, 5, 8); scene.add(key);
+
+const composer = new EffectComposer(renderer);
+composer.addPass(new RenderPass(scene, camera));
+const bloom = new UnrealBloomPass(new THREE.Vector2(innerWidth, innerHeight), 0.9, 0.55, 0.6);
+composer.addPass(bloom);
+composer.addPass(new OutputPass());
+
+// seeded random so the lattice looks the same on every visit
+let seed = 20261130;
+const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647;
+const VOLT = new THREE.Color(0x5ee1ff);
+
+/* ---------- molecular honeycomb built from the O hexagon ---------- */
+const LZ = -7, S = 0.95, HW = 23, HH = 14;
+const lattice = new THREE.Group(); lattice.position.z = LZ; scene.add(lattice);
+const nodes = [], nodeIdx = new Map(), adj = [], edges = [], edgeIdx = new Map(), motif = [];
+const addNode = (x, y) => {
+  const k = Math.round(x * 50) + ',' + Math.round(y * 50);
+  if (nodeIdx.has(k)) return nodeIdx.get(k);
+  const i = nodes.length;
+  nodes.push({ x, y, z: (rnd() - 0.5) * 1.4, big: rnd() < 0.16, e: 0, r: Math.hypot(x, y) });
+  adj.push([]); nodeIdx.set(k, i); return i;
+};
+const centerNodes = [];
+for (let r = -12; r <= 12; r++) for (let q = -20; q <= 20; q++) {
+  const cx = S * Math.sqrt(3) * (q + r / 2), cy = S * 1.5 * r;
+  if (Math.abs(cx) > HW || Math.abs(cy) > HH) continue;
+  const ids = [];
+  for (let k = 0; k < 6; k++) { const a = Math.PI / 6 + k * Math.PI / 3; ids.push(addNode(cx + S * Math.cos(a), cy + S * Math.sin(a))); }
+  if (q === 0 && r === 0) centerNodes.push(...ids);
+  for (let k = 0; k < 6; k++) {
+    const a = ids[k], b = ids[(k + 1) % 6], ek = a < b ? a + '-' + b : b + '-' + a;
+    if (edgeIdx.has(ek)) continue;
+    const far = Math.hypot(cx, cy) > 3;
+    if (far && rnd() < 0.17) { edgeIdx.set(ek, -1); continue; } // gaps make it read as a molecule, not a grid
+    edgeIdx.set(ek, edges.length);
+    edges.push({ a, b, e: 0, r: (nodes[a].r + nodes[b].r) / 2 });
+    adj[a].push(b); adj[b].push(a);
+  }
+  if (Math.hypot(cx, cy) > 4 && rnd() < 0.07) motif.push([cx, cy]);
+}
+const edgeOf = (a, b) => edgeIdx.get(a < b ? a + '-' + b : b + '-' + a);
+
+// edges
+const ePos = new Float32Array(edges.length * 6), eCol = new Float32Array(edges.length * 6);
+edges.forEach((e, i) => { const A = nodes[e.a], B = nodes[e.b]; ePos.set([A.x, A.y, A.z, B.x, B.y, B.z], i * 6); });
+const eGeo = new THREE.BufferGeometry();
+eGeo.setAttribute('position', new THREE.BufferAttribute(ePos, 3));
+eGeo.setAttribute('color', new THREE.BufferAttribute(eCol, 3).setUsage(THREE.DynamicDrawUsage));
+lattice.add(new THREE.LineSegments(eGeo, new THREE.LineBasicMaterial({ vertexColors: true, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false })));
+
+// the three capsules of the O, repeated in some cells
+const mPos = [];
+motif.forEach(([cx, cy]) => { for (let k = 0; k < 3; k++) {
+  const t = k * 2 * Math.PI / 3, rc = 0.39 * S, h = 0.25 * S, px = cx + rc * Math.cos(t), py = cy + rc * Math.sin(t), dx = -Math.sin(t) * h, dy = Math.cos(t) * h;
+  mPos.push(px - dx, py - dy, 0, px + dx, py + dy, 0);
+} });
+const mGeo = new THREE.BufferGeometry(); mGeo.setAttribute('position', new THREE.Float32BufferAttribute(mPos, 3));
+const mMat = new THREE.LineBasicMaterial({ color: 0x2a6f86, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false });
+lattice.add(new THREE.LineSegments(mGeo, mMat));
+
+// atoms
+const pointMat = (base) => new THREE.ShaderMaterial({
+  transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
+  uniforms: { uScale: { value: 70 * PR }, uFade: { value: 0 }, uBase: { value: new THREE.Color(base) }, uHot: { value: VOLT.clone() } },
+  vertexShader: `attribute float aSize; attribute float aE; uniform float uScale; varying float vE;
+    void main(){ vE=aE; vec4 mv=modelViewMatrix*vec4(position,1.); gl_PointSize=aSize*(1.+aE*1.4)*uScale/(-mv.z); gl_Position=projectionMatrix*mv; }`,
+  fragmentShader: `uniform vec3 uBase; uniform vec3 uHot; uniform float uFade; varying float vE;
+    void main(){ float d=length(gl_PointCoord-.5); if(d>.5) discard; float c=smoothstep(.5,0.,d); c*=c;
+      vec3 col=mix(uBase,uHot*2.2,clamp(vE,0.,1.)); gl_FragColor=vec4(col*c*uFade*(.5+vE*1.5),1.); }`
+});
+const nPos = new Float32Array(nodes.length * 3), nSize = new Float32Array(nodes.length), nE = new Float32Array(nodes.length);
+nodes.forEach((n, i) => { nPos.set([n.x, n.y, n.z], i * 3); nSize[i] = n.big ? 2.4 : 1.1; });
+const nGeo = new THREE.BufferGeometry();
+nGeo.setAttribute('position', new THREE.BufferAttribute(nPos, 3));
+nGeo.setAttribute('aSize', new THREE.BufferAttribute(nSize, 1));
+nGeo.setAttribute('aE', new THREE.BufferAttribute(nE, 1).setUsage(THREE.DynamicDrawUsage));
+const nMat = pointMat(0x2d4a63);
+lattice.add(new THREE.Points(nGeo, nMat));
+
+// pulse heads
+const MAXP = 260;
+const hPos = new Float32Array(MAXP * 3), hSize = new Float32Array(MAXP).fill(1.5), hE = new Float32Array(MAXP).fill(1);
+const hGeo = new THREE.BufferGeometry();
+hGeo.setAttribute('position', new THREE.BufferAttribute(hPos, 3).setUsage(THREE.DynamicDrawUsage));
+hGeo.setAttribute('aSize', new THREE.BufferAttribute(hSize, 1));
+hGeo.setAttribute('aE', new THREE.BufferAttribute(hE, 1));
+const hMat = pointMat(0x5ee1ff); hMat.uniforms.uFade.value = 1;
+lattice.add(new THREE.Points(hGeo, hMat));
+
+// distance to the centre cell, used to route current inwards
+const dist = new Int32Array(nodes.length).fill(-1), queue = [...centerNodes];
+centerNodes.forEach(i => dist[i] = 0);
+for (let qi = 0; qi < queue.length; qi++) { const a = queue[qi]; adj[a].forEach(b => { if (dist[b] < 0) { dist[b] = dist[a] + 1; queue.push(b); } }); }
+const pathToCenter = (start) => { const p = [start]; let c = start; while (dist[c] > 0) { const nx = adj[c].filter(b => dist[b] === dist[c] - 1); c = nx[Math.floor(Math.random() * nx.length)]; p.push(c); } return p; };
+const randomWalk = (start, n) => { const p = [start]; let prev = -1, c = start; for (let i = 0; i < n; i++) { const nx = adj[c].filter(b => b !== prev); if (!nx.length) break; prev = c; c = nx[Math.floor(Math.random() * nx.length)]; p.push(c); } return p; };
+
+const pulses = [], scheduled = [];
+const FLASH = 2.3;
+nodes.forEach((n, i) => { if (dist[i] >= 5 && dist[i] <= 22 && rnd() < 0.2) scheduled.push({ at: Math.max(0.15, FLASH - dist[i] / 10 - rnd() * 0.12), node: i }); });
+scheduled.sort((a, b) => a.at - b.at);
+let arrivals = 0;
+
+/* ---------- the O mark ---------- */
+const R = 2, RIN = R * 0.68;
+const hexPts = (r) => Array.from({ length: 6 }, (_, k) => { const a = Math.PI / 2 + k * Math.PI / 3; return new THREE.Vector2(r * Math.cos(a), r * Math.sin(a)); });
+const ring = new THREE.Shape(hexPts(R)); ring.holes.push(new THREE.Path(hexPts(RIN).reverse()));
+const capsulePts = (t) => {
+  const rc = 0.39 * R, len = 0.66 * R, w = 0.165 * R, h = len / 2 - w / 2, r = w / 2, pts = [];
+  for (let i = 0; i <= 12; i++) { const a = Math.PI * i / 12; pts.push([r * Math.cos(a), h + r * Math.sin(a)]); }
+  for (let i = 0; i <= 12; i++) { const a = Math.PI + Math.PI * i / 12; pts.push([r * Math.cos(a), -h + r * Math.sin(a)]); }
+  const c = Math.cos(t), s = Math.sin(t), ox = rc * c, oy = rc * s;
+  return pts.map(([x, y]) => new THREE.Vector2(x * c - y * s + ox, x * s + y * c + oy));
+};
+const caps = [0, 1, 2].map(k => new THREE.Shape(capsulePts(k * 2 * Math.PI / 3)));
+const DEPTH = 0.55, BEV = 0.06;
+const ext = { depth: DEPTH, bevelEnabled: true, bevelThickness: BEV, bevelSize: 0.045, bevelSegments: 3, curveSegments: 10 };
+const ringGeo = new THREE.ExtrudeGeometry(ring, ext); ringGeo.translate(0, 0, -DEPTH / 2);
+const capGeo = new THREE.ExtrudeGeometry(caps, ext); capGeo.translate(0, 0, -DEPTH / 2);
+const ringMat = new THREE.MeshPhysicalMaterial({ color: 0xf2f6f9, metalness: 0.55, roughness: 0.28, clearcoat: 1, clearcoatRoughness: 0.1, emissive: 0xdff6ff, emissiveIntensity: 0, transparent: true, opacity: 0 });
+const capMat = new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0x5ee1ff, emissiveIntensity: 1.4, metalness: 0.2, roughness: 0.4, transparent: true, opacity: 0 });
+const logo = new THREE.Group(); scene.add(logo);
+const spin = new THREE.Group(); logo.add(spin);
+spin.add(new THREE.Mesh(ringGeo, ringMat), new THREE.Mesh(capGeo, capMat));
+// dark core like the printed mark: black inside the ring, only the capsules glow
+const coreMat = new THREE.MeshBasicMaterial({ color: 0x020305, transparent: true, opacity: 0 });
+const core = new THREE.Mesh(new THREE.ShapeGeometry(new THREE.Shape(hexPts(RIN + 0.02))), coreMat);
+core.position.z = -DEPTH / 2 + 0.02; spin.add(core);
+
+// neon contour, traced in order so it looks drawn by the current
+const loop = (pts) => { const out = []; pts.forEach((p, i) => { const q = pts[(i + 1) % pts.length]; out.push(p.x, p.y, 0, q.x, q.y, 0); }); return out; };
+const contour = [...loop(hexPts(R + 0.045)), ...loop(hexPts(RIN - 0.045)), ...[0, 1, 2].flatMap(k => loop(capsulePts(k * 2 * Math.PI / 3)))];
+const cGeo = new THREE.BufferGeometry(); cGeo.setAttribute('position', new THREE.Float32BufferAttribute(contour, 3));
+const cMat = new THREE.LineBasicMaterial({ color: new THREE.Color(0.5, 1.6, 2.2), transparent: true, opacity: 1, blending: THREE.AdditiveBlending, depthWrite: false, fog: false });
+const cFront = new THREE.LineSegments(cGeo, cMat), cBack = new THREE.LineSegments(cGeo, cMat);
+spin.add(cFront, cBack);
+const CSEG = contour.length / 3;
+
+// soft halo behind the mark
+const hc = document.createElement('canvas'); hc.width = hc.height = 128;
+const hx = hc.getContext('2d'), gr = hx.createRadialGradient(64, 64, 0, 64, 64, 64);
+gr.addColorStop(0, 'rgba(160,240,255,1)'); gr.addColorStop(0.35, 'rgba(94,225,255,.35)'); gr.addColorStop(1, 'rgba(94,225,255,0)');
+hx.fillStyle = gr; hx.fillRect(0, 0, 128, 128);
+const halo = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(hc), transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, opacity: 0, fog: false }));
+halo.position.z = -0.6; logo.add(halo);
+
+/* ---------- lightning ---------- */
+const MAXB = 14, SEG = 14;
+const bPos = new Float32Array(MAXB * SEG * 6);
+const bGeo = new THREE.BufferGeometry(); bGeo.setAttribute('position', new THREE.BufferAttribute(bPos, 3).setUsage(THREE.DynamicDrawUsage));
+const bMat = new THREE.LineBasicMaterial({ color: new THREE.Color(1.4, 2.6, 3.2), transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, fog: false });
+const bolts = new THREE.LineSegments(bGeo, bMat); bolts.frustumCulled = false; scene.add(bolts);
+let boltCount = 0;
+const V = THREE.Vector3, tmp = new V();
+const bolt = (a, b, jag) => {
+  if (boltCount >= MAXB) return;
+  const pts = [a.clone()], d = b.clone().sub(a), len = d.length();
+  for (let i = 1; i < SEG; i++) { const t = i / SEG, amp = jag * len * Math.sin(Math.PI * t);
+    pts.push(a.clone().addScaledVector(d, t).add(new V((Math.random() - .5) * amp, (Math.random() - .5) * amp, (Math.random() - .5) * amp * 0.5))); }
+  pts.push(b.clone());
+  for (let i = 0; i < SEG; i++) { const o = (boltCount * SEG + i) * 6; bPos[o] = pts[i].x; bPos[o + 1] = pts[i].y; bPos[o + 2] = pts[i].z; bPos[o + 3] = pts[i + 1].x; bPos[o + 4] = pts[i + 1].y; bPos[o + 5] = pts[i + 1].z; }
+  boltCount++;
+};
+const logoCorner = () => { const a = Math.PI / 2 + Math.floor(Math.random() * 6) * Math.PI / 3; return spin.localToWorld(new V(R * Math.cos(a), R * Math.sin(a), 0)); };
+const nodeWorld = (i) => lattice.localToWorld(new V(nodes[i].x, nodes[i].y, nodes[i].z));
+
+/* ---------- timeline ---------- */
+const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+const smooth = (a, b, t) => { const x = clamp((t - a) / (b - a)); return x * x * (3 - 2 * x); };
+const outCubic = x => 1 - (1 - x) ** 3;
+const outBack = x => { const c = 1.5; return 1 + (c + 1) * (x - 1) ** 3 + c * (x - 1) ** 2; };
+const END = 4.6;
+let T = reduce || late || location.hash.length > 1 ? END : 0, textShown = false, navShown = false;
+DOP.skip = () => { if (T < END) T = END; };
+
+const view = () => { const h = 2 * camera.position.z * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)); return { h, w: h * camera.aspect }; };
+const target = () => {
+  const { w, h } = view();
+  if (small()) return { x: 0, y: h * 0.25, s: Math.min(0.72, (w * 0.5) / (2 * R * 0.866)) };
+  return { x: w * 0.23, y: 0.1, s: Math.min(1.3, (w * 0.32) / (2 * R * 0.866)) };
+};
+
+let mx = 0, my = 0, tmx = 0, tmy = 0, pointer = null;
+addEventListener('pointermove', e => { tmx = e.clientX / innerWidth * 2 - 1; tmy = -(e.clientY / innerHeight * 2 - 1); pointer = [e.clientX, e.clientY]; }, { passive: true });
+const ray = new THREE.Raycaster(), plane = new THREE.Plane(new V(0, 0, 1), -LZ), hit = new V(), ndc = new THREE.Vector2();
+
+let nextAmbient = 0, nextZap = 6, zapUntil = 0;
+const clock = new THREE.Clock();
+
+function frame() {
+  const raw = clock.getDelta(), dt = Math.min(raw, 0.05);
+  if (!document.hidden) T += Math.min(raw, 0.1);
+  const time = clock.elapsedTime;
+  mx += (tmx - mx) * 0.05; my += (tmy - my) * 0.05;
+  const vh = innerHeight, p = clamp(scrollY / vh), deep = clamp(scrollY / (vh * 3));
+
+  // spawn current
+  while (scheduled.length && scheduled[0].at <= T && T < FLASH + 0.2) { const s = scheduled.shift(); pulses.push({ path: pathToCenter(s.node), i: 0, t: 0, v: 10, center: true }); }
+  if (T > END - 0.5 && time > nextAmbient && pulses.length < 90) {
+    nextAmbient = time + (small() ? 0.16 : 0.09);
+    const s = Math.floor(Math.random() * nodes.length);
+    pulses.push({ path: randomWalk(s, 6 + Math.floor(Math.random() * 10)), i: 0, t: 0, v: 3 + Math.random() * 3, center: false });
+  }
+  let hc = 0;
+  for (let k = pulses.length - 1; k >= 0; k--) {
+    const P = pulses[k]; P.t += dt * P.v;
+    while (P.t >= 1 && P.i < P.path.length - 1) {
+      P.t -= 1; const ei = edgeOf(P.path[P.i], P.path[P.i + 1]); if (ei >= 0) edges[ei].e = 1;
+      P.i++; nodes[P.path[P.i]].e = Math.max(nodes[P.path[P.i]].e, P.center ? 1 : 0.7);
+    }
+    if (P.i >= P.path.length - 1) { if (P.center) arrivals++; pulses.splice(k, 1); continue; }
+    if (hc < MAXP) { const A = nodes[P.path[P.i]], B = nodes[P.path[P.i + 1]];
+      hPos[hc * 3] = A.x + (B.x - A.x) * P.t; hPos[hc * 3 + 1] = A.y + (B.y - A.y) * P.t; hPos[hc * 3 + 2] = A.z + (B.z - A.z) * P.t; hc++; }
+  }
+  hGeo.setDrawRange(0, hc); hGeo.attributes.position.needsUpdate = true;
+  hMat.uniforms.uFade.value = T < END ? 1 : 0.6;
+
+  // pointer charges nearby atoms
+  let px = 1e9, py = 1e9;
+  if (pointer && T >= END) { ndc.set(pointer[0] / innerWidth * 2 - 1, -(pointer[1] / innerHeight * 2 - 1)); ray.setFromCamera(ndc, camera);
+    if (ray.ray.intersectPlane(plane, hit)) { px = hit.x - lattice.position.x; py = hit.y - lattice.position.y; } }
+
+  // shock wave after the flash
+  const wave = T > FLASH && T < FLASH + 2 ? (T - FLASH) * 13 : -99;
+  const fade = smooth(0, 0.9, T) * (1 - 0.45 * p), decay = Math.exp(-dt * 2.4);
+  for (let i = 0; i < nodes.length; i++) { const n = nodes[i]; n.e *= decay;
+    if (wave > 0) { const d = n.r - wave; n.e = Math.max(n.e, Math.exp(-d * d * 1.5)); }
+    if (px < 1e8) { const d = Math.hypot(n.x - px, n.y - py); if (d < 1.8) n.e = Math.max(n.e, (1 - d / 1.8) * 0.8); }
+    nE[i] = n.e; }
+  nGeo.attributes.aE.needsUpdate = true; nMat.uniforms.uFade.value = fade;
+  for (let i = 0; i < edges.length; i++) { const e = edges[i]; e.e *= decay;
+    if (wave > 0) { const d = e.r - wave; e.e = Math.max(e.e, Math.exp(-d * d * 1.5) * 0.9); }
+    const b = 0.13 * fade, h = e.e * 2.4, o = i * 6;
+    const r = 0.06 * b / 0.13 + VOLT.r * h, g = b + VOLT.g * h, bl = 0.2 * b / 0.13 + VOLT.b * h;
+    eCol[o] = eCol[o + 3] = r; eCol[o + 1] = eCol[o + 4] = g; eCol[o + 2] = eCol[o + 5] = bl; }
+  eGeo.attributes.color.needsUpdate = true;
+  mMat.opacity = 0.55 * fade;
+  lattice.rotation.x = my * 0.05 - 0.05; lattice.rotation.y = mx * 0.07;
+  lattice.position.y = scrollY * 0.004;
+
+  // the mark: from the lattice plane, out into 3D, then to its place
+  const tg = target();
+  const emerge = outCubic(smooth(FLASH + 0.05, FLASH + 1.35, T)), place = smooth(FLASH + 0.7, FLASH + 1.9, T);
+  const draw = smooth(1.45, FLASH, T), shown = smooth(FLASH - 0.05, FLASH + 0.15, T);
+  logo.position.set(tg.x * place, tg.y * place + p * view().h * 0.55, LZ + 0.5 + (-LZ - 0.5) * emerge - deep * 2);
+  const sc = THREE.MathUtils.lerp(0.85, tg.s, emerge) * (1 - 0.25 * p);
+  logo.scale.set(sc, sc, sc);
+  spin.scale.z = 0.03 + 0.97 * outBack(clamp((T - FLASH - 0.1) / 1.1));
+  const settle = T > FLASH ? Math.sin(clamp((T - FLASH) / 1.6) * Math.PI) * 0.5 : 0;
+  spin.rotation.y = -0.38 * emerge - settle + Math.sin(time * 0.5) * 0.08 * place + mx * 0.28 + p * 1.7;
+  spin.rotation.x = 0.12 * emerge + Math.cos(time * 0.4) * 0.05 * place - my * 0.18 + p * 0.5;
+  spin.position.y = Math.sin(time * 0.8) * 0.08 * place;
+  const op = shown * (1 - 0.9 * p);
+  ringMat.opacity = op; capMat.opacity = op; coreMat.opacity = op;
+  ringMat.emissiveIntensity = T > FLASH ? 0.12 + 2.4 * Math.exp(-(T - FLASH) * 2.2) : 0;
+  capMat.emissiveIntensity = 0.6 + 2.5 * Math.exp(-Math.max(0, T - FLASH) * 2.2) + Math.sin(time * 2.2) * 0.15;
+  cGeo.setDrawRange(0, Math.floor(CSEG * draw / 2) * 2);
+  const zf = (DEPTH / 2 + BEV + 0.01);
+  cFront.position.z = zf; cBack.position.z = -zf;
+  cMat.opacity = (T < FLASH + 0.6 ? 1 : 0.35 + 0.65 * Math.exp(-(T - FLASH - 0.6) * 1.5)) * (1 - p);
+  const charge = smooth(1.2, FLASH, T);
+  halo.material.opacity = (T < FLASH ? charge * 0.8 : 0.9 * Math.exp(-(T - FLASH) * 1.6)) * (1 - p);
+  halo.scale.setScalar(T < FLASH ? 2 + charge * 4 : 4.5 + Math.exp(-(T - FLASH) * 2) * 7);
+
+  // lightning
+  boltCount = 0;
+  const center = logo.position.clone();
+  if (T > 1.2 && T < FLASH + 0.45) {
+    const k = T < FLASH ? Math.floor(2 + charge * 10) : Math.floor(12 * (1 - (T - FLASH) / 0.45));
+    for (let i = 0; i < k; i++) {
+      const a = Math.random() * Math.PI * 2, rr = 1.6 + Math.random() * 4;
+      const from = new V(Math.cos(a) * rr, Math.sin(a) * rr, LZ + Math.random() * 1.2);
+      const to = T < FLASH ? center.clone().add(new V((Math.random() - .5) * 0.6, (Math.random() - .5) * 0.6, 0)) : logoCorner();
+      bolt(from, to, 0.22);
+    }
+  } else if (T >= END) {
+    if (time > nextZap) { zapUntil = time + 0.22; nextZap = time + 3 + Math.random() * 4; }
+    if (time < zapUntil && p < 0.6) {
+      const c = logoCorner();
+      let best = -1; for (let t = 0; t < 12; t++) { const i = Math.floor(Math.random() * nodes.length); if (best < 0 || Math.abs(nodes[i].r - 4) < Math.abs(nodes[best].r - 4)) best = i; }
+      if (best >= 0) { const w = nodeWorld(best); bolt(c, w, 0.18); nodes[best].e = 1; }
+    }
+  }
+  bGeo.setDrawRange(0, boltCount * SEG * 2); bGeo.attributes.position.needsUpdate = true;
+  bMat.opacity = 0.65 + Math.random() * 0.35;
+
+  // flash and glow
+  flash.style.opacity = T > FLASH && T < FLASH + 0.5 ? String(0.75 * (1 - (T - FLASH) / 0.5) ** 2) : '0';
+  bloom.strength = 0.7 + charge * 0.6 * (T < FLASH ? 1 : 0) + (T > FLASH ? 2.4 * Math.exp(-(T - FLASH) * 3) : 0);
+  camera.position.x = mx * 0.35; camera.position.y = my * 0.25;
+  camera.lookAt(0, 0, 0);
+
+  if (!textShown && T > FLASH + 1.1) { textShown = true; DOP.showText(); }
+  if (!navShown && T > END - 0.6) { navShown = true; DOP.showNav(); }
+
+  composer.render();
+  requestAnimationFrame(frame);
+}
+
+function resize() {
+  camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix();
+  renderer.setSize(innerWidth, innerHeight, false); composer.setSize(innerWidth, innerHeight);
+  bloom.resolution.set(innerWidth / 2, innerHeight / 2);
+}
+addEventListener('resize', resize);
+resize();
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>
