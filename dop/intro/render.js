@@ -6,7 +6,8 @@
    1.9 – 4.4 s  from each touch point a wireframe spreads slowly over the O
    2.6 – 5.0 s  behind the wireframe the O becomes solid
    4.0 – 5.6 s  the mist lifts: snowy landscape, soft shadow; cables and lines fade
-   5.3 – 7.2 s  a glossy black living layer crawls over the O with thin tendrils and covers it
+   5.3 – 7.3 s  a glossy black living layer crawls over part of the O with thin tendrils
+   7.4 – 8.7 s  it withdraws while the O sinks back, and the O is white again
    7.4 – 8.9 s  the O sinks back into the mist (the page text then comes in front) */
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
@@ -326,7 +327,9 @@ window.renderAt = (t) => {
   twigs.forEach(w => { const k = clamp((t - w.st) / w.dur); w.u.uProg.value = 1 - (1 - k) ** 2.2; w.u.uFade.value = lineFade; });
   lineUni.uFade.value = 1 - sm(4.4, 5.4, t);
 
-  venomU.uVenomT.value = t - VENOM_T0;
+  // the venom spreads over part of the O (never all of it), then withdraws as the O sinks back, leaving it white
+  const vGrow = Math.min(t - VENOM_T0, 1.0 + 0.12 * sm(6.3, 7.3, t));
+  venomU.uVenomT.value = vGrow * (1 - sm(7.4, 8.7, t));
   const world = sm(4.0, 5.6, t), back = sm(7.4, 8.9, t);
   bgUniforms.uVeil.value = 1 - 0.92 * world + 0.3 * back;
   catcher.material.opacity = 0.2 * world * (1 - 0.6 * back);
