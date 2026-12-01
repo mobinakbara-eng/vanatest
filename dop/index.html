@@ -554,65 +554,67 @@ footer{background:var(--night);color:#7f8995;border-top:1px solid #22272e}
       renderer.setClearColor(0, 0);
       const scene = new THREE.Scene();
       const cam = new THREE.PerspectiveCamera(30, 1, 0.1, 100);
-      scene.add(new THREE.HemisphereLight(0xffffff, 0xc4ccd4, 1.15));
-      const sun = new THREE.DirectionalLight(0xffffff, 1.5); sun.position.set(-3, 6, 5); scene.add(sun);
+      scene.add(new THREE.HemisphereLight(0xffffff, 0xbfc7cf, 1.05));
+      const sun = new THREE.DirectionalLight(0xffffff, 1.6); sun.position.set(-4, 5, 6); scene.add(sun);
+      // the O as a shallow hexagonal tray with straight walls (like the logo, extruded), tilted back and turned a little,
+      // so one side is clearly nearer and the far side recedes
       const V = (r, y, k) => { const a = Math.PI / 3 + k * Math.PI / 3; return new THREE.Vector3(r * Math.cos(a), y, r * Math.sin(a)); };
-      const Rt = 2, Ri = 1.5, Rb = 1.2, Rbi = 0.95, yT = 0, yB = -1.45, yF = -1.27;
+      const Rt = 2, Ri = 1.55, D = 0.62, yT = 0, yB = -D, yF = -D + 0.1;
       const pos = [], quad = (a, b, c, d) => pos.push(...a.toArray(), ...b.toArray(), ...c.toArray(), ...a.toArray(), ...c.toArray(), ...d.toArray());
       const tri = (a, b, c) => pos.push(...a.toArray(), ...b.toArray(), ...c.toArray());
       for (let k = 0; k < 6; k++) {
         const j = (k + 1) % 6;
-        quad(V(Rt, yT, k), V(Rt, yT, j), V(Rb, yB, j), V(Rb, yB, k));      // outer wall
-        quad(V(Rt, yT, k), V(Rt, yT, j), V(Ri, yT, j), V(Ri, yT, k));      // rim
-        quad(V(Ri, yT, k), V(Ri, yT, j), V(Rbi, yF, j), V(Rbi, yF, k));    // inner wall
-        tri(new THREE.Vector3(0, yF, 0), V(Rbi, yF, k), V(Rbi, yF, j));    // floor
-        tri(new THREE.Vector3(0, yB, 0), V(Rb, yB, k), V(Rb, yB, j));      // base
+        quad(V(Rt, yT, k), V(Rt, yT, j), V(Rt, yB, j), V(Rt, yB, k));   // outer wall
+        quad(V(Rt, yT, k), V(Rt, yT, j), V(Ri, yT, j), V(Ri, yT, k));   // rim
+        quad(V(Ri, yT, k), V(Ri, yT, j), V(Ri, yF, j), V(Ri, yF, k));   // inner wall
+        tri(new THREE.Vector3(0, yF, 0), V(Ri, yF, k), V(Ri, yF, j));   // floor
+        tri(new THREE.Vector3(0, yB, 0), V(Rt, yB, k), V(Rt, yB, j));   // back
       }
       const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.computeVertexNormals();
-      const tilt = new THREE.Group(), spin = new THREE.Group(); tilt.add(spin); scene.add(tilt);
-      spin.add(new THREE.Mesh(g, new THREE.MeshStandardMaterial({ color: 0xf6f8fa, roughness: 0.55, metalness: 0, flatShading: true, side: THREE.DoubleSide })));
-      spin.add(new THREE.LineSegments(new THREE.EdgesGeometry(g, 20), new THREE.LineBasicMaterial({ color: 0x2a3038, transparent: true, opacity: 0.55 })));
+      const yaw = new THREE.Group(), tilt = new THREE.Group(), spin = new THREE.Group();
+      yaw.add(tilt); tilt.add(spin); scene.add(yaw);
+      const TH = 0.45;                       // seen straight from the front and a little from above, like the first sketch
+      tilt.rotation.x = TH; yaw.rotation.y = 0;
+      spin.add(new THREE.Mesh(g, new THREE.MeshStandardMaterial({ color: 0xf6f8fa, roughness: 0.6, metalness: 0, flatShading: true, side: THREE.DoubleSide })));
+      spin.add(new THREE.LineSegments(new THREE.EdgesGeometry(g, 20), new THREE.LineBasicMaterial({ color: 0x2a3038, transparent: true, opacity: 0.6 })));
+      // fine vertical grooves on the outer walls, as in the sketch
       const rib = [];
-      for (let k = 0; k < 6; k++) { const j = (k + 1) % 6; for (const t of [0.2, 0.4, 0.6, 0.8]) { const a = V(Rt, yT, k).lerp(V(Rt, yT, j), t).multiplyScalar(1.003), b = V(Rb, yB, k).lerp(V(Rb, yB, j), t).multiplyScalar(1.003); rib.push(...a.toArray(), ...b.toArray()); } }
+      for (let k = 0; k < 6; k++) { const j = (k + 1) % 6; for (let t = 1; t < 10; t++) { const a = V(Rt * 1.003, yT, k).lerp(V(Rt * 1.003, yT, j), t / 10), b = a.clone(); b.y = yB; rib.push(...a.toArray(), ...b.toArray()); } }
       const rg = new THREE.BufferGeometry(); rg.setAttribute('position', new THREE.Float32BufferAttribute(rib, 3));
-      spin.add(new THREE.LineSegments(rg, new THREE.LineBasicMaterial({ color: 0xb4bcc6 })));
+      spin.add(new THREE.LineSegments(rg, new THREE.LineBasicMaterial({ color: 0xa9b2bc })));
       const capMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.35 });
       for (let k = 0; k < 3; k++) {
-        const t = k * 2 * Math.PI / 3, m = new THREE.Mesh(new THREE.CapsuleGeometry(0.15, 0.5, 8, 20), capMat);
-        m.position.set(0.5 * Math.cos(t), yF + 0.15, 0.5 * Math.sin(t)); m.rotation.set(Math.PI / 2, 0, 0); m.rotateOnWorldAxis(new THREE.Vector3(0, 1, 0), -t);
+        const t = k * 2 * Math.PI / 3, m = new THREE.Mesh(new THREE.CapsuleGeometry(0.14, 0.52, 8, 20), capMat);
+        m.position.set(0.62 * Math.cos(t), yF + 0.15, 0.62 * Math.sin(t)); m.rotation.set(Math.PI / 2, 0, 0); m.rotateOnWorldAxis(new THREE.Vector3(0, 1, 0), -t);
         spin.add(m);
       }
-      // projector light: a hexagonal column rising from the rim, beams from the six corners, and a scan ring
-      const H = 5.4, Rtop = 3.3;
-      const colU = { uI: { value: 0.4 } };
-      const col = new THREE.Mesh(new THREE.CylinderGeometry(Rtop, Rt * 0.99, H, 6, 1, true, Math.PI / 6), new THREE.ShaderMaterial({
-        uniforms: colU, transparent: true, depthWrite: false, side: THREE.DoubleSide,
-        vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.); }',
-        fragmentShader: 'uniform float uI; varying vec2 vUv; void main(){ float a = uI * pow(vUv.y, 1.7) * 0.26; gl_FragColor = vec4(0.58, 0.79, 0.93, a); }'
-      }));
-      col.position.y = yT + H / 2; tilt.add(col);
-      const bp = [], ba = [];
-      for (let k = 0; k < 6; k++) { const a = V(Rt, yT, k), b = V(Rtop, yT + H, k); bp.push(...a.toArray(), ...b.toArray()); ba.push(1, 0); }
-      const bg = new THREE.BufferGeometry(); bg.setAttribute('position', new THREE.Float32BufferAttribute(bp, 3)); bg.setAttribute('a', new THREE.Float32BufferAttribute(ba, 1));
-      tilt.add(new THREE.LineSegments(bg, new THREE.ShaderMaterial({ uniforms: colU, transparent: true, depthWrite: false,
-        vertexShader: 'attribute float a; varying float vA; void main(){ vA = a; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.); }',
-        fragmentShader: 'uniform float uI; varying float vA; void main(){ gl_FragColor = vec4(0.42, 0.66, 0.84, vA * (0.35 + 0.65 * uI)); }' })));
-      const ringPts = Array.from({ length: 6 }, (_, k) => V(1, 0, k));
-      const ring = new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(ringPts), new THREE.LineBasicMaterial({ color: 0x6fa7c4, transparent: true, opacity: 0 }));
-      tilt.add(ring);
-      tilt.rotation.x = 0.2;
+      // a single light: from the vessel's upper rim straight up to the panel that is in front
+      const e0 = V(Rt, yT, 3), e1 = V(Rt, yT, 4);                       // the rim edge nearest the panel, in the tilted frame
+      const up = new THREE.Vector3(0, Math.cos(TH), -Math.sin(TH));      // world "up" inside the tilted frame
+      const Hb = 3.6, spread = 1.7, mid = e0.clone().add(e1).multiplyScalar(0.5);
+      const t0 = e0.clone().addScaledVector(up, Hb), t1 = e1.clone().addScaledVector(up, Hb);
+      t0.x += (e0.x - mid.x) * (spread - 1); t1.x += (e1.x - mid.x) * (spread - 1);
+      const bu = { uI: { value: 0.5 } };
+      const beamG = new THREE.BufferGeometry();
+      beamG.setAttribute('position', new THREE.Float32BufferAttribute([...e0.toArray(), ...e1.toArray(), ...t1.toArray(), ...e0.toArray(), ...t1.toArray(), ...t0.toArray()], 3));
+      beamG.setAttribute('v', new THREE.Float32BufferAttribute([0, 0, 1, 0, 1, 1], 1));
+      const beam = new THREE.Mesh(beamG, new THREE.ShaderMaterial({ uniforms: bu, transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.NormalBlending,
+        vertexShader: 'attribute float v; varying float vV; void main(){ vV = v; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.); }',
+        fragmentShader: 'uniform float uI; varying float vV; void main(){ float a = uI * 0.42 * (1.0 - vV) * (0.35 + 0.65 * smoothstep(0.0, 0.1, vV)); gl_FragColor = vec4(0.55, 0.78, 0.94, a); }' }));
+      tilt.add(beam);
+      const edge = new THREE.Mesh(new THREE.TubeGeometry(new THREE.LineCurve3(e0.clone().multiplyScalar(1.01), e1.clone().multiplyScalar(1.01)), 1, 0.025, 6), new THREE.MeshBasicMaterial({ color: 0x8cc9ee, transparent: true, opacity: 0.6 }));
+      tilt.add(edge);
 
-      let rot = 0, target = 0, pulse = 0, ringT = 1, w = 0, h = 0, visible = true, last = performance.now();
+      let rot = 0, target = 0, pulse = 0, w = 0, h = 0, visible = true, last = performance.now();
       listeners.push((i, prev) => {
         let d = i - prev; if (d > N / 2) d -= N; if (d < -N / 2) d += N;
-        target += d * Math.PI / 3; pulse = 1; ringT = 0;
+        target -= d * Math.PI / 3; pulse = 1;
       });
       const size = () => {
         w = canvas.clientWidth; h = canvas.clientHeight; if (!w || !h) return;
         renderer.setSize(w, h, false); cam.aspect = w / h;
-        // keep the vessel in the lower part, under the projected panel, with room for the controls
-        const d = Math.min(34, Math.max(16, 24 / cam.aspect)), lookY = 0.19 * d;
-        cam.position.set(0, lookY + 0.13 * d, d); cam.lookAt(0, lookY, 0); cam.updateProjectionMatrix();
+        const d = Math.min(32, Math.max(17, 22 / cam.aspect)), lookY = 0.17 * d;
+        cam.position.set(0, lookY + 0.1 * d, d); cam.lookAt(0, lookY, 0); cam.updateProjectionMatrix();
       };
       addEventListener('resize', size); size();
       new IntersectionObserver(es => { visible = es[0].isIntersecting; }).observe(holo);
@@ -621,12 +623,11 @@ footer{background:var(--night);color:#7f8995;border-top:1px solid #22272e}
         if (visible) {
           rot += (target - rot) * (1 - Math.exp(-dt * 5));
           spin.rotation.y = rot;
-          pulse *= Math.exp(-dt * 1.6);
-          colU.uI.value = 0.45 + 0.55 * pulse;
-          ringT = Math.min(1, ringT + dt / 0.9);
-          const ry = yT + ringT * H, rr = Rt + (Rtop - Rt) * ringT;
-          ring.position.y = ry; ring.scale.setScalar(rr); ring.material.opacity = ringT < 1 ? 0.8 * (1 - ringT) : 0;
-          tilt.position.y = reduce ? 0 : Math.sin(now / 1400) * 0.05;
+          pulse *= Math.exp(-dt * 1.4);
+          const settle = 1 - Math.min(1, Math.abs(target - rot) / 0.4);   // the light comes on as the turn ends
+          bu.uI.value = (0.55 + 0.45 * pulse) * (0.25 + 0.75 * settle);
+          edge.material.opacity = 0.3 + 0.5 * settle;
+          yaw.position.y = reduce ? 0 : Math.sin(now / 1400) * 0.05;
           renderer.render(scene, cam);
         }
         requestAnimationFrame(frame);
