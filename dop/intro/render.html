@@ -1,0 +1,15 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>DOP intro render</title>
+<style>html,body{margin:0;background:#d9dde1;overflow:hidden}canvas{display:block}</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+</head>
+<body>
+<!-- Offline renderer for the intro video. Not part of the website.
+     Open render.html?w=1920&h=1080&bg=bg-16x9.jpg&t=2.4 to see one frame;
+     tools/render-intro.js calls window.renderAt(t) for every frame and encodes the video. -->
+<script type="module" src="render.js"></script>
+</body>
+</html>
