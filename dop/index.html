@@ -33,6 +33,10 @@ img{max-width:100%;display:block}
 .stage video,.stage img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .stage img{opacity:0;transition:opacity .4s}
 .stage.done img{opacity:1}
+.stage #stillEmpty{transition:none;opacity:0}
+.stage.done #stillEmpty{opacity:var(--swap,0)}
+#holoCanvas{position:fixed;inset:0;width:100%;height:100%;z-index:1;pointer-events:none;display:block}
+html.intro #holoCanvas{visibility:hidden}
 main,footer{position:relative;z-index:2}
 .wrap{max-width:1240px;margin-inline:auto}
 .band{padding-block:clamp(80px,10vw,140px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
@@ -80,7 +84,8 @@ h1{font-size:clamp(42px,6.4vw,92px);font-weight:600;letter-spacing:-.03em}
 .show-nav .skip{display:none}
 
 /* the page body sits in the mist */
-.sheetbg{background:linear-gradient(rgba(236,239,242,0),var(--mist) 220px)}
+/* the backdrop fades into mist below the hero (a layer inside the fixed stage, so the 3D O can pass between it and the text) */
+.stage .veil{position:absolute;inset:0;background:var(--mist);opacity:var(--veil,0)}
 .head{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:24px 64px;align-items:end;margin-bottom:clamp(40px,5vw,72px)}
 .head p{color:var(--ink2);max-width:460px}
 @media(max-width:800px){.head{grid-template-columns:1fr}}
@@ -211,7 +216,6 @@ footer{background:var(--night);color:#7f8995;border-top:1px solid #22272e}
 
 /* services: the O as a 3D vessel; each side is a service, light from its rim projects the service above it */
 .holo{position:relative;height:clamp(640px,66vw,780px);margin-top:8px;touch-action:pan-y;user-select:none;overflow:hidden}
-.holo canvas{position:absolute;left:0;top:0;width:100%;height:calc(100% - 72px);display:block}
 .hp-stage{position:absolute;left:0;right:0;top:0;height:54%;perspective:1400px;perspective-origin:50% 80%}
 .hp{position:absolute;left:50%;top:50%;width:min(500px,84%);margin-left:max(-250px,-42%);transform-style:preserve-3d;transition:transform .9s cubic-bezier(.2,.8,.2,1),opacity .9s ease,filter .9s ease;cursor:pointer}
 .hp-in{position:relative;transform:translateY(-50%);background:rgba(255,255,255,.9);border:1px solid rgba(13,16,20,.07);border-radius:22px;padding:26px 28px 24px;display:grid;gap:12px;box-shadow:0 -10px 50px -28px rgba(111,167,196,.55),0 30px 60px -44px rgba(13,16,20,.35);overflow:hidden}
@@ -255,7 +259,8 @@ footer{background:var(--night);color:#7f8995;border-top:1px solid #22272e}
 </style>
 </head>
 <body>
-<div class="stage" id="stage" aria-hidden="true"><video id="intro" muted playsinline preload="auto"></video><img id="still" alt=""></div>
+<div class="stage" id="stage" aria-hidden="true"><video id="intro" muted playsinline preload="auto"></video><img id="still" alt=""><img id="stillEmpty" alt=""><div class="veil"></div></div>
+<canvas id="holoCanvas" aria-hidden="true"></canvas>
 <button class="skip" id="skip" type="button">Intro überspringen</button>
 
 <header class="nav" id="nav">
@@ -287,7 +292,6 @@ footer{background:var(--night);color:#7f8995;border-top:1px solid #22272e}
     <div class="wrap">
       <div class="head"><div><span class="label">Leistungen</span><h2>Was wir bauen</h2></div><p>Sechs Leistungen, ein Ziel: weniger Handarbeit und mehr Anfragen, die wirklich ankommen.</p></div>
       <div class="holo" id="holo" role="region" aria-roledescription="Karussell" aria-label="Leistungen">
-        <canvas id="holoCanvas" aria-hidden="true"></canvas>
         <div class="hp-stage" id="hpStage"></div>
         <div class="holo-ctrl">
           <button class="arrow" id="hPrev" type="button" aria-label="Vorherige Leistung"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M11 3L5 9l6 6"/></svg></button>
@@ -446,6 +450,7 @@ footer{background:var(--night);color:#7f8995;border-top:1px solid #22272e}
   const kind = innerHeight > innerWidth ? 'mobile' : 'desktop';
   video.poster = `intro/start-${kind}.jpg`;
   still.src = `intro/end-${kind}.jpg`;
+  document.getElementById('stillEmpty').src = `intro/end-${kind}-empty.jpg`;
   let done = false;
   const showText = () => root.classList.add('show-text');
   const showNav = () => { root.classList.add('show-nav'); root.classList.remove('intro'); };
@@ -476,6 +481,7 @@ footer{background:var(--night);color:#7f8995;border-top:1px solid #22272e}
     nav.classList.toggle('solid', scrollY > 40);
     const p = Math.min(1, scrollY / innerHeight);
     stage.style.transform = `scale(${1 + p * 0.06})`;
+    stage.style.setProperty('--veil', Math.min(1, Math.max(0, (scrollY - innerHeight * 0.35) / (innerHeight * 0.5))).toFixed(3));
   };
   addEventListener('scroll', onScroll, { passive: true }); onScroll();
   const menu = document.getElementById('menu'), sheet = document.getElementById('sheet');
@@ -545,90 +551,123 @@ footer{background:var(--night);color:#7f8995;border-top:1px solid #22272e}
     // the 3D vessel, loaded only when the section comes near the screen
     const canvas = document.getElementById('holoCanvas');
     let started = false;
-    new IntersectionObserver(es => { if (es[0].isIntersecting && !started) { started = true; import('https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js').then(T => vessel(T)).catch(() => {}); } }, { rootMargin: '400px' }).observe(holo);
+    const startVessel = () => { if (started) return; started = true; import('https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js').then(T => vessel(T)).catch(() => {}); };
+    addEventListener('scroll', startVessel, { passive: true, once: true });
+    new IntersectionObserver(es => { if (es[0].isIntersecting) startVessel(); }, { rootMargin: '600px' }).observe(holo);
 
+    /* The O lives in a fixed full-screen layer. At the top it sits exactly where the O of the backdrop is;
+       scrolling down it dives into the services section, turning, and settles as the tilted tray under the panels.
+       Scrolling further it sinks back into the mist. Everything is a function of the scroll position. */
     function vessel(THREE) {
       let renderer;
       try { renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true }); } catch (e) { return; }
       renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 1.75));
       renderer.setClearColor(0, 0);
+      const stageEl = document.getElementById('stage');
       const scene = new THREE.Scene();
-      const cam = new THREE.PerspectiveCamera(30, 1, 0.1, 100);
+      const cam = new THREE.PerspectiveCamera(30, 1, 0.1, 200);
+      const CD = 24; cam.position.set(0, 0, CD); cam.lookAt(0, 0, 0);
       scene.add(new THREE.HemisphereLight(0xffffff, 0xbfc7cf, 1.05));
       const sun = new THREE.DirectionalLight(0xffffff, 1.6); sun.position.set(-4, 5, 6); scene.add(sun);
-      // the O as a shallow hexagonal tray with straight walls (like the logo, extruded), tilted back and turned a little,
-      // so one side is clearly nearer and the far side recedes
       const V = (r, y, k) => { const a = Math.PI / 3 + k * Math.PI / 3; return new THREE.Vector3(r * Math.cos(a), y, r * Math.sin(a)); };
-      const Rt = 2, Ri = 1.55, D = 0.62, yT = 0, yB = -D, yF = -D + 0.1;
+      const Rt = 2, Ri = 1.36, D = 0.62, yT = 0, yB = -D, yF = -D + 0.1;
       const pos = [], quad = (a, b, c, d) => pos.push(...a.toArray(), ...b.toArray(), ...c.toArray(), ...a.toArray(), ...c.toArray(), ...d.toArray());
       const tri = (a, b, c) => pos.push(...a.toArray(), ...b.toArray(), ...c.toArray());
       for (let k = 0; k < 6; k++) {
         const j = (k + 1) % 6;
-        quad(V(Rt, yT, k), V(Rt, yT, j), V(Rt, yB, j), V(Rt, yB, k));   // outer wall
-        quad(V(Rt, yT, k), V(Rt, yT, j), V(Ri, yT, j), V(Ri, yT, k));   // rim
-        quad(V(Ri, yT, k), V(Ri, yT, j), V(Ri, yF, j), V(Ri, yF, k));   // inner wall
-        tri(new THREE.Vector3(0, yF, 0), V(Ri, yF, k), V(Ri, yF, j));   // floor
-        tri(new THREE.Vector3(0, yB, 0), V(Rt, yB, k), V(Rt, yB, j));   // back
+        quad(V(Rt, yT, k), V(Rt, yT, j), V(Rt, yB, j), V(Rt, yB, k));
+        quad(V(Rt, yT, k), V(Rt, yT, j), V(Ri, yT, j), V(Ri, yT, k));
+        quad(V(Ri, yT, k), V(Ri, yT, j), V(Ri, yF, j), V(Ri, yF, k));
+        tri(new THREE.Vector3(0, yF, 0), V(Ri, yF, k), V(Ri, yF, j));
+        tri(new THREE.Vector3(0, yB, 0), V(Rt, yB, k), V(Rt, yB, j));
       }
       const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.computeVertexNormals();
-      const yaw = new THREE.Group(), tilt = new THREE.Group(), spin = new THREE.Group();
-      yaw.add(tilt); tilt.add(spin); scene.add(yaw);
-      const TH = 0.45;                       // seen straight from the front and a little from above, like the first sketch
-      tilt.rotation.x = TH; yaw.rotation.y = 0;
-      spin.add(new THREE.Mesh(g, new THREE.MeshStandardMaterial({ color: 0xf6f8fa, roughness: 0.6, metalness: 0, flatShading: true, side: THREE.DoubleSide })));
-      spin.add(new THREE.LineSegments(new THREE.EdgesGeometry(g, 20), new THREE.LineBasicMaterial({ color: 0x2a3038, transparent: true, opacity: 0.6 })));
-      // fine vertical grooves on the outer walls, as in the sketch
+      const place = new THREE.Group(), tilt = new THREE.Group(), spin = new THREE.Group();
+      place.add(tilt); tilt.add(spin); scene.add(place);
+      const bodyMat = new THREE.MeshStandardMaterial({ color: 0xf6f8fa, roughness: 0.6, metalness: 0, flatShading: true, side: THREE.DoubleSide, transparent: true });
+      const lineMat = new THREE.LineBasicMaterial({ color: 0x2a3038, transparent: true, opacity: 0.6 });
+      const ribMat = new THREE.LineBasicMaterial({ color: 0xa9b2bc, transparent: true });
+      spin.add(new THREE.Mesh(g, bodyMat));
+      spin.add(new THREE.LineSegments(new THREE.EdgesGeometry(g, 20), lineMat));
       const rib = [];
       for (let k = 0; k < 6; k++) { const j = (k + 1) % 6; for (let t = 1; t < 10; t++) { const a = V(Rt * 1.003, yT, k).lerp(V(Rt * 1.003, yT, j), t / 10), b = a.clone(); b.y = yB; rib.push(...a.toArray(), ...b.toArray()); } }
       const rg = new THREE.BufferGeometry(); rg.setAttribute('position', new THREE.Float32BufferAttribute(rib, 3));
-      spin.add(new THREE.LineSegments(rg, new THREE.LineBasicMaterial({ color: 0xa9b2bc })));
-      const capMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.35 });
+      spin.add(new THREE.LineSegments(rg, ribMat));
+      const capMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.35, transparent: true });
       for (let k = 0; k < 3; k++) {
-        const t = k * 2 * Math.PI / 3, m = new THREE.Mesh(new THREE.CapsuleGeometry(0.14, 0.52, 8, 20), capMat);
-        m.position.set(0.62 * Math.cos(t), yF + 0.15, 0.62 * Math.sin(t)); m.rotation.set(Math.PI / 2, 0, 0); m.rotateOnWorldAxis(new THREE.Vector3(0, 1, 0), -t);
+        const t = k * 2 * Math.PI / 3, m = new THREE.Mesh(new THREE.CapsuleGeometry(0.15, 0.55, 8, 20), capMat);
+        m.position.set(0.66 * Math.cos(t), yF + 0.16, 0.66 * Math.sin(t)); m.rotation.set(Math.PI / 2, 0, 0); m.rotateOnWorldAxis(new THREE.Vector3(0, 1, 0), -t);
         spin.add(m);
       }
-      // a single light: from the vessel's upper rim straight up to the panel that is in front
-      const e0 = V(Rt, yT, 3), e1 = V(Rt, yT, 4);                       // the rim edge nearest the panel, in the tilted frame
-      const up = new THREE.Vector3(0, Math.cos(TH), -Math.sin(TH));      // world "up" inside the tilted frame
-      const Hb = 3.6, spread = 1.7, mid = e0.clone().add(e1).multiplyScalar(0.5);
+      // the light: from the rim edge nearest the panel straight up; built in the tray's frame for the resting tilt
+      const TH = 0.45;
+      const e0 = V(Rt, yT, 3), e1 = V(Rt, yT, 4), up = new THREE.Vector3(0, Math.cos(TH), -Math.sin(TH));
+      const Hb = 3.6, mid = e0.clone().add(e1).multiplyScalar(0.5);
       const t0 = e0.clone().addScaledVector(up, Hb), t1 = e1.clone().addScaledVector(up, Hb);
-      t0.x += (e0.x - mid.x) * (spread - 1); t1.x += (e1.x - mid.x) * (spread - 1);
-      const bu = { uI: { value: 0.5 } };
+      t0.x += (e0.x - mid.x) * 0.7; t1.x += (e1.x - mid.x) * 0.7;
+      const bu = { uI: { value: 0 } };
       const beamG = new THREE.BufferGeometry();
       beamG.setAttribute('position', new THREE.Float32BufferAttribute([...e0.toArray(), ...e1.toArray(), ...t1.toArray(), ...e0.toArray(), ...t1.toArray(), ...t0.toArray()], 3));
       beamG.setAttribute('v', new THREE.Float32BufferAttribute([0, 0, 1, 0, 1, 1], 1));
-      const beam = new THREE.Mesh(beamG, new THREE.ShaderMaterial({ uniforms: bu, transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.NormalBlending,
+      const beam = new THREE.Mesh(beamG, new THREE.ShaderMaterial({ uniforms: bu, transparent: true, depthWrite: false, side: THREE.DoubleSide,
         vertexShader: 'attribute float v; varying float vV; void main(){ vV = v; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.); }',
         fragmentShader: 'uniform float uI; varying float vV; void main(){ float a = uI * 0.42 * (1.0 - vV) * (0.35 + 0.65 * smoothstep(0.0, 0.1, vV)); gl_FragColor = vec4(0.55, 0.78, 0.94, a); }' }));
       tilt.add(beam);
-      const edge = new THREE.Mesh(new THREE.TubeGeometry(new THREE.LineCurve3(e0.clone().multiplyScalar(1.01), e1.clone().multiplyScalar(1.01)), 1, 0.025, 6), new THREE.MeshBasicMaterial({ color: 0x8cc9ee, transparent: true, opacity: 0.6 }));
+      const edge = new THREE.Mesh(new THREE.TubeGeometry(new THREE.LineCurve3(e0.clone().multiplyScalar(1.01), e1.clone().multiplyScalar(1.01)), 1, 0.025, 6), new THREE.MeshBasicMaterial({ color: 0x8cc9ee, transparent: true, opacity: 0 }));
       tilt.add(edge);
 
-      let rot = 0, target = 0, pulse = 0, w = 0, h = 0, visible = true, last = performance.now();
-      listeners.push((i, prev) => {
-        let d = i - prev; if (d > N / 2) d -= N; if (d < -N / 2) d += N;
-        target -= d * Math.PI / 3; pulse = 1;
-      });
+      // where the O of the backdrop is (measured from the intro render), as fractions of the frame
+      const BG = kind === 'mobile' ? { x: 0.5, y: 0.459, r: 0.184 } : { x: 0.5, y: 0.438, r: 0.112 };
+      let W = 0, H = 0, halfH = 0, cover = { s: 1, ox: 0, oy: 0 };
       const size = () => {
-        w = canvas.clientWidth; h = canvas.clientHeight; if (!w || !h) return;
-        renderer.setSize(w, h, false); cam.aspect = w / h;
-        const d = Math.min(32, Math.max(17, 22 / cam.aspect)), lookY = 0.17 * d;
-        cam.position.set(0, lookY + 0.1 * d, d); cam.lookAt(0, lookY, 0); cam.updateProjectionMatrix();
+        W = innerWidth; H = innerHeight; renderer.setSize(W, H, false);
+        cam.aspect = W / H; cam.updateProjectionMatrix(); halfH = CD * Math.tan(THREE.MathUtils.degToRad(15));
+        const fw = kind === 'mobile' ? 1080 : 1920, fh = kind === 'mobile' ? 1920 : 1080, sc = Math.max(W / fw, H / fh);
+        cover = { s: sc, ox: (W - fw * sc) / 2, oy: (H - fh * sc) / 2, fw, fh };   // object-fit: cover of the backdrop
       };
       addEventListener('resize', size); size();
-      new IntersectionObserver(es => { visible = es[0].isIntersecting; }).observe(holo);
+      // screen point (px) and radius (px) -> world position and scale on the z = 0 plane
+      const toWorld = (px, py, pr) => ({ x: (px / W * 2 - 1) * halfH * cam.aspect, y: (1 - py / H * 2) * halfH, s: pr / (H / 2) * halfH / Rt });
+      const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+      const ease = x => x < 0.5 ? 4 * x * x * x : 1 - (-2 * x + 2) ** 3 / 2;
+      const lerp = (a, b, t) => a + (b - a) * t;
+
+      let rot = 0, target = 0, pulse = 0, last = performance.now(), wasOn = false;
+      listeners.push((i, prev) => { let d = i - prev; if (d > N / 2) d -= N; if (d < -N / 2) d += N; target -= d * Math.PI / 3; pulse = 1; });
+
       const frame = now => {
         const dt = Math.min(0.05, (now - last) / 1000); last = now;
-        if (visible) {
+        const r = holo.getBoundingClientRect();
+        // resting spot: centred in the area under the panels, above the controls
+        const restX = r.left + r.width / 2, restY = r.top + (r.height - 72) * (W < 700 ? 0.8 : 0.76);
+        const restR = clamp(W * 0.1, 64, 150);
+        // start: the backdrop's O, exactly
+        const bgX = cover.ox + BG.x * cover.fw * cover.s, bgY = cover.oy + BG.y * cover.fh * cover.s, bgR = BG.r * cover.fw * cover.s;
+        // progress in: from the top of the page until the tray is at its spot; progress out: as the section scrolls away
+        const restDocY = restY + scrollY, inEnd = Math.max(1, restDocY - H * 0.62);
+        const qi = ease(clamp(scrollY / inEnd)), qo = ease(clamp((scrollY - inEnd - H * 0.45) / (H * 0.55)));
+        const on = scrollY > 2 && qo < 1 && !document.documentElement.classList.contains('intro');
+        stageEl.style.setProperty('--swap', on ? 1 : 0);
+        if (on || wasOn) {
           rot += (target - rot) * (1 - Math.exp(-dt * 5));
-          spin.rotation.y = rot;
           pulse *= Math.exp(-dt * 1.4);
-          const settle = 1 - Math.min(1, Math.abs(target - rot) / 0.4);   // the light comes on as the turn ends
-          bu.uI.value = (0.55 + 0.45 * pulse) * (0.25 + 0.75 * settle);
-          edge.material.opacity = 0.3 + 0.5 * settle;
-          yaw.position.y = reduce ? 0 : Math.sin(now / 1400) * 0.05;
+          // dive in: position, size and angle go from the backdrop O to the tray; it turns once on the way
+          let x = lerp(bgX, restX, qi), y = lerp(bgY, restY, qi), rad = lerp(bgR, restR, qi);
+          // sink back: smaller, up and away into the mist
+          x = lerp(x, W / 2, qo); y = lerp(y, H * 0.32, qo); rad = lerp(rad, rad * 0.35, qo);
+          const wp = toWorld(x, y, rad);
+          place.position.set(wp.x, wp.y, 0); place.scale.setScalar(wp.s);
+          tilt.rotation.x = lerp(Math.PI / 2, TH, qi) + (Math.PI / 2 - TH) * qo * 0.8;
+          spin.rotation.y = rot + (1 - qi) * Math.PI * 2 + qo * Math.PI;
+          const vis = (0.35 + 0.65 * clamp(qi / 0.5)) * (1 - qo);   // starts as faint as the backdrop O
+          bodyMat.opacity = capMat.opacity = vis; lineMat.opacity = 0.6 * vis; ribMat.opacity = vis;
+          const settle = clamp(1 - Math.abs(target - rot) / 0.4);
+          const lit = Math.pow(qi, 4) * (1 - clamp(qo * 3));
+          bu.uI.value = (0.55 + 0.45 * pulse) * (0.25 + 0.75 * settle) * lit;
+          edge.material.opacity = (0.3 + 0.5 * settle) * lit;
           renderer.render(scene, cam);
+          wasOn = on;
+          if (!on) renderer.clear();
         }
         requestAnimationFrame(frame);
       };

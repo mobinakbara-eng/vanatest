@@ -370,4 +370,13 @@ window.renderAt = (t) => {
   camera.lookAt(0, 0.35, 0);
   renderer.render(scene, camera);
 };
+// ?noO=1 renders the final backdrop without the O (the page swaps to it when the 3D O flies in)
+if (q.get('noO')) { O.visible = false; catcher.visible = false; }
+// screen position and radius of the O at the end, in fractions of the frame (used by the page to line up the 3D O)
+window.__probe = () => {
+  window.renderAt(DURATION);
+  const c = O.getWorldPosition(new THREE.Vector3()).project(camera);
+  const e = O.localToWorld(new THREE.Vector3(R, 0, 0)).project(camera);
+  return { x: (c.x + 1) / 2, y: (1 - c.y) / 2, r: Math.abs(e.x - c.x) / 2 };
+};
 window.ready = loadBg().then(() => { const t = parseFloat(q.get('t')); window.renderAt(isNaN(t) ? 0 : t); return true; });
