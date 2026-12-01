@@ -1,0 +1,92 @@
+---
+name: immocare-reel
+description: Edit a raw ImmoCare4U talking-head video (phone clip, German) into a finished vertical reel in the approved house style — tight jump cuts, colour subject on a soft background, kinetic Poppins captions with orange accents, motion-graphic inserts, ElevenLabs music + SFX, 4K and 1080p exports under 25 MB. Use whenever the user sends a video file or a Drive/Dropbox link for ImmoCare / immocare4u.com and wants it edited, or says "make the reel" / "edit like last time".
+---
+
+# ImmoCare4U reel: from link to finished video
+
+The user (owner of ImmoCare4U, Berlin; writes in **Persian**, videos are in **German**) wants to send a link and
+get the finished reel back **without explaining the style again**. Everything below is already approved.
+Reply to the user in Persian.
+
+Everything lives in `immocare-reels/`:
+
+| Path | What |
+|---|---|
+| `pipeline/setup.sh` | one-time toolchain install (torch CPU, demucs, faster-whisper, rembg, opencv<5, …) |
+| `pipeline/prepare.py SOURCE WORK` | download link → source.mp4, voice/music split, word-timed transcript, face track, person masks |
+| `plans/*.py` | one plan per video: caption cards, motion-graphic inserts, manual cut fixes |
+| `pipeline/build.sh WORK PLAN NAME` | render + audio + export `NAME_4K.mp4` and `NAME_1080.mp4` (both < 25 MB) |
+| `pipeline/render.py` | renderer (also `--preview t1,t2,…` → stills for checking) |
+| `pipeline/audio.py` | voice clean-up, music bed, SFX placement, loudness |
+| `assets/` | Poppins fonts (OFL), logo + platform logos, ElevenLabs music & SFX set |
+
+## Workflow
+
+1. **Setup** (once per container, ~4 min): `bash immocare-reels/pipeline/setup.sh`
+2. **Prepare**: put WORK in the scratchpad, e.g. `WORK=<scratchpad>/work_<date>`
+   `python3 -W ignore immocare-reels/pipeline/prepare.py "<link or file>" $WORK`
+   - Drive links need "Anyone with the link". If the download is an HTML page, tell the user to change sharing.
+   - Masks take ~1 s/frame on CPU (25 s clip ≈ 12–15 min): run it in the background.
+   - It prints the transcript, a **word index** list and "LOUD BUT NOT IN ANY WORD" spans.
+3. **Write the plan**: copy `plans/2026-12-01_cafe_einstein.py` to `plans/<date>_<topic>.py` and rewrite
+   `CARDS`, `INSERTS`, `MG_TEXT`, `FORCED` from the new word index (rules below). Fix Whisper mistakes in
+   the caption *text* (the plan's text is what is shown; indices only give timing).
+   Brand spelling is always **ImmoCare4U**.
+4. **Preview** before the full render:
+   `cd immocare-reels/pipeline && WORK=$WORK PLAN=../plans/<plan>.py python3 -W ignore render.py $WORK/source.mp4 $WORK/prev --preview 1,3,5,...`
+   then tile the stills (`ffmpeg -pattern_type glob -i '$WORK/prev/p_*.jpg' -vf scale=240:-1,tile=8x1 sheet.jpg`)
+   and look at them: captions readable, nothing covering the face, inserts timed right.
+5. **Build**: `./build.sh $WORK ../plans/<plan>.py ImmoCare4U_<topic>` (≈5 min for 20 s).
+   Check the contact sheet once more, then send **both** files with SendUserFile (4K for Instagram/TikTok,
+   1080p for quick sharing). Every file must be **< 25 MB** (user's upload limit) — build.sh checks it.
+6. Commit the new plan file to the repo so the next session has it.
+
+## The approved style (do not change without the user asking)
+
+- **Pacing**: every pause cut (energy + word timing), speech sped up 7 %, a zoom change on every cut
+  (zoom cycle 1.0 / 1.38 / 1.15 / 1.55 / 1.05 / 1.3, slight push-in, punch on each cut), max ~1.6 s per shot.
+  Repeated words ("sehr, sehr, sehr") get a forced cut + bigger zoom each time (`FORCED`).
+- **Look**: the person in **full, slightly boosted colour**; background desaturated and only **mildly**
+  blurred (`BG_BLUR = 1.3`; the user said the stronger blur was too much), plus vignette.
+- **Captions**: word-by-word pop with blur-in. Small filler words (`s`, Poppins SemiBold white) above one big
+  keyword (`B`, Poppins Black white, CAPS). Accent words in **orange #ff8a04 Poppins BlackItalic** (`O`),
+  e.g. the "& Vermietern" / "Pflege" / "verwaltung" part. Lower third by default. 1 idea per card,
+  2–3 lines max. Do not put captions inside motion-graphic inserts (they are hidden there automatically).
+- **Motion-graphic inserts** (full screen, light #f4f4f5 dotted background with orange glow, voice keeps
+  playing): 2–4 per 20 s, 0.8–1.5 s each. Available kinds:
+  - `logo`: logo wipe-in + orange line + tagline. Use when the company name is said.
+  - `rent`: "kurze VERMIETUNGEN" + calendar filling orange + Airbnb/Booking/Expedia/FeWo pills. Use for rentals / bookings.
+  - `pin`: map, orange pin drop, label card (`pin_label`, `pin_sub`). Use for a place / "kommt vorbei".
+  - `title`: generic big black word + orange italic accent; per insert: `dict(kind="title", start=…, dur=1.2, big="FESTE MIETE", accent="jeden Monat")`.
+  New kinds go in `render.py` (`MG` dict). Keep the same palette and fonts.
+- **End card** (2 s): light background, colour logo, orange line, immocare4u.com.
+- **Audio**: voice cleaned (Demucs vocals → EQ/compressor), music from the **first second**
+  (`assets/music/pophouse_123bpm_20s.mp3`, ElevenLabs, loops automatically) ~15 dB under the voice, ducked
+  under speech, short drop-out right before the logo boom. SFX from `assets/sfx`: riser + boom on the logo,
+  whoosh in/out of each insert, quiet whoosh on cuts, thump on punch-ins, pops on pills, blips on the
+  calendar, thud on the pin, tick on big words, ding on the end card. Master −14 LUFS.
+
+## ElevenLabs
+
+Reuse `assets/music` and `assets/sfx` instead of generating again. The account is pay-as-you-go
+(10,000 credits/month; 20 s music ≈ 900 credits ≈ $0.33, one SFX ≈ 17 credits). Estimate (`estimate_only`)
+and tell the user before any new generation.
+
+## Pitfalls already solved
+
+- `opencv-python-headless` 5.x has no `CascadeClassifier` → pin `<5`.
+- faster-whisper's own decoder fails with new PyAV → pass a numpy array (prepare.py does).
+- Whisper may place the **first word** late → timeline.py never cuts before the first voice onset.
+  Other mis-timed words: add `KEEP_EXTRA=[(s,e)]` / `CUT_EXTRA=[(s,e)]` (source seconds) to the plan.
+- Whisper zero-length words (e.g. the third "sehr") → give an absolute time in the card: `("SEHR", "@15.64")`.
+- Text placed behind the head disappears on zoomed shots → keep `behind=True` for wide shots only.
+- Objects held in the hand (cup) are outside the person mask → they get the soft background look.
+- `spandrel` breaks torchvision → `esr.py` defines Real-ESRGAN (SRVGGNet) itself. A pure AI upscale looks waxy;
+  blend 50/50 with Lanczos. The user stopped it as too slow (~7 s/frame); build.sh uses Lanczos + unsharp.
+- Sources of any size/fps work: everything is normalised to 30 fps, and the wide shot is the largest 9:16 window.
+
+## Shooting tips to give the user if footage is weak
+
+4K 30 fps (HEVC is fine), face toward the light, no café music near the mic (clip-on mic ideal), phone steady.
+Send via Drive/Dropbox link, never via WhatsApp/Telegram (they compress).
