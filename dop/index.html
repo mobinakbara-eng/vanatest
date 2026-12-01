@@ -606,19 +606,21 @@ footer{background:var(--night);color:#7f8995;border-top:1px solid #22272e}
       const V = (r, y, k) => { const a = Math.PI / 2 + k * Math.PI / 3; return new THREE.Vector3(r * Math.cos(a), y, -r * Math.sin(a)); };
       // the light: from the rim edge nearest the panel straight up; built in the tray's frame for the resting tilt
       const TH = 0.45;
-      const e0 = V(Rt, yT, 1).setZ(-Rt * 0.78), e1 = V(Rt, yT, 5).setZ(-Rt * 0.78), up = new THREE.Vector3(0, Math.cos(TH), -Math.sin(TH));
-      const Hb = 3.6, mid = e0.clone().add(e1).multiplyScalar(0.5);
-      const t0 = e0.clone().addScaledVector(up, Hb), t1 = e1.clone().addScaledVector(up, Hb);
-      t0.x += (e0.x - mid.x) * 0.7; t1.x += (e1.x - mid.x) * 0.7;
+      // the light rises from the whole hexagon: one soft wall from each of the six rim edges, widening up to the panel
+      const up = new THREE.Vector3(0, Math.cos(TH), -Math.sin(TH)), Hb = 3.9, Rm = (Rt + Ri) / 2;
+      const bot = Array.from({ length: 6 }, (_, k) => V(Rm, yT, k));
+      const top = bot.map(p => { const q = p.clone().addScaledVector(up, Hb); q.x *= 1.75; q.z = q.z * 0.55; return q; });
       const bu = { uI: { value: 0 } };
+      const bp = [], bv = [];
+      for (let k = 0; k < 6; k++) { const j = (k + 1) % 6; bp.push(...bot[k].toArray(), ...bot[j].toArray(), ...top[j].toArray(), ...bot[k].toArray(), ...top[j].toArray(), ...top[k].toArray()); bv.push(0, 0, 1, 0, 1, 1); }
       const beamG = new THREE.BufferGeometry();
-      beamG.setAttribute('position', new THREE.Float32BufferAttribute([...e0.toArray(), ...e1.toArray(), ...t1.toArray(), ...e0.toArray(), ...t1.toArray(), ...t0.toArray()], 3));
-      beamG.setAttribute('v', new THREE.Float32BufferAttribute([0, 0, 1, 0, 1, 1], 1));
+      beamG.setAttribute('position', new THREE.Float32BufferAttribute(bp, 3));
+      beamG.setAttribute('v', new THREE.Float32BufferAttribute(bv, 1));
       const beam = new THREE.Mesh(beamG, new THREE.ShaderMaterial({ uniforms: bu, transparent: true, depthWrite: false, side: THREE.DoubleSide,
         vertexShader: 'attribute float v; varying float vV; void main(){ vV = v; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.); }',
-        fragmentShader: 'uniform float uI; varying float vV; void main(){ float a = uI * 0.42 * (1.0 - vV) * (0.35 + 0.65 * smoothstep(0.0, 0.1, vV)); gl_FragColor = vec4(0.55, 0.78, 0.94, a); }' }));
+        fragmentShader: 'uniform float uI; varying float vV; void main(){ float a = uI * 0.16 * pow(1.0 - vV, 1.3) * (0.4 + 0.6 * smoothstep(0.0, 0.08, vV)); gl_FragColor = vec4(0.55, 0.78, 0.94, a); }' }));
       tilt.add(beam);
-      const edge = new THREE.Mesh(new THREE.TubeGeometry(new THREE.LineCurve3(e0.clone().multiplyScalar(1.01), e1.clone().multiplyScalar(1.01)), 1, 0.025, 6), new THREE.MeshBasicMaterial({ color: 0x8cc9ee, transparent: true, opacity: 0 }));
+      const edge = new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(bot.map(p => p.clone().setY(yT + 0.02))), new THREE.LineBasicMaterial({ color: 0x8cc9ee, transparent: true, opacity: 0 }));
       tilt.add(edge);
 
       // where the O of the backdrop is (measured from the intro render), as fractions of the frame
