@@ -2,7 +2,7 @@
    Only the O of the DOP mark is used. Every frame is a pure function of t, so
    tools/render-intro.js can render frames in parallel and encode a smooth 60 fps video.
 
-   0.3 – 2.6 s  thin cables run in from the left and right edges and touch the O
+   0.2 – 3.0 s  thin cables run in from all four sides, sprout capillaries and touch the O
    1.9 – 4.4 s  from each touch point a wireframe spreads slowly over the O
    2.6 – 5.0 s  behind the wireframe the O becomes solid
    4.0 – 5.6 s  the mist lifts: snowy landscape, soft shadow; cables and lines fade
@@ -78,7 +78,7 @@ const fitScale = portrait ? 0.78 : 1;
 O.scale.setScalar(fitScale);
 O.position.set(0, 0.45, 0);
 
-const MAXT = 6;
+const MAXT = 18;
 const reveal = {
   uShift: { value: new THREE.Vector3() },
   uTime: { value: 0 }, uSpeed: { value: 1.05 }, uLag: { value: 0.75 },
@@ -145,25 +145,21 @@ const addEdges = (geo, m) => { const p = geo.attributes.position, v = new THREE.
 const addMesh = (geo) => { const m = new THREE.Mesh(geo, objMat); m.castShadow = true; m.receiveShadow = true; m.customDepthMaterial = shadowDepth; m.customDistanceMaterial = depthMat; O.add(m); return m; };
 const corner = (r, a) => new THREE.Vector2(r * Math.cos(a), r * Math.sin(a));
 const ext = { depth: DEPTH, bevelEnabled: true, bevelThickness: 0.07, bevelSize: 0.055, bevelSegments: 8, curveSegments: 12 };
-for (let k = 0; k < 6; k++) {
-  const a0 = Math.PI / 2 + k * Math.PI / 3, a1 = a0 + Math.PI / 3;
-  for (const h of [0, 0.5]) {
-    const at = (r, t) => corner(r, a0).lerp(corner(r, a1), t);
-    let pts = [at(R, h), at(R, h + 0.5), at(RIN, h + 0.5), at(RIN, h)];
-    const c = pts.reduce((s, p) => s.add(p), new THREE.Vector2()).multiplyScalar(0.25);
-    pts = pts.map(p => p.clone().sub(c).multiplyScalar(0.94).add(c));
-    const g = new THREE.ExtrudeGeometry(new THREE.Shape(pts), ext); g.translate(0, 0, -DEPTH / 2);
-    const m = addMesh(g);
-    const flat = new THREE.ExtrudeGeometry(new THREE.Shape(pts), { depth: DEPTH + 0.12, bevelEnabled: false }); flat.translate(0, 0, -(DEPTH + 0.12) / 2);
-    addEdges(new THREE.EdgesGeometry(flat, 30), m.matrix);
-  }
+// the ring is one piece: no seams or lines on the hexagon
+{
+  const ring = new THREE.Shape(Array.from({ length: 6 }, (_, k) => corner(R, Math.PI / 2 + k * Math.PI / 3)));
+  ring.holes.push(new THREE.Path(Array.from({ length: 6 }, (_, k) => corner(RIN, Math.PI / 2 + k * Math.PI / 3)).reverse()));
+  const g = new THREE.ExtrudeGeometry(ring, ext); g.translate(0, 0, -DEPTH / 2);
+  const m = addMesh(g);
+  // only the outline of the ring is drawn during the reveal
+  const flat = new THREE.ExtrudeGeometry(ring, { depth: DEPTH + 0.12, bevelEnabled: false }); flat.translate(0, 0, -(DEPTH + 0.12) / 2);
+  addEdges(new THREE.EdgesGeometry(flat, 30), m.matrix);
 }
 const rc = 0.39 * R, len = 0.66 * R, w = 0.2 * R;
 for (let k = 0; k < 3; k++) {
   const t = k * 2 * Math.PI / 3;
   const m = addMesh(new THREE.CapsuleGeometry(w / 2, len - w, 16, 48));
   m.position.set(rc * Math.cos(t), rc * Math.sin(t), 0); m.rotation.z = t; m.updateMatrix();
-  addEdges(new THREE.WireframeGeometry(new THREE.CapsuleGeometry(w / 2, len - w, 3, 10)), m.matrix);
 }
 
 // wireframe lines that spread from the touch points
@@ -181,43 +177,83 @@ const edges = new THREE.LineSegments(edgeGeo, new THREE.ShaderMaterial({
 O.add(edges);
 O.updateMatrixWorld(true);
 
-/* ---------- cables from the left and right edges ---------- */
+/* ---------- cables from every side, each sprouting thin capillaries ---------- */
 const halfW = () => { const d = camera.position.z, h = d * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)); return { x: h * camera.aspect, y: h }; };
 const hw = halfW();
-const sx = R * Math.cos(Math.PI / 6) * fitScale, oy = O.position.y;
-const cableDefs = [
-  // side, touch y (local), start y (screen fraction), start z, start time, travel time
-  [-1, 0.85, 0.55, -1.5, 0.30, 2.0], [-1, -0.05, -0.15, 1.2, 0.55, 1.95], [-1, -0.8, -0.75, -0.4, 0.75, 1.9],
-  [1, 0.6, 0.35, 0.8, 0.40, 2.05], [1, -0.3, -0.45, -1.8, 0.65, 1.9], [1, 1.0, 0.9, 0.2, 0.85, 1.75]
-];
+const oy = O.position.y;
+let cs = 4242; const crnd = () => (cs = cs * 16807 % 2147483647) / 2147483647;
+const lerp = THREE.MathUtils.lerp;
 const ease = x => x < 0.5 ? 2 * x * x : 1 - (-2 * x + 2) ** 2 / 2;
-const cables = cableDefs.map(([side, ty, sy, sz, st, dur], i) => {
-  const end = new THREE.Vector3(side * sx * 1.005, oy + ty * fitScale, 0.05);
-  const start = new THREE.Vector3(side * (hw.x * 1.25 + 1), sy * hw.y * 1.1 + oy, sz);
-  const mid1 = new THREE.Vector3(side * hw.x * 0.72, THREE.MathUtils.lerp(start.y, end.y, 0.35) - 0.55 - i * 0.04, sz * 0.6);
-  const mid2 = new THREE.Vector3(side * (sx + hw.x * 0.28), THREE.MathUtils.lerp(start.y, end.y, 0.8) - 0.2, sz * 0.2 + 0.05);
-  const curve = new THREE.CatmullRomCurve3([start, mid1, mid2, end], false, 'centripetal');
-  const u = { uProg: { value: 0 }, uFade: { value: 1 } };
-  const mesh = new THREE.Mesh(new THREE.TubeGeometry(curve, 700, portrait ? 0.02 : 0.015, 12, false), new THREE.ShaderMaterial({
-    uniforms: u, transparent: true,
-    vertexShader: 'varying vec2 vUv; varying vec3 vN; void main(){ vUv = uv; vN = normalize(normalMatrix * normal); gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.); }',
-    fragmentShader: `uniform float uProg; uniform float uFade; varying vec2 vUv; varying vec3 vN;
-      void main(){ if (vUv.x > uProg) discard;
-        float lit = 0.72 + 0.28 * max(dot(vN, normalize(vec3(-0.3, 0.8, 0.6))), 0.0);
-        float head = exp(-pow((uProg - vUv.x) / 0.018, 2.0)) * step(uProg, 0.999);
-        vec3 col = vec3(0.56, 0.61, 0.67) * lit;
-        col = mix(col, vec3(1.0, 1.0, 1.0), head);
-        gl_FragColor = vec4(col, uFade);
+const easeInv = y => y < 0.5 ? Math.sqrt(y / 2) : 1 - Math.sqrt((1 - y) / 2);
+// point on the hexagon's outline in a given direction (pointy-top hexagon, flat sides facing 0°, 60°, …)
+const hexEdge = (a) => { const n = Math.round(a / (Math.PI / 3)) * (Math.PI / 3), r = R * Math.cos(Math.PI / 6) / Math.cos(a - n); return new THREE.Vector2(Math.cos(a) * r, Math.sin(a) * r); };
+const tubeMat = (alphaTip) => new THREE.ShaderMaterial({
+  uniforms: { uProg: { value: 0 }, uFade: { value: 1 }, uHead: { value: 1 } }, transparent: true, depthWrite: false,
+  vertexShader: 'varying vec2 vUv; varying vec3 vN; void main(){ vUv = uv; vN = normalize(normalMatrix * normal); gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.); }',
+  fragmentShader: `uniform float uProg; uniform float uFade; uniform float uHead; varying vec2 vUv; varying vec3 vN;
+    void main(){ if (vUv.x > uProg) discard;
+      float lit = 0.72 + 0.28 * max(dot(vN, normalize(vec3(-0.3, 0.8, 0.6))), 0.0);
+      float head = exp(-pow((uProg - vUv.x) / 0.02, 2.0)) * step(uProg, 0.999) * uHead;
+      vec3 col = mix(vec3(0.56, 0.61, 0.67) * lit, vec3(1.0), head);
+      float a = uFade * (${alphaTip ? '1.0 - 0.85 * smoothstep(0.35, 1.0, vUv.x)' : '1.0'});
+      gl_FragColor = vec4(col, a);
 #include <colorspace_fragment>
 }`
-  }));
-  scene.add(mesh);
-  // a soft point of light rides on the tip while the cable travels
-  const tip = new THREE.Sprite(new THREE.SpriteMaterial({ map: softDot(), color: 0xffffff, transparent: true, depthWrite: false, opacity: 0, fog: false }));
-  tip.scale.setScalar(0.35); scene.add(tip);
-  reveal.uTouch.value[i].copy(end);
-  reveal.uStart.value[i] = st + dur;
-  return { u, curve, st, dur, tip };
+});
+const sides = portrait ? [['L', 3], ['R', 3], ['T', 4], ['B', 4]] : [['L', 5], ['R', 5], ['T', 3], ['B', 3]];
+const aim = { L: Math.PI, R: 0, T: Math.PI / 2, B: -Math.PI / 2 };
+const cables = [], twigs = [];
+let ti = 0;
+sides.forEach(([side, n]) => {
+  for (let j = 0; j < n; j++) {
+    const spread = (j + 0.5) / n - 0.5;                       // -0.5 … 0.5 across the side
+    const a = aim[side] + spread * 1.5 + (crnd() - 0.5) * 0.12; // where on the O it lands
+    const e2 = hexEdge(a).multiplyScalar(1.01 * fitScale);
+    const end = new THREE.Vector3(e2.x, oy + e2.y, 0.05);
+    const horiz = side === 'L' || side === 'R', dir = side === 'L' || side === 'B' ? -1 : 1;
+    const lat = (spread * 1.7 + (crnd() - 0.5) * 0.35);
+    const start = horiz
+      ? new THREE.Vector3(dir * (hw.x * 1.2 + 1), oy + lat * hw.y * 1.3, (crnd() - 0.5) * 4)
+      : new THREE.Vector3(lat * hw.x * 1.3, oy + dir * (hw.y * 1.2 + 1), (crnd() - 0.5) * 4);
+    const wob = () => (crnd() - 0.5) * (horiz ? hw.y : hw.x) * 0.35;
+    const p1 = start.clone().lerp(end, 0.33), p2 = start.clone().lerp(end, 0.68), p3 = start.clone().lerp(end, 0.9);
+    if (horiz) { p1.y += wob(); p2.y += wob() * 0.6; p3.y = lerp(p3.y, end.y, 0.6); } else { p1.x += wob(); p2.x += wob() * 0.6; p3.x = lerp(p3.x, end.x, 0.6); }
+    p1.z *= 0.8; p2.z *= 0.4; p3.z = 0.1;
+    const curve = new THREE.CatmullRomCurve3([start, p1, p2, p3, end], false, 'centripetal');
+    const mat = tubeMat(false);
+    scene.add(new THREE.Mesh(new THREE.TubeGeometry(curve, 600, portrait ? 0.018 : 0.014, 10, false), mat));
+    const st = 0.2 + crnd() * 1.0, dur = 1.7 + crnd() * 0.5;
+    const tip = new THREE.Sprite(new THREE.SpriteMaterial({ map: softDot(), color: 0xffffff, transparent: true, depthWrite: false, opacity: 0, fog: false }));
+    tip.scale.setScalar(0.3); scene.add(tip);
+    if (ti < MAXT) { reveal.uTouch.value[ti].copy(end); reveal.uStart.value[ti] = st + dur; ti++; }
+    cables.push({ u: mat.uniforms, curve, st, dur, tip });
+
+    // capillaries: thin offshoots that sprout once the tip has passed, and end in the air
+    const nb = 3 + Math.floor(crnd() * 4);
+    for (let b = 0; b < nb; b++) {
+      const at = 0.12 + crnd() * 0.68, base = curve.getPointAt(at), tan = curve.getTangentAt(at);
+      const side2 = crnd() < 0.5 ? -1 : 1, ang = side2 * (0.45 + crnd() * 0.7);
+      const d = new THREE.Vector3(tan.x * Math.cos(ang) - tan.y * Math.sin(ang), tan.x * Math.sin(ang) + tan.y * Math.cos(ang), (crnd() - 0.5) * 0.6).normalize();
+      const L = 0.35 + crnd() * 1.1;
+      const q1 = base.clone().addScaledVector(d, L * 0.4).add(new THREE.Vector3((crnd() - 0.5) * 0.2, (crnd() - 0.5) * 0.2, 0));
+      const q2 = base.clone().addScaledVector(d, L).add(new THREE.Vector3((crnd() - 0.5) * 0.35, (crnd() - 0.5) * 0.35, 0));
+      const tc = new THREE.CatmullRomCurve3([base, q1, q2]);
+      const tm = tubeMat(true); tm.uniforms.uHead.value = 0.5;
+      scene.add(new THREE.Mesh(new THREE.TubeGeometry(tc, 90, (portrait ? 0.018 : 0.014) * (0.35 + crnd() * 0.2), 6, false), tm));
+      const tst = st + dur * easeInv(at) + 0.05;
+      twigs.push({ u: tm.uniforms, st: tst, dur: 0.5 + L * 0.35 });
+      // sometimes a finer second split
+      if (crnd() < 0.45) {
+        const at2 = 0.45 + crnd() * 0.35, b2 = tc.getPointAt(at2), t2 = tc.getTangentAt(at2), ang2 = -side2 * (0.5 + crnd() * 0.6);
+        const d2 = new THREE.Vector3(t2.x * Math.cos(ang2) - t2.y * Math.sin(ang2), t2.x * Math.sin(ang2) + t2.y * Math.cos(ang2), 0).normalize();
+        const L2 = L * (0.3 + crnd() * 0.3);
+        const tc2 = new THREE.CatmullRomCurve3([b2, b2.clone().addScaledVector(d2, L2 * 0.5).add(new THREE.Vector3(0, (crnd() - 0.5) * 0.1, 0)), b2.clone().addScaledVector(d2, L2)]);
+        const tm2 = tubeMat(true); tm2.uniforms.uHead.value = 0.3;
+        scene.add(new THREE.Mesh(new THREE.TubeGeometry(tc2, 50, (portrait ? 0.018 : 0.014) * 0.25, 5, false), tm2));
+        twigs.push({ u: tm2.uniforms, st: tst + 0.5 * at2 * (0.5 + L * 0.35), dur: 0.4 + L2 * 0.4 });
+      }
+    }
+  }
 });
 function softDot() {
   if (softDot.t) return softDot.t;
@@ -241,10 +277,10 @@ window.renderAt = (t) => {
   cables.forEach(c => {
     const k = ease(clamp((t - c.st) / c.dur));
     c.u.uProg.value = k; c.u.uFade.value = lineFade;
-    const p = c.curve.getPointAt(Math.max(0.0001, k));
-    c.tip.position.copy(p);
+    c.tip.position.copy(c.curve.getPointAt(Math.max(0.0001, k)));
     c.tip.material.opacity = (k > 0 && k < 1 ? 0.85 : k >= 1 ? 0.85 * Math.exp(-(t - c.st - c.dur) * 4) : 0) * lineFade;
   });
+  twigs.forEach(w => { const k = clamp((t - w.st) / w.dur); w.u.uProg.value = 1 - (1 - k) ** 2.2; w.u.uFade.value = lineFade; });
   lineUni.uFade.value = 1 - sm(4.4, 5.4, t);
 
   const world = sm(4.0, 5.6, t), back = sm(5.8, 7.4, t);
