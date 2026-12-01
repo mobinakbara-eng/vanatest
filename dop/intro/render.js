@@ -2,13 +2,11 @@
    Only the O of the DOP mark is used. Every frame is a pure function of t, so
    tools/render-intro.js can render frames in parallel and encode a smooth 60 fps video.
 
-   0.2 – 3.0 s  thin cables run in from all four sides, sprout capillaries and touch the O
-   1.9 – 4.4 s  from each touch point a wireframe spreads slowly over the O
-   2.6 – 5.0 s  behind the wireframe the O becomes solid
-   4.0 – 5.6 s  the mist lifts: snowy landscape, soft shadow; cables and lines fade
-   5.3 – 7.3 s  a glossy black living layer crawls over part of the O with thin tendrils
-   7.4 – 8.7 s  it withdraws while the O sinks back, and the O is white again
-   7.4 – 8.9 s  the O sinks back into the mist (the page text then comes in front) */
+   0.1 – 2.3 s  thin cables run in from all four sides, sprout capillaries and touch the O
+   on contact   the O is revealed from each touch point, and a glossy black venom starts there too,
+                covering part of the O with thin tendrils
+   2.2 – 3.6 s  the mist lifts: snowy landscape, soft shadow; cables and lines fade
+   4.2 – 5.6 s  the O sinks back into the mist, the venom withdraws and the O is white again */
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 
@@ -16,7 +14,7 @@ const q = new URLSearchParams(location.search);
 const W = +q.get('w') || 1920, H = +q.get('h') || 1080, PR = +q.get('pr') || 1;
 const BG = q.get('bg') || 'bg-16x9.jpg';
 const portrait = H > W;
-export const DURATION = 9.1;
+export const DURATION = 5.8;
 
 const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
 renderer.setPixelRatio(PR);
@@ -78,13 +76,12 @@ const R = 2, RIN = R * 0.68, DEPTH = 0.62;
 const O = new THREE.Group(); scene.add(O);
 const fitScale = portrait ? 0.78 : 1;
 O.scale.setScalar(fitScale);
-const VENOM_T0 = 5.3;
 O.position.set(0, 0.45, 0);
 
 const MAXT = 18;
 const reveal = {
   uShift: { value: new THREE.Vector3() },
-  uTime: { value: 0 }, uSpeed: { value: 1.05 }, uLag: { value: 0.75 },
+  uTime: { value: 0 }, uSpeed: { value: 1.8 }, uLag: { value: 0.45 },
   uTouch: { value: Array.from({ length: MAXT }, () => new THREE.Vector3()) },
   uStart: { value: new Array(MAXT).fill(99) }
 };
@@ -144,28 +141,28 @@ float snoise(vec3 v){ const vec2 C=vec2(1.0/6.0,1.0/3.0); const vec4 D=vec4(0.0,
   vec4 m=max(0.6-vec4(dot(x0,x0),dot(x1,x1),dot(x2,x2),dot(x3,x3)),0.0); m=m*m;
   return 42.0*dot(m*m,vec4(dot(p0,x0),dot(p1,x1),dot(p2,x2),dot(p3,x3))); }
 float fbm3(vec3 p){ float s=0.0,a=0.5; for(int i=0;i<4;i++){ s+=a*snoise(p); p*=2.07; a*=0.5; } return s; }
-uniform float uVenomT; uniform vec3 uOrigin; uniform float uScl;
+uniform float uVenomK; uniform float uVenomMax; uniform float uVenomSpeed; uniform vec3 uOrigin; uniform float uScl;
+// the venom starts at each cable's touch point the moment the cable arrives
 float venomCover(vec3 wp){
-  vec3 p = (wp - uShift - uOrigin) / uScl;               // the O's own frame, unscaled
-  float warp = fbm3(p * 1.6 + 3.1) * 0.75;
-  const vec3 S0 = vec3(-1.55, 1.05, 0.35), S1 = vec3(1.7, -0.6, 0.35), S2 = vec3(0.1, -1.85, 0.3);
-  const vec3 T = vec3(0.0, 0.35, 0.7);                   // seed start delays
+  vec3 q = wp - uShift;                                   // rest position, world units
+  vec3 p = (q - uOrigin) / uScl;                          // the O's own frame, unscaled
+  float warp = fbm3(p * 1.6 + 3.1) * 0.5;
   float cover = 0.0, ahead = 0.0;
-  for (int i = 0; i < 3; i++) {
-    vec3 sd = i == 0 ? S0 : i == 1 ? S1 : S2;
-    float t = uVenomT - T[i]; if (t <= 0.0) continue;
-    float r = t * 1.9 * (0.6 + 0.4 * smoothstep(0.0, 0.6, t));
-    float d = distance(p, sd) + warp - r;
-    cover = max(cover, smoothstep(0.03, -0.03, d));
-    ahead = max(ahead, smoothstep(0.75, 0.0, d) * step(-0.05, d));   // the band just in front of the body
+  for (int i = 0; i < ${MAXT}; i++) {
+    if (uStart[i] > 90.0) continue;
+    float tt = uTime - uStart[i]; if (tt <= 0.0) continue;
+    float h = fract(sin(float(i) * 12.9898) * 43758.5453);
+    float r = min(uVenomMax * (0.45 + 0.55 * h), tt * uVenomSpeed) * uVenomK;
+    float d = distance(q, uTouch[i]) / uScl + warp - r;
+    cover = max(cover, smoothstep(0.03, -0.03, d) * step(0.02, r));
+    ahead = max(ahead, smoothstep(0.55, 0.0, d) * step(-0.05, d) * step(0.02, r));
   }
-  // tendrils: thin ridged veins that run ahead of the body
   float ridge = 1.0 - abs(snoise(p * vec3(2.6, 2.6, 1.6) + vec3(7.0, 1.0, 3.0)));
   float ridge2 = 1.0 - abs(snoise(p * 5.3 + vec3(1.7, 9.2, 4.4)));
   float vein = max(smoothstep(0.955, 0.985, ridge), smoothstep(0.965, 0.99, ridge2) * 0.9) * ahead;
   return clamp(max(cover, vein), 0.0, 1.0);
 }`;
-const venomU = { uVenomT: { value: 0 }, uOrigin: { value: new THREE.Vector3(0, 0.45, 0) }, uScl: { value: fitScale } };
+const venomU = { uVenomK: { value: 1 }, uVenomMax: { value: 1.0 }, uVenomSpeed: { value: 1.7 }, uOrigin: { value: new THREE.Vector3(0, 0.45, 0) }, uScl: { value: fitScale } };
 objMat.onBeforeCompile = (s) => {
   Object.assign(s.uniforms, reveal, venomU);
   s.vertexShader = 'varying vec3 vWP;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vWP = (modelMatrix * vec4(transformed, 1.0)).xyz;');
@@ -266,7 +263,7 @@ sides.forEach(([side, n]) => {
     const curve = new THREE.CatmullRomCurve3([start, p1, p2, p3, end], false, 'centripetal');
     const mat = tubeMat(false);
     scene.add(new THREE.Mesh(new THREE.TubeGeometry(curve, 600, portrait ? 0.018 : 0.014, 10, false), mat));
-    const st = 0.2 + crnd() * 1.0, dur = 1.7 + crnd() * 0.5;
+    const st = 0.1 + crnd() * 0.8, dur = 1.0 + crnd() * 0.35;
     const tip = new THREE.Sprite(new THREE.SpriteMaterial({ map: softDot(), color: 0xffffff, transparent: true, depthWrite: false, opacity: 0, fog: false }));
     tip.scale.setScalar(0.3); scene.add(tip);
     if (ti < MAXT) { reveal.uTouch.value[ti].copy(end); reveal.uStart.value[ti] = st + dur; ti++; }
@@ -285,7 +282,7 @@ sides.forEach(([side, n]) => {
       const tm = tubeMat(true); tm.uniforms.uHead.value = 0.5;
       scene.add(new THREE.Mesh(new THREE.TubeGeometry(tc, 90, (portrait ? 0.018 : 0.014) * (0.35 + crnd() * 0.2), 6, false), tm));
       const tst = st + dur * easeInv(at) + 0.05;
-      twigs.push({ u: tm.uniforms, st: tst, dur: 0.5 + L * 0.35 });
+      twigs.push({ u: tm.uniforms, st: tst, dur: 0.35 + L * 0.25 });
       // sometimes a finer second split
       if (crnd() < 0.45) {
         const at2 = 0.45 + crnd() * 0.35, b2 = tc.getPointAt(at2), t2 = tc.getTangentAt(at2), ang2 = -side2 * (0.5 + crnd() * 0.6);
@@ -317,7 +314,7 @@ const sm = (a, b, t) => { const x = clamp((t - a) / (b - a)); return x * x * (3 
 
 window.renderAt = (t) => {
   reveal.uTime.value = t;
-  const lineFade = 1 - sm(4.6, 5.6, t);
+  const lineFade = 1 - sm(2.9, 3.6, t);
   cables.forEach(c => {
     const k = ease(clamp((t - c.st) / c.dur));
     c.u.uProg.value = k; c.u.uFade.value = lineFade;
@@ -325,18 +322,16 @@ window.renderAt = (t) => {
     c.tip.material.opacity = (k > 0 && k < 1 ? 0.85 : k >= 1 ? 0.85 * Math.exp(-(t - c.st - c.dur) * 4) : 0) * lineFade;
   });
   twigs.forEach(w => { const k = clamp((t - w.st) / w.dur); w.u.uProg.value = 1 - (1 - k) ** 2.2; w.u.uFade.value = lineFade; });
-  lineUni.uFade.value = 1 - sm(4.4, 5.4, t);
+  lineUni.uFade.value = 1 - sm(2.6, 3.3, t);
 
-  // the venom spreads over part of the O (never all of it), then withdraws as the O sinks back, leaving it white
-  const vGrow = Math.min(t - VENOM_T0, 1.0 + 0.12 * sm(6.3, 7.3, t));
-  venomU.uVenomT.value = vGrow * (1 - sm(7.4, 8.7, t));
-  const world = sm(4.0, 5.6, t), back = sm(7.4, 8.9, t);
+  venomU.uVenomK.value = 1 - sm(4.2, 5.3, t); // the venom withdraws while the O sinks back
+  const world = sm(2.2, 3.2, t), back = sm(4.2, 5.6, t);
   bgUniforms.uVeil.value = 1 - 0.92 * world + 0.3 * back;
   catcher.material.opacity = 0.2 * world * (1 - 0.6 * back);
   O.position.set(0, oy + 0.45 * back, -5 * back);
   reveal.uShift.value.set(0, 0.45 * back, -5 * back); // reveal is measured in the O's own frame
   scene.fog.density = 0.02 * back;
-  camera.position.z = 14.2 - 0.5 * sm(0, 6, t);
+  camera.position.z = 14.2 - 0.5 * sm(0, 5, t);
   camera.lookAt(0, 0.35, 0);
   renderer.render(scene, camera);
 };

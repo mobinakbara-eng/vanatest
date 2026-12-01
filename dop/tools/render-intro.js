@@ -11,7 +11,7 @@ const MODE = process.argv[2] || 'desktop';
 const CFG = MODE === 'mobile'
   ? { w: 1080, h: 1920, bg: 'bg-9x16.jpg' }
   : { w: 1920, h: 1080, bg: 'bg-16x9.jpg' };
-const FPS = 60, DURATION = 9.1, PR = 2, WORKERS = 3;
+const FPS = 60, DURATION = 5.8, PR = 2, WORKERS = 3;
 const N = Math.round(FPS * DURATION) + 1;
 const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'dop-frames-'));
 const out = path.join(__dirname, '..', 'intro');
