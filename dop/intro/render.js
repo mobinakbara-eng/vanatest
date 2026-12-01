@@ -6,7 +6,8 @@
    1.9 – 4.4 s  from each touch point a wireframe spreads slowly over the O
    2.6 – 5.0 s  behind the wireframe the O becomes solid
    4.0 – 5.6 s  the mist lifts: snowy landscape, soft shadow; cables and lines fade
-   5.8 – 7.4 s  the O sinks back into the mist (the page text then comes in front) */
+   5.3 – 7.2 s  a glossy black living layer crawls over the O with thin tendrils and covers it
+   7.4 – 8.9 s  the O sinks back into the mist (the page text then comes in front) */
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 
@@ -14,7 +15,7 @@ const q = new URLSearchParams(location.search);
 const W = +q.get('w') || 1920, H = +q.get('h') || 1080, PR = +q.get('pr') || 1;
 const BG = q.get('bg') || 'bg-16x9.jpg';
 const portrait = H > W;
-export const DURATION = 7.6;
+export const DURATION = 9.1;
 
 const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
 renderer.setPixelRatio(PR);
@@ -76,6 +77,7 @@ const R = 2, RIN = R * 0.68, DEPTH = 0.62;
 const O = new THREE.Group(); scene.add(O);
 const fitScale = portrait ? 0.78 : 1;
 O.scale.setScalar(fitScale);
+const VENOM_T0 = 5.3;
 O.position.set(0, 0.45, 0);
 
 const MAXT = 18;
@@ -124,12 +126,53 @@ const objMat = new THREE.MeshPhysicalMaterial({
   sheen: 0.5, sheenRoughness: 0.6, sheenColor: new THREE.Color(0xdfe9f2), envMapIntensity: 0.85,
   normalMap: frost, normalScale: new THREE.Vector2(0.12, 0.12)
 });
+/* venom: a glossy black living layer that crawls over the solid O from a few seeds,
+   sending thin tendrils ahead of itself until it covers the whole surface */
+const VENOM_GLSL = `
+vec3 mod289(vec3 x){return x-floor(x*(1.0/289.0))*289.0;} vec4 mod289(vec4 x){return x-floor(x*(1.0/289.0))*289.0;}
+vec4 permute(vec4 x){return mod289(((x*34.0)+1.0)*x);} vec4 taylorInvSqrt(vec4 r){return 1.79284291400159-0.85373472095314*r;}
+float snoise(vec3 v){ const vec2 C=vec2(1.0/6.0,1.0/3.0); const vec4 D=vec4(0.0,0.5,1.0,2.0);
+  vec3 i=floor(v+dot(v,C.yyy)); vec3 x0=v-i+dot(i,C.xxx); vec3 g=step(x0.yzx,x0.xyz); vec3 l=1.0-g;
+  vec3 i1=min(g.xyz,l.zxy); vec3 i2=max(g.xyz,l.zxy); vec3 x1=x0-i1+C.xxx; vec3 x2=x0-i2+C.yyy; vec3 x3=x0-D.yyy;
+  i=mod289(i); vec4 p=permute(permute(permute(i.z+vec4(0.0,i1.z,i2.z,1.0))+i.y+vec4(0.0,i1.y,i2.y,1.0))+i.x+vec4(0.0,i1.x,i2.x,1.0));
+  float n_=0.142857142857; vec3 ns=n_*D.wyz-D.xzx; vec4 j=p-49.0*floor(p*ns.z*ns.z); vec4 x_=floor(j*ns.z); vec4 y_=floor(j-7.0*x_);
+  vec4 x=x_*ns.x+ns.yyyy; vec4 y=y_*ns.x+ns.yyyy; vec4 h=1.0-abs(x)-abs(y); vec4 b0=vec4(x.xy,y.xy); vec4 b1=vec4(x.zw,y.zw);
+  vec4 s0=floor(b0)*2.0+1.0; vec4 s1=floor(b1)*2.0+1.0; vec4 sh=-step(h,vec4(0.0)); vec4 a0=b0.xzyw+s0.xzyw*sh.xxyy; vec4 a1=b1.xzyw+s1.xzyw*sh.zzww;
+  vec3 p0=vec3(a0.xy,h.x); vec3 p1=vec3(a0.zw,h.y); vec3 p2=vec3(a1.xy,h.z); vec3 p3=vec3(a1.zw,h.w);
+  vec4 norm=taylorInvSqrt(vec4(dot(p0,p0),dot(p1,p1),dot(p2,p2),dot(p3,p3))); p0*=norm.x; p1*=norm.y; p2*=norm.z; p3*=norm.w;
+  vec4 m=max(0.6-vec4(dot(x0,x0),dot(x1,x1),dot(x2,x2),dot(x3,x3)),0.0); m=m*m;
+  return 42.0*dot(m*m,vec4(dot(p0,x0),dot(p1,x1),dot(p2,x2),dot(p3,x3))); }
+float fbm3(vec3 p){ float s=0.0,a=0.5; for(int i=0;i<4;i++){ s+=a*snoise(p); p*=2.07; a*=0.5; } return s; }
+uniform float uVenomT; uniform vec3 uOrigin; uniform float uScl;
+float venomCover(vec3 wp){
+  vec3 p = (wp - uShift - uOrigin) / uScl;               // the O's own frame, unscaled
+  float warp = fbm3(p * 1.6 + 3.1) * 0.75;
+  const vec3 S0 = vec3(-1.55, 1.05, 0.35), S1 = vec3(1.7, -0.6, 0.35), S2 = vec3(0.1, -1.85, 0.3);
+  const vec3 T = vec3(0.0, 0.35, 0.7);                   // seed start delays
+  float cover = 0.0, ahead = 0.0;
+  for (int i = 0; i < 3; i++) {
+    vec3 sd = i == 0 ? S0 : i == 1 ? S1 : S2;
+    float t = uVenomT - T[i]; if (t <= 0.0) continue;
+    float r = t * 1.9 * (0.6 + 0.4 * smoothstep(0.0, 0.6, t));
+    float d = distance(p, sd) + warp - r;
+    cover = max(cover, smoothstep(0.03, -0.03, d));
+    ahead = max(ahead, smoothstep(0.75, 0.0, d) * step(-0.05, d));   // the band just in front of the body
+  }
+  // tendrils: thin ridged veins that run ahead of the body
+  float ridge = 1.0 - abs(snoise(p * vec3(2.6, 2.6, 1.6) + vec3(7.0, 1.0, 3.0)));
+  float ridge2 = 1.0 - abs(snoise(p * 5.3 + vec3(1.7, 9.2, 4.4)));
+  float vein = max(smoothstep(0.955, 0.985, ridge), smoothstep(0.965, 0.99, ridge2) * 0.9) * ahead;
+  return clamp(max(cover, vein), 0.0, 1.0);
+}`;
+const venomU = { uVenomT: { value: 0 }, uOrigin: { value: new THREE.Vector3(0, 0.45, 0) }, uScl: { value: fitScale } };
 objMat.onBeforeCompile = (s) => {
-  Object.assign(s.uniforms, reveal);
+  Object.assign(s.uniforms, reveal, venomU);
   s.vertexShader = 'varying vec3 vWP;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vWP = (modelMatrix * vec4(transformed, 1.0)).xyz;');
-  s.fragmentShader = REVEAL_DECL + s.fragmentShader
-    .replace('void main() {', 'void main() {\n  float solidF = revealFront(vWP) + uLag;\n  if (solidF > 0.0) discard;')
-    .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n  totalEmissiveRadiance += vec3(0.9, 0.95, 1.0) * exp(-pow(solidF / 0.16, 2.0)) * 0.22;');
+  s.fragmentShader = REVEAL_DECL + VENOM_GLSL + "\n" + s.fragmentShader
+    .replace('void main() {', 'void main() {\n  float solidF = revealFront(vWP) + uLag;\n  if (solidF > 0.0) discard;\n  float venom = venomCover(vWP);')
+    .replace('#include <color_fragment>', '#include <color_fragment>\n  diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.012, 0.013, 0.016), venom);')
+    .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\n  roughnessFactor = mix(roughnessFactor, 0.16, venom);')
+    .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n  totalEmissiveRadiance += vec3(0.9, 0.95, 1.0) * exp(-pow(solidF / 0.16, 2.0)) * 0.22 * (1.0 - venom);');
 };
 // the shadow must follow the reveal as well
 const depthMat = new THREE.MeshDistanceMaterial();
@@ -283,7 +326,8 @@ window.renderAt = (t) => {
   twigs.forEach(w => { const k = clamp((t - w.st) / w.dur); w.u.uProg.value = 1 - (1 - k) ** 2.2; w.u.uFade.value = lineFade; });
   lineUni.uFade.value = 1 - sm(4.4, 5.4, t);
 
-  const world = sm(4.0, 5.6, t), back = sm(5.8, 7.4, t);
+  venomU.uVenomT.value = t - VENOM_T0;
+  const world = sm(4.0, 5.6, t), back = sm(7.4, 8.9, t);
   bgUniforms.uVeil.value = 1 - 0.92 * world + 0.3 * back;
   catcher.material.opacity = 0.2 * world * (1 - 0.6 * back);
   O.position.set(0, oy + 0.45 * back, -5 * back);
