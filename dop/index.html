@@ -85,21 +85,6 @@ h1{font-size:clamp(42px,6.4vw,92px);font-weight:600;letter-spacing:-.03em}
 .head p{color:var(--ink2);max-width:460px}
 @media(max-width:800px){.head{grid-template-columns:1fr}}
 
-/* services: big rows that turn dark on hover */
-.svc{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
-.svc li{border-bottom:1px solid var(--line)}
-.row{display:grid;grid-template-columns:72px minmax(0,1.1fr) minmax(0,1.2fr) auto;gap:24px;align-items:center;padding:30px 24px;margin:0 -24px;border-radius:18px;transition:background .35s,color .35s}
-.row .n{font-size:15px;font-weight:600;color:var(--ink3);transition:color .35s}
-.row h3{font-size:clamp(24px,2.6vw,36px)}
-.row p{color:var(--ink2);font-size:16px;transition:color .35s}
-.row .tags{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
-.row .tags span{font-size:14px;font-weight:500;padding:5px 12px;border-radius:999px;background:rgba(13,16,20,.06);transition:background .35s}
-.row:hover{background:var(--ink);color:#fff}
-.row:hover p{color:#b8c0ca}
-.row:hover .n{color:var(--cool)}
-.row:hover .tags span{background:rgba(255,255,255,.12)}
-@media(max-width:900px){.row{grid-template-columns:48px minmax(0,1fr);gap:8px 16px;padding:24px 16px;margin:0 -16px}.row p,.row .tags{grid-column:2}.row .tags{justify-content:flex-start;margin-top:6px}}
-
 /* automation: dark band with a live chat demo */
 .night{background:var(--night);color:#fff;border-radius:32px;padding:clamp(28px,5vw,72px);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.9fr);gap:clamp(32px,5vw,80px);align-items:center;overflow:hidden;position:relative}
 .night .label{color:#7f8995}
@@ -224,22 +209,7 @@ footer{background:var(--night);color:#7f8995;border-top:1px solid #22272e}
 .foot nav a:hover{color:#fff}
 .foot small{font-size:15px}
 
-/* services: three candidate designs (A rows, B big type + live card, C statement on dark) */
-.lv{display:none}
-html[data-lv=a] .lv-a,html[data-lv=b] .lv-b,html[data-lv=c] .lv-c{display:block}
-.ra{border-top:1px solid var(--line)}
-.ra-row{display:grid;grid-template-columns:48px minmax(0,1.1fr) minmax(0,1fr) minmax(0,.9fr);gap:12px 32px;padding:30px 0;border-bottom:1px solid var(--line)}
-.ra-row .n{font-size:14px;font-weight:600;color:var(--ink3);padding-top:6px}
-.ra-row h3{font-size:clamp(22px,2.2vw,28px)}
-.ra-row .sub{font-size:15px;color:var(--ink3);margin-top:4px}
-.chain{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:14px}
-.chain span{font-size:14px;font-weight:500;padding:5px 12px;border-radius:999px;background:#fff}
-.chain span:last-child{background:var(--ink);color:#fff}
-.chain i{font-style:normal;color:var(--ink3);font-size:14px}
-.ra-row>p{color:var(--ink2);font-size:16px}
-.ra-row ul{list-style:none;margin:0;padding:0;display:grid;gap:6px;font-size:16px}
-.ra-row li::before{content:"→  ";color:var(--ink3)}
-@media(max-width:900px){.ra-row{grid-template-columns:36px minmax(0,1fr)}.ra-row>p,.ra-row>ul{grid-column:2}}
+/* services: big type list with a live card */
 .rb{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:40px;align-items:start}
 .rb-list{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
 .rb-list li{border-bottom:1px solid var(--line)}
@@ -249,7 +219,13 @@ html[data-lv=a] .lv-a,html[data-lv=b] .lv-b,html[data-lv=c] .lv-c{display:block}
 .rb-list button:focus-visible{outline:2px solid var(--ink);outline-offset:4px;border-radius:6px}
 .rb-card{position:sticky;top:96px;background:#fff;border-radius:var(--r);overflow:hidden;box-shadow:0 30px 60px -40px rgba(13,16,20,.4)}
 .rb-vis{aspect-ratio:4/3;background:#dfe4e9;position:relative;overflow:hidden}
-.rb-vis img,.rb-vis svg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:top;animation:rbIn .45s ease}
+.rb-vis svg{position:absolute;inset:0;width:100%;height:100%;animation:rbIn .45s ease}
+.rb-vis .wv rect{transform-box:fill-box;transform-origin:center;animation:wv 1.1s ease-in-out infinite alternate}
+@keyframes wv{from{transform:scaleY(.35)}to{transform:scaleY(1)}}
+.rb-vis .fl{animation:fl 4s ease-in-out infinite alternate}
+@keyframes fl{to{transform:translate(-6px,6px)}}
+.rb-txt a{font-weight:600;font-size:15px;color:var(--ink);text-decoration:none;justify-self:start}
+.rb-txt a:hover{text-decoration:underline}
 @keyframes rbIn{from{opacity:0;transform:scale(1.03)}to{opacity:1;transform:none}}
 .rb-txt{padding:22px 24px 26px;display:grid;gap:10px}
 .rb-txt b{font-size:22px;font-weight:600}
@@ -257,30 +233,12 @@ html[data-lv=a] .lv-a,html[data-lv=b] .lv-b,html[data-lv=c] .lv-c{display:block}
 .rb-tags{display:flex;flex-wrap:wrap;gap:6px}
 .rb-tags span{font-size:14px;font-weight:500;padding:4px 12px;border-radius:999px;background:var(--mist)}
 @media(max-width:900px){.rb{grid-template-columns:1fr;gap:24px}.rb-card{position:relative;top:0}}
-.rc{background:var(--night);color:#fff;border-radius:32px;padding:clamp(28px,5vw,72px)}
-.rc .label{color:#7f8995}
-.rc-state{font:600 clamp(30px,4.6vw,64px)/1.04 var(--font);letter-spacing:-.025em;max-width:1000px}
-.rc-state em{font-style:normal;color:#7f8995}
-.rc-cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:32px;margin-top:48px;border-top:1px solid #2a3038;padding-top:32px}
-.rc-cols h3{margin-bottom:12px}
-.rc-cols p{color:#aab3be;font-size:16px}
-.rc-tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:16px}
-.rc-tags span{font-size:14px;padding:4px 10px;border-radius:8px;background:#1c2128;color:#d7dce2}
-@media(max-width:900px){.rc-cols{grid-template-columns:1fr;gap:28px}}
-html[data-lv=c] #automation{padding-top:clamp(48px,6vw,80px)!important}
-/* review switcher, removed once a design is chosen */
-.pick-lv{position:fixed;left:max(16px,env(safe-area-inset-left,0px));bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:40;display:flex;align-items:center;gap:4px;padding:6px;border-radius:999px;background:rgba(13,16,20,.92);color:#fff;font:500 14px var(--font);box-shadow:0 12px 30px -12px rgba(0,0,0,.5)}
-.pick-lv span{padding:0 10px 0 8px;color:#aab3be}
-.pick-lv button{all:unset;cursor:pointer;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font-weight:600}
-.pick-lv button[aria-pressed=true]{background:#fff;color:var(--ink)}
-.pick-lv button:focus-visible{outline:2px solid #fff;outline-offset:2px}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}html{scroll-behavior:auto}.slides{scroll-behavior:auto}}
 </style>
 </head>
 <body>
 <div class="stage" id="stage" aria-hidden="true"><video id="intro" muted playsinline preload="auto"></video><img id="still" alt=""></div>
 <button class="skip" id="skip" type="button">Intro überspringen</button>
-<div class="pick-lv" role="group" aria-label="Leistungen-Variante wählen"><span>Leistungen</span><button type="button" data-v="a">A</button><button type="button" data-v="b">B</button><button type="button" data-v="c">C</button></div>
 
 <header class="nav" id="nav">
   <div class="nav-in">
@@ -300,7 +258,7 @@ html[data-lv=c] #automation{padding-top:clamp(48px,6vw,80px)!important}
   <section class="hero band">
     <div class="copy">
       <h1 class="rv">Websites und Automatisierungen, die für Sie arbeiten.</h1>
-      <p class="lead rv">Wir bauen immersive Websites, verbinden Ihre Tools mit n8n und setzen KI-Agenten ein, die Anfragen beantworten, passende Immobilien finden und Routinearbeit erledigen. Rund um die Uhr.</p>
+      <p class="lead rv">Wir bauen immersive Websites, verbinden Ihre Tools mit n8n und setzen KI-Agenten ein, die Anfragen beantworten und Routinearbeit erledigen. Rund um die Uhr.</p>
       <div class="ctas rv"><a class="btn primary" href="#kontakt">Erstgespräch buchen <span class="ar">→</span></a><a class="btn" href="#projekte">Projekte ansehen</a></div>
     </div>
     <div class="cue" aria-hidden="true">Scrollen<span></span></div>
@@ -308,38 +266,14 @@ html[data-lv=c] #automation{padding-top:clamp(48px,6vw,80px)!important}
 
   <div class="sheetbg">
   <section class="band" id="leistungen">
-    <!-- three candidate designs for review; html[data-lv] picks one (switcher bottom-left) -->
-    <div class="wrap lv lv-a">
-      <div class="head"><div><span class="label">Leistungen</span><h2>Von der Idee zum System, das läuft.</h2></div><p>Design, Entwicklung und Automatisierung aus einer Hand. Jede Leistung endet mit etwas, das Sie sofort nutzen.</p></div>
-      <div class="ra">
-        <div class="ra-row"><span class="n">01</span><div><h3>Immersive Websites</h3><div class="sub">Design, 3D, SEO</div><div class="chain"><span>Idee</span><i>→</i><span>Prototyp</span><i>→</i><span>Live-Website</span></div></div><p>Eine Website, die man sich merkt und die Anfragen bringt: schnell, responsiv und sauber für Google gebaut.</p><ul><li>Konzept &amp; Design</li><li>3D-Szenen &amp; Animation</li><li>CMS &amp; SEO-Grundlagen</li></ul></div>
-        <div class="ra-row"><span class="n">02</span><div><h3>KI-Automatisierung</h3><div class="sub">n8n-Workflows</div><div class="chain"><span>Handarbeit</span><i>→</i><span>Workflow</span><i>→</i><span>Läuft allein</span></div></div><p>E-Mail, CRM, Kalender und Formulare arbeiten zusammen, ohne dass jemand kopiert und einfügt.</p><ul><li>Prozess-Analyse</li><li>n8n-Workflows &amp; APIs</li><li>Monitoring &amp; Übergabe</li></ul></div>
-        <div class="ra-row"><span class="n">03</span><div><h3>Smart Direct</h3><div class="sub">Instagram-Assistent</div><div class="chain"><span>DM</span><i>→</i><span>KI-Antwort</span><i>→</i><span>Termin</span></div></div><p>Beantwortet Direktnachrichten in Ihrem Ton, erkennt echte Interessenten und übergibt sie an Ihr Team.</p><ul><li>Antworten in Ihrem Ton</li><li>Lead-Qualifizierung</li><li>CRM- &amp; Kalender-Anbindung</li></ul></div>
-        <div class="ra-row"><span class="n">04</span><div><h3>Objekt-Finder</h3><div class="sub">Immobilien-Monitoring</div><div class="chain"><span>Portale</span><i>→</i><span>Bewertung</span><i>→</i><span>Alert</span></div></div><p>Durchsucht Immobilienportale nach Ihren Kriterien und meldet passende Angebote, bevor andere sie sehen.</p><ul><li>Suchprofile</li><li>Bewertung nach Kriterien</li><li>Sofort-Benachrichtigung</li></ul></div>
-        <div class="ra-row"><span class="n">05</span><div><h3>Web-Apps &amp; Plattformen</h3><div class="sub">SaaS, Portale, Dashboards</div><div class="chain"><span>Skizze</span><i>→</i><span>MVP</span><i>→</i><span>Plattform</span></div></div><p>Dashboards, Kundenportale und eigene SaaS-Produkte, so wie unsere Plattform AORA.</p><ul><li>Produktkonzept</li><li>Web-App &amp; Datenbank</li><li>Login, Rollen, Abrechnung</li></ul></div>
-        <div class="ra-row"><span class="n">06</span><div><h3>KI-Agenten &amp; Chatbots</h3><div class="sub">Chat, Voice, Wissen</div><div class="chain"><span>Frage</span><i>→</i><span>Agent</span><i>→</i><span>Antwort</span></div></div><p>Website-Chat, Telefon-Assistent oder Wissens-Bot, angebunden an Ihre Daten und mit klaren Regeln.</p><ul><li>Wissensbasis aus Ihren Daten</li><li>Chat- &amp; Telefon-Anbindung</li><li>Übergabe an Menschen</li></ul></div>
-      </div>
-    </div>
-
-    <div class="wrap lv lv-b">
-      <div class="head"><div><span class="label">Leistungen</span><h2>Was wir bauen</h2></div><p>Wählen Sie eine Leistung. Rechts sehen Sie, wie sie bei echten Kunden aussieht.</p></div>
+    <div class="wrap">
+      <div class="head"><div><span class="label">Leistungen</span><h2>Was wir bauen</h2></div><p>Sechs Leistungen, ein Ziel: weniger Handarbeit und mehr Anfragen, die wirklich ankommen.</p></div>
       <div class="rb">
         <ul class="rb-list" role="tablist" aria-label="Leistungen" id="rbList"></ul>
-        <div class="rb-card" role="tabpanel" aria-live="polite"><div class="rb-vis" id="rbVis"></div><div class="rb-txt"><b id="rbT"></b><p id="rbP"></p><div class="rb-tags" id="rbTags"></div></div></div>
+        <div class="rb-card" role="tabpanel" aria-live="polite"><div class="rb-vis" id="rbVis"></div><div class="rb-txt"><b id="rbT"></b><p id="rbP"></p><div class="rb-tags" id="rbTags"></div><div id="rbLink"></div></div></div>
       </div>
     </div>
 
-    <div class="wrap lv lv-c">
-      <div class="rc">
-        <span class="label">Leistungen</span>
-        <p class="rc-state">Wir bauen Websites, die man nicht vergisst, <em>und Systeme, die im Hintergrund die Arbeit erledigen.</em></p>
-        <div class="rc-cols">
-          <div><h3>Web &amp; 3D</h3><p>Websites und Plattformen mit 3D, Animation und klarer Struktur, von der ersten Skizze bis zum Login.</p><div class="rc-tags"><span>Webdesign</span><span>3D &amp; WebGL</span><span>SaaS</span><span>SEO</span></div></div>
-          <div><h3>Automatisierung</h3><p>n8n-Workflows, die E-Mail, CRM, Kalender und Formulare verbinden. Routinearbeit läuft von allein.</p><div class="rc-tags"><span>n8n</span><span>APIs</span><span>Objekt-Finder</span><span>Reporting</span></div></div>
-          <div><h3>KI-Agenten</h3><p>Assistenten für Instagram, Website und Telefon, angebunden an Ihre Daten, mit klaren Regeln.</p><div class="rc-tags"><span>Smart Direct</span><span>Chatbots</span><span>Voice</span></div></div>
-        </div>
-      </div>
-    </div>
   </section>
 
   <section class="band" id="automation" style="padding-top:0">
@@ -347,7 +281,7 @@ html[data-lv=c] #automation{padding-top:clamp(48px,6vw,80px)!important}
       <div>
         <span class="label">Automatisierung live</span>
         <h2>Eine Anfrage. Null Handgriffe.</h2>
-        <p class="sub">So beantwortet Smart Direct eine Immobilienanfrage auf Instagram, vom ersten „Hallo“ bis zum Termin im Kalender.</p>
+        <p class="sub">So beantwortet Smart Direct eine Anfrage auf Instagram, vom ersten „Hallo“ bis zum Termin im Kalender.</p>
         <ol class="steps" id="steps">
           <li><b>1</b><span>Nachricht kommt an</span></li>
           <li><b>2</b><span>KI versteht das Anliegen</span></li>
@@ -359,7 +293,7 @@ html[data-lv=c] #automation{padding-top:clamp(48px,6vw,80px)!important}
       </div>
       <div class="phone" aria-label="Beispiel-Chat">
         <div class="phone-in">
-          <div class="ph-top"><i>IC</i><div><strong>ImmoCare4U</strong><small>Instagram · Direktnachrichten</small></div></div>
+          <div class="ph-top"><i>IU</i><div><strong>Ihr Unternehmen</strong><small>Instagram · Direktnachrichten</small></div></div>
           <div class="chat" id="chat">
             <div class="msg in" data-s="1">Hallo! Ist die Wohnung in Mitte noch frei?</div>
             <div class="typing" data-s="2"><i></i><i></i><i></i></div>
@@ -406,7 +340,7 @@ html[data-lv=c] #automation{padding-top:clamp(48px,6vw,80px)!important}
       <div><span class="label">Warum DOP</span><h2>Technik, die man sieht. Und Technik, die man nicht merkt.</h2><p class="sub">Eine gute Website bringt Anfragen. Eine gute Automatisierung sorgt dafür, dass keine davon liegen bleibt.</p></div>
       <div class="pts">
         <div class="pt"><h3>Alles aus einer Hand</h3><p>Design, Entwicklung und Automatisierung sprechen dieselbe Sprache.</p></div>
-        <div class="pt"><h3>Aus der Praxis</h3><p>Unsere Systeme laufen in echten Betrieben, von Immobilien bis Gastronomie.</p></div>
+        <div class="pt"><h3>Ein fester Ansprechpartner</h3><p>Sie sprechen von der ersten Idee bis nach dem Launch mit denselben Menschen.</p></div>
         <div class="pt"><h3>Datenschutz mitgedacht</h3><p>Datenflüsse nach DSGVO geplant, Server in der EU, wo möglich.</p></div>
         <div class="pt"><h3>Sie behalten die Kontrolle</h3><p>Workflows, Zugänge und Code gehören Ihnen. Alles dokumentiert.</p></div>
       </div>
@@ -520,29 +454,29 @@ html[data-lv=c] #automation{padding-top:clamp(48px,6vw,80px)!important}
   menu.addEventListener('click', () => { const o = sheet.classList.toggle('open'); menu.setAttribute('aria-expanded', o); });
   sheet.addEventListener('click', e => { if (e.target.tagName === 'A') { sheet.classList.remove('open'); menu.setAttribute('aria-expanded', false); } });
 
-  /* ---------- services: three variants for review ---------- */
+  /* ---------- services: big type list, the card shows a small drawing of each service ---------- */
   {
-    const params = new URLSearchParams(location.search);
-    let v = (params.get('lv') || '').toLowerCase();
-    try { if (!v) v = localStorage.getItem('dop-lv') || ''; } catch (e) {}
-    if (!['a', 'b', 'c'].includes(v)) v = 'b';
-    const btns = [...document.querySelectorAll('.pick-lv button')];
-    const setV = x => { root.dataset.lv = x; btns.forEach(b => b.setAttribute('aria-pressed', b.dataset.v === x)); try { localStorage.setItem('dop-lv', x); } catch (e) {} };
-    btns.forEach(b => b.addEventListener('click', () => { setV(b.dataset.v); document.getElementById('leistungen').scrollIntoView({ behavior: reduce ? 'auto' : 'smooth' }); }));
-    setV(v);
     const S = [
-      { t: 'Immersive Websites', p: '3D, Animation und klare Struktur. Schnell, responsiv und sauber für Google gebaut.', tags: ['3D', 'SEO', 'CMS'], img: 'assets/work-vana.jpg' },
+      { t: 'Immersive Websites', p: '3D, Animation und klare Struktur. Schnell, responsiv und sauber für Google gebaut.', tags: ['3D', 'SEO', 'CMS'], svg: 'web' },
       { t: 'KI-Automatisierung', p: 'E-Mail, CRM, Kalender und Formulare, verbunden mit n8n. Routinearbeit läuft von allein.', tags: ['n8n', 'APIs', 'Reporting'], svg: 'flow' },
-      { t: 'Smart Direct', p: 'Ein KI-Assistent beantwortet Instagram-Nachrichten in Ihrem Ton und übergibt echte Interessenten.', tags: ['Instagram', 'Leads'], svg: 'chat' },
-      { t: 'Objekt-Finder', p: 'Ein Agent durchsucht Immobilienportale nach Ihren Kriterien und meldet passende Angebote sofort.', tags: ['Immobilien', 'Alerts'], img: 'assets/work-immocare.jpg' },
-      { t: 'Web-Apps & Plattformen', p: 'Dashboards, Kundenportale und eigene SaaS-Produkte, so wie unsere Plattform AORA.', tags: ['SaaS', 'Dashboards'], img: 'assets/work-aora.jpg' },
+      { t: 'Smart Direct', p: 'Ein KI-Assistent beantwortet Instagram-Nachrichten in Ihrem Ton und übergibt echte Interessenten.', tags: ['Instagram', 'Leads'], svg: 'chat', link: ['#automation', 'Live-Demo ansehen ↓'] },
+      { t: 'Objekt-Finder', p: 'Ein Agent durchsucht Portale nach Ihren Kriterien und meldet passende Angebote sofort.', tags: ['Monitoring', 'Alerts'], svg: 'find' },
+      { t: 'Web-Apps & Plattformen', p: 'Dashboards, Kundenportale und eigene SaaS-Produkte, von der Skizze bis zum Login.', tags: ['SaaS', 'Dashboards'], svg: 'app' },
       { t: 'KI-Agenten', p: 'Website-Chat, Telefon-Assistent oder Wissens-Bot, angebunden an Ihre Daten.', tags: ['Chat', 'Voice'], svg: 'wave' }
     ];
+    // one drawing language: mist ground, thin grey lines, a single black element
+    const G = '#9aa4af', L = '#c3cad2', K = '#0d1014', P = '#f4f6f8';
+    const hex = (cx, cy, r) => Array.from({ length: 6 }, (_, k) => { const a = Math.PI / 2 + k * Math.PI / 3; return `${(cx + r * Math.cos(a)).toFixed(1)},${(cy + r * Math.sin(a)).toFixed(1)}`; }).join(' ');
+    const wrap = inner => `<svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="400" height="300" fill="#e6eaee"/>${inner}</svg>`;
     const SVG = {
-      flow: '<svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice"><rect width="400" height="300" fill="#e6eaee"/><g fill="none" stroke="#9aa4af" stroke-width="2"><path d="M70 150 C120 150 120 90 170 90"/><path d="M70 150 C120 150 120 210 170 210"/><path d="M230 90 C280 90 280 150 330 150"/><path d="M230 210 C280 210 280 150 330 150"/></g><g fill="#fff" stroke="#0d1014" stroke-width="2"><rect x="26" y="128" width="48" height="44" rx="10"/><rect x="170" y="68" width="60" height="44" rx="10"/><rect x="170" y="188" width="60" height="44" rx="10"/></g><rect x="326" y="128" width="44" height="44" rx="10" fill="#0d1014"/><g font-family="Chakra Petch" font-size="13" font-weight="600" text-anchor="middle"><text x="50" y="155">Mail</text><text x="200" y="95">KI</text><text x="200" y="215">CRM</text><text x="348" y="155" fill="#fff">✓</text></g></svg>',
-      chat: '<svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice"><rect width="400" height="300" fill="#e6eaee"/><rect x="40" y="44" width="230" height="52" rx="18" fill="#fff"/><text x="58" y="76" font-family="Chakra Petch" font-size="15" fill="#0d1014">Ist die Wohnung noch frei?</text><rect x="120" y="116" width="240" height="72" rx="18" fill="#0d1014"/><text x="138" y="146" font-family="Chakra Petch" font-size="15" fill="#fff">Ja! Hier ist das Exposé.</text><text x="138" y="170" font-family="Chakra Petch" font-size="15" fill="#fff">Passt Do, 17 Uhr?</text><rect x="120" y="214" width="160" height="32" rx="16" fill="none" stroke="#9aa4af"/><text x="200" y="235" text-anchor="middle" font-family="Chakra Petch" font-size="13" font-weight="600" fill="#4a5360">✓ Termin eingetragen</text></svg>',
-      wave: '<svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice"><rect width="400" height="300" fill="#e6eaee"/><g fill="#0d1014">' + Array.from({ length: 34 }, (_, i) => { const h = 20 + 110 * Math.abs(Math.sin(i * 0.55) * Math.cos(i * 0.17)); return `<rect x="${32 + i * 10}" y="${150 - h / 2}" width="5" height="${h}" rx="2.5"/>`; }).join('') + '</g></svg>'
+      web: wrap(`<rect x="56" y="48" width="288" height="204" rx="12" fill="${P}" stroke="${G}" stroke-width="1.5"/><line x1="56" y1="76" x2="344" y2="76" stroke="${G}" stroke-width="1.5"/>${[74, 88, 102].map(x => `<circle cx="${x}" cy="62" r="3.5" fill="${L}"/>`).join('')}<rect x="80" y="108" width="88" height="10" rx="5" fill="${K}"/><rect x="80" y="130" width="116" height="6" rx="3" fill="${L}"/><rect x="80" y="144" width="96" height="6" rx="3" fill="${L}"/><rect x="80" y="168" width="58" height="20" rx="10" fill="${K}"/><g class="fl"><polygon points="${hex(270, 162, 46)}" fill="none" stroke="${L}" stroke-width="1.5"/><polygon points="${hex(264, 168, 46)}" fill="none" stroke="${G}" stroke-width="1.5"/><polygon points="${hex(258, 174, 46)}" fill="${P}" stroke="${K}" stroke-width="2.5"/><polygon points="${hex(258, 174, 30)}" fill="none" stroke="${K}" stroke-width="1.5"/></g>`),
+      flow: wrap(`<g fill="none" stroke="${G}" stroke-width="1.5"><path d="M78 150 C124 150 124 92 170 92"/><path d="M78 150 C124 150 124 208 170 208"/><path d="M230 92 C276 92 276 150 322 150"/><path d="M230 208 C276 208 276 150 322 150"/></g><g fill="${P}" stroke="${G}" stroke-width="1.5"><rect x="34" y="128" width="44" height="44" rx="10"/><rect x="170" y="70" width="60" height="44" rx="10"/><rect x="170" y="186" width="60" height="44" rx="10"/></g><rect x="322" y="128" width="44" height="44" rx="10" fill="${K}"/><path d="M335 151 l6 6 l12 -13" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><g fill="${L}"><rect x="44" y="146" width="24" height="5" rx="2.5"/><rect x="184" y="89" width="32" height="5" rx="2.5"/><rect x="184" y="205" width="32" height="5" rx="2.5"/></g><circle r="4.5" fill="${K}"><animateMotion dur="2.6s" repeatCount="indefinite" path="M78 150 C124 150 124 92 170 92 L230 92 C276 92 276 150 322 150"/></circle>`),
+      chat: wrap(`<rect x="54" y="58" width="200" height="54" rx="20" fill="${P}" stroke="${G}" stroke-width="1.5"/><rect x="74" y="78" width="130" height="6" rx="3" fill="${L}"/><rect x="74" y="92" width="90" height="6" rx="3" fill="${L}"/><rect x="146" y="132" width="200" height="70" rx="20" fill="${K}"/><rect x="166" y="152" width="150" height="6" rx="3" fill="#4a5360"/><rect x="166" y="166" width="120" height="6" rx="3" fill="#4a5360"/><rect x="166" y="180" width="80" height="6" rx="3" fill="#4a5360"/><rect x="206" y="222" width="140" height="30" rx="15" fill="none" stroke="${G}" stroke-width="1.5"/><path d="M222 237 l5 5 l10 -11" fill="none" stroke="${K}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><rect x="246" y="234" width="80" height="6" rx="3" fill="${L}"/>`),
+      find: wrap(`${Array.from({ length: 24 }, (_, i) => { const x = 62 + (i % 6) * 48, y = 54 + Math.floor(i / 6) * 50; return i === 14 ? `<rect x="${x}" y="${y}" width="36" height="36" rx="8" fill="${K}"/>` : `<rect x="${x}" y="${y}" width="36" height="36" rx="8" fill="${P}" stroke="${L}" stroke-width="1.5"/>`; }).join('')}${[0, 1.2].map(d => `<circle cx="174" cy="172" r="20" fill="none" stroke="${K}" stroke-width="1.5"><animate attributeName="r" values="20;64" dur="2.4s" begin="${d}s" repeatCount="indefinite"/><animate attributeName="opacity" values=".8;0" dur="2.4s" begin="${d}s" repeatCount="indefinite"/></circle>`).join('')}`),
+      app: wrap(`<rect x="44" y="44" width="312" height="212" rx="12" fill="${P}" stroke="${G}" stroke-width="1.5"/><line x1="104" y1="44" x2="104" y2="256" stroke="${G}" stroke-width="1.5"/>${[70, 92, 114, 136].map((y, i) => `<rect x="60" y="${y}" width="${i ? 28 : 34}" height="6" rx="3" fill="${i ? L : K}"/>`).join('')}${[0, 1, 2].map(i => `<rect x="${122 + i * 76}" y="64" width="64" height="44" rx="8" fill="#fff" stroke="${L}"/><rect x="${132 + i * 76}" y="78" width="${30 - i * 6}" height="8" rx="4" fill="${i ? L : K}"/><rect x="${132 + i * 76}" y="92" width="40" height="5" rx="2.5" fill="${L}"/>`).join('')}${[46, 62, 40, 74, 58, 84, 70, 104].map((h, i) => `<rect x="${126 + i * 27}" y="${236 - h}" width="15" height="${h}" rx="4" fill="${i === 7 ? K : L}"/>`).join('')}`),
+      wave: wrap(`<circle cx="200" cy="150" r="96" fill="none" stroke="${L}" stroke-width="1.5"/><g class="wv">${Array.from({ length: 21 }, (_, i) => { const h = 18 + 96 * Math.abs(Math.sin(i * 0.62) * Math.cos(i * 0.21)); return `<rect x="${133 + i * 6.4}" y="${150 - h / 2}" width="3.6" height="${h}" rx="1.8" fill="${i === 10 ? K : G}" style="animation-delay:${(i % 7) * -0.16}s"/>`; }).join('')}</g>`)
     };
+    if (reduce) Object.keys(SVG).forEach(k => { SVG[k] = SVG[k].replace(/<animate[^>]*\/>/g, '').replace(/<animateMotion[^>]*\/>/g, ''); });
     const list = document.getElementById('rbList'), vis = document.getElementById('rbVis');
     list.innerHTML = S.map((s, i) => `<li><button type="button" role="tab" aria-selected="${i === 0}"><small>0${i + 1}</small>${s.t.replace('&', '&amp;')}</button></li>`).join('');
     const tabs = [...list.querySelectorAll('button')];
@@ -550,10 +484,11 @@ html[data-lv=c] #automation{padding-top:clamp(48px,6vw,80px)!important}
     const show = i => {
       if (i === cur) return; cur = i; const s = S[i];
       tabs.forEach((b, k) => b.setAttribute('aria-selected', k === i));
-      vis.innerHTML = s.img ? `<img src="${s.img}" alt="">` : SVG[s.svg];
+      vis.innerHTML = SVG[s.svg];
       document.getElementById('rbT').textContent = s.t;
       document.getElementById('rbP').textContent = s.p;
       document.getElementById('rbTags').innerHTML = s.tags.map(t => `<span>${t}</span>`).join('');
+      document.getElementById('rbLink').innerHTML = s.link ? `<a href="${s.link[0]}">${s.link[1]}</a>` : '';
     };
     tabs.forEach((b, i) => { b.addEventListener('mouseenter', () => show(i)); b.addEventListener('click', () => show(i)); b.addEventListener('focus', () => show(i)); });
     show(0);
