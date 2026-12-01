@@ -224,12 +224,63 @@ footer{background:var(--night);color:#7f8995;border-top:1px solid #22272e}
 .foot nav a:hover{color:#fff}
 .foot small{font-size:15px}
 
+/* services: three candidate designs (A rows, B big type + live card, C statement on dark) */
+.lv{display:none}
+html[data-lv=a] .lv-a,html[data-lv=b] .lv-b,html[data-lv=c] .lv-c{display:block}
+.ra{border-top:1px solid var(--line)}
+.ra-row{display:grid;grid-template-columns:48px minmax(0,1.1fr) minmax(0,1fr) minmax(0,.9fr);gap:12px 32px;padding:30px 0;border-bottom:1px solid var(--line)}
+.ra-row .n{font-size:14px;font-weight:600;color:var(--ink3);padding-top:6px}
+.ra-row h3{font-size:clamp(22px,2.2vw,28px)}
+.ra-row .sub{font-size:15px;color:var(--ink3);margin-top:4px}
+.chain{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:14px}
+.chain span{font-size:14px;font-weight:500;padding:5px 12px;border-radius:999px;background:#fff}
+.chain span:last-child{background:var(--ink);color:#fff}
+.chain i{font-style:normal;color:var(--ink3);font-size:14px}
+.ra-row>p{color:var(--ink2);font-size:16px}
+.ra-row ul{list-style:none;margin:0;padding:0;display:grid;gap:6px;font-size:16px}
+.ra-row li::before{content:"→  ";color:var(--ink3)}
+@media(max-width:900px){.ra-row{grid-template-columns:36px minmax(0,1fr)}.ra-row>p,.ra-row>ul{grid-column:2}}
+.rb{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:40px;align-items:start}
+.rb-list{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
+.rb-list li{border-bottom:1px solid var(--line)}
+.rb-list button{all:unset;box-sizing:border-box;width:100%;display:flex;align-items:baseline;gap:18px;padding:16px 0;cursor:pointer;font:600 clamp(28px,4vw,56px)/1.05 var(--font);letter-spacing:-.025em;color:#b3bbc4;transition:color .3s,padding .4s cubic-bezier(.2,.8,.2,1)}
+.rb-list button small{font-size:14px;font-weight:600;color:var(--ink3);letter-spacing:0;min-width:26px}
+.rb-list button[aria-selected=true],.rb-list button:hover{color:var(--ink);padding-left:12px}
+.rb-list button:focus-visible{outline:2px solid var(--ink);outline-offset:4px;border-radius:6px}
+.rb-card{position:sticky;top:96px;background:#fff;border-radius:var(--r);overflow:hidden;box-shadow:0 30px 60px -40px rgba(13,16,20,.4)}
+.rb-vis{aspect-ratio:4/3;background:#dfe4e9;position:relative;overflow:hidden}
+.rb-vis img,.rb-vis svg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:top;animation:rbIn .45s ease}
+@keyframes rbIn{from{opacity:0;transform:scale(1.03)}to{opacity:1;transform:none}}
+.rb-txt{padding:22px 24px 26px;display:grid;gap:10px}
+.rb-txt b{font-size:22px;font-weight:600}
+.rb-txt p{color:var(--ink2);font-size:16px}
+.rb-tags{display:flex;flex-wrap:wrap;gap:6px}
+.rb-tags span{font-size:14px;font-weight:500;padding:4px 12px;border-radius:999px;background:var(--mist)}
+@media(max-width:900px){.rb{grid-template-columns:1fr;gap:24px}.rb-card{position:relative;top:0}}
+.rc{background:var(--night);color:#fff;border-radius:32px;padding:clamp(28px,5vw,72px)}
+.rc .label{color:#7f8995}
+.rc-state{font:600 clamp(30px,4.6vw,64px)/1.04 var(--font);letter-spacing:-.025em;max-width:1000px}
+.rc-state em{font-style:normal;color:#7f8995}
+.rc-cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:32px;margin-top:48px;border-top:1px solid #2a3038;padding-top:32px}
+.rc-cols h3{margin-bottom:12px}
+.rc-cols p{color:#aab3be;font-size:16px}
+.rc-tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:16px}
+.rc-tags span{font-size:14px;padding:4px 10px;border-radius:8px;background:#1c2128;color:#d7dce2}
+@media(max-width:900px){.rc-cols{grid-template-columns:1fr;gap:28px}}
+html[data-lv=c] #automation{padding-top:clamp(48px,6vw,80px)!important}
+/* review switcher, removed once a design is chosen */
+.pick-lv{position:fixed;left:max(16px,env(safe-area-inset-left,0px));bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:40;display:flex;align-items:center;gap:4px;padding:6px;border-radius:999px;background:rgba(13,16,20,.92);color:#fff;font:500 14px var(--font);box-shadow:0 12px 30px -12px rgba(0,0,0,.5)}
+.pick-lv span{padding:0 10px 0 8px;color:#aab3be}
+.pick-lv button{all:unset;cursor:pointer;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font-weight:600}
+.pick-lv button[aria-pressed=true]{background:#fff;color:var(--ink)}
+.pick-lv button:focus-visible{outline:2px solid #fff;outline-offset:2px}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}html{scroll-behavior:auto}.slides{scroll-behavior:auto}}
 </style>
 </head>
 <body>
 <div class="stage" id="stage" aria-hidden="true"><video id="intro" muted playsinline preload="auto"></video><img id="still" alt=""></div>
 <button class="skip" id="skip" type="button">Intro überspringen</button>
+<div class="pick-lv" role="group" aria-label="Leistungen-Variante wählen"><span>Leistungen</span><button type="button" data-v="a">A</button><button type="button" data-v="b">B</button><button type="button" data-v="c">C</button></div>
 
 <header class="nav" id="nav">
   <div class="nav-in">
@@ -257,16 +308,37 @@ footer{background:var(--night);color:#7f8995;border-top:1px solid #22272e}
 
   <div class="sheetbg">
   <section class="band" id="leistungen">
-    <div class="wrap">
-      <div class="head"><div><span class="label">Leistungen</span><h2>Was wir bauen</h2></div><p>Design, Entwicklung und Automatisierung aus einer Hand. Sichtbar auf Ihrer Website, unsichtbar im Hintergrund.</p></div>
-      <ol class="svc">
-        <li><div class="row"><span class="n">01</span><h3>Immersive Websites</h3><p>3D, Animation und klare Struktur. Schnell, responsiv und sauber für Google gebaut.</p><div class="tags"><span>3D</span><span>SEO</span><span>CMS</span></div></div></li>
-        <li><div class="row"><span class="n">02</span><h3>KI-Automatisierung</h3><p>E-Mail, CRM, Kalender und Formulare, verbunden mit n8n. Routinearbeit läuft von allein.</p><div class="tags"><span>n8n</span><span>APIs</span></div></div></li>
-        <li><div class="row"><span class="n">03</span><h3>Smart Direct</h3><p>Ein KI-Assistent beantwortet Instagram-Nachrichten in Ihrem Ton und übergibt echte Interessenten.</p><div class="tags"><span>Instagram</span><span>Leads</span></div></div></li>
-        <li><div class="row"><span class="n">04</span><h3>Objekt-Finder</h3><p>Ein Agent durchsucht Immobilienportale nach Ihren Kriterien und meldet passende Angebote sofort.</p><div class="tags"><span>Immobilien</span><span>Alerts</span></div></div></li>
-        <li><div class="row"><span class="n">05</span><h3>Web-Apps &amp; Plattformen</h3><p>Dashboards, Kundenportale und eigene SaaS-Produkte, so wie unsere Plattform AORA.</p><div class="tags"><span>SaaS</span><span>Daten</span></div></div></li>
-        <li><div class="row"><span class="n">06</span><h3>KI-Agenten &amp; Chatbots</h3><p>Website-Chat, Telefon-Assistent oder Wissens-Bot, angebunden an Ihre Daten.</p><div class="tags"><span>Chat</span><span>Voice</span></div></div></li>
-      </ol>
+    <!-- three candidate designs for review; html[data-lv] picks one (switcher bottom-left) -->
+    <div class="wrap lv lv-a">
+      <div class="head"><div><span class="label">Leistungen</span><h2>Von der Idee zum System, das läuft.</h2></div><p>Design, Entwicklung und Automatisierung aus einer Hand. Jede Leistung endet mit etwas, das Sie sofort nutzen.</p></div>
+      <div class="ra">
+        <div class="ra-row"><span class="n">01</span><div><h3>Immersive Websites</h3><div class="sub">Design, 3D, SEO</div><div class="chain"><span>Idee</span><i>→</i><span>Prototyp</span><i>→</i><span>Live-Website</span></div></div><p>Eine Website, die man sich merkt und die Anfragen bringt: schnell, responsiv und sauber für Google gebaut.</p><ul><li>Konzept &amp; Design</li><li>3D-Szenen &amp; Animation</li><li>CMS &amp; SEO-Grundlagen</li></ul></div>
+        <div class="ra-row"><span class="n">02</span><div><h3>KI-Automatisierung</h3><div class="sub">n8n-Workflows</div><div class="chain"><span>Handarbeit</span><i>→</i><span>Workflow</span><i>→</i><span>Läuft allein</span></div></div><p>E-Mail, CRM, Kalender und Formulare arbeiten zusammen, ohne dass jemand kopiert und einfügt.</p><ul><li>Prozess-Analyse</li><li>n8n-Workflows &amp; APIs</li><li>Monitoring &amp; Übergabe</li></ul></div>
+        <div class="ra-row"><span class="n">03</span><div><h3>Smart Direct</h3><div class="sub">Instagram-Assistent</div><div class="chain"><span>DM</span><i>→</i><span>KI-Antwort</span><i>→</i><span>Termin</span></div></div><p>Beantwortet Direktnachrichten in Ihrem Ton, erkennt echte Interessenten und übergibt sie an Ihr Team.</p><ul><li>Antworten in Ihrem Ton</li><li>Lead-Qualifizierung</li><li>CRM- &amp; Kalender-Anbindung</li></ul></div>
+        <div class="ra-row"><span class="n">04</span><div><h3>Objekt-Finder</h3><div class="sub">Immobilien-Monitoring</div><div class="chain"><span>Portale</span><i>→</i><span>Bewertung</span><i>→</i><span>Alert</span></div></div><p>Durchsucht Immobilienportale nach Ihren Kriterien und meldet passende Angebote, bevor andere sie sehen.</p><ul><li>Suchprofile</li><li>Bewertung nach Kriterien</li><li>Sofort-Benachrichtigung</li></ul></div>
+        <div class="ra-row"><span class="n">05</span><div><h3>Web-Apps &amp; Plattformen</h3><div class="sub">SaaS, Portale, Dashboards</div><div class="chain"><span>Skizze</span><i>→</i><span>MVP</span><i>→</i><span>Plattform</span></div></div><p>Dashboards, Kundenportale und eigene SaaS-Produkte, so wie unsere Plattform AORA.</p><ul><li>Produktkonzept</li><li>Web-App &amp; Datenbank</li><li>Login, Rollen, Abrechnung</li></ul></div>
+        <div class="ra-row"><span class="n">06</span><div><h3>KI-Agenten &amp; Chatbots</h3><div class="sub">Chat, Voice, Wissen</div><div class="chain"><span>Frage</span><i>→</i><span>Agent</span><i>→</i><span>Antwort</span></div></div><p>Website-Chat, Telefon-Assistent oder Wissens-Bot, angebunden an Ihre Daten und mit klaren Regeln.</p><ul><li>Wissensbasis aus Ihren Daten</li><li>Chat- &amp; Telefon-Anbindung</li><li>Übergabe an Menschen</li></ul></div>
+      </div>
+    </div>
+
+    <div class="wrap lv lv-b">
+      <div class="head"><div><span class="label">Leistungen</span><h2>Was wir bauen</h2></div><p>Wählen Sie eine Leistung. Rechts sehen Sie, wie sie bei echten Kunden aussieht.</p></div>
+      <div class="rb">
+        <ul class="rb-list" role="tablist" aria-label="Leistungen" id="rbList"></ul>
+        <div class="rb-card" role="tabpanel" aria-live="polite"><div class="rb-vis" id="rbVis"></div><div class="rb-txt"><b id="rbT"></b><p id="rbP"></p><div class="rb-tags" id="rbTags"></div></div></div>
+      </div>
+    </div>
+
+    <div class="wrap lv lv-c">
+      <div class="rc">
+        <span class="label">Leistungen</span>
+        <p class="rc-state">Wir bauen Websites, die man nicht vergisst, <em>und Systeme, die im Hintergrund die Arbeit erledigen.</em></p>
+        <div class="rc-cols">
+          <div><h3>Web &amp; 3D</h3><p>Websites und Plattformen mit 3D, Animation und klarer Struktur, von der ersten Skizze bis zum Login.</p><div class="rc-tags"><span>Webdesign</span><span>3D &amp; WebGL</span><span>SaaS</span><span>SEO</span></div></div>
+          <div><h3>Automatisierung</h3><p>n8n-Workflows, die E-Mail, CRM, Kalender und Formulare verbinden. Routinearbeit läuft von allein.</p><div class="rc-tags"><span>n8n</span><span>APIs</span><span>Objekt-Finder</span><span>Reporting</span></div></div>
+          <div><h3>KI-Agenten</h3><p>Assistenten für Instagram, Website und Telefon, angebunden an Ihre Daten, mit klaren Regeln.</p><div class="rc-tags"><span>Smart Direct</span><span>Chatbots</span><span>Voice</span></div></div>
+        </div>
+      </div>
     </div>
   </section>
 
@@ -447,6 +519,45 @@ footer{background:var(--night);color:#7f8995;border-top:1px solid #22272e}
   const menu = document.getElementById('menu'), sheet = document.getElementById('sheet');
   menu.addEventListener('click', () => { const o = sheet.classList.toggle('open'); menu.setAttribute('aria-expanded', o); });
   sheet.addEventListener('click', e => { if (e.target.tagName === 'A') { sheet.classList.remove('open'); menu.setAttribute('aria-expanded', false); } });
+
+  /* ---------- services: three variants for review ---------- */
+  {
+    const params = new URLSearchParams(location.search);
+    let v = (params.get('lv') || '').toLowerCase();
+    try { if (!v) v = localStorage.getItem('dop-lv') || ''; } catch (e) {}
+    if (!['a', 'b', 'c'].includes(v)) v = 'b';
+    const btns = [...document.querySelectorAll('.pick-lv button')];
+    const setV = x => { root.dataset.lv = x; btns.forEach(b => b.setAttribute('aria-pressed', b.dataset.v === x)); try { localStorage.setItem('dop-lv', x); } catch (e) {} };
+    btns.forEach(b => b.addEventListener('click', () => { setV(b.dataset.v); document.getElementById('leistungen').scrollIntoView({ behavior: reduce ? 'auto' : 'smooth' }); }));
+    setV(v);
+    const S = [
+      { t: 'Immersive Websites', p: '3D, Animation und klare Struktur. Schnell, responsiv und sauber für Google gebaut.', tags: ['3D', 'SEO', 'CMS'], img: 'assets/work-vana.jpg' },
+      { t: 'KI-Automatisierung', p: 'E-Mail, CRM, Kalender und Formulare, verbunden mit n8n. Routinearbeit läuft von allein.', tags: ['n8n', 'APIs', 'Reporting'], svg: 'flow' },
+      { t: 'Smart Direct', p: 'Ein KI-Assistent beantwortet Instagram-Nachrichten in Ihrem Ton und übergibt echte Interessenten.', tags: ['Instagram', 'Leads'], svg: 'chat' },
+      { t: 'Objekt-Finder', p: 'Ein Agent durchsucht Immobilienportale nach Ihren Kriterien und meldet passende Angebote sofort.', tags: ['Immobilien', 'Alerts'], img: 'assets/work-immocare.jpg' },
+      { t: 'Web-Apps & Plattformen', p: 'Dashboards, Kundenportale und eigene SaaS-Produkte, so wie unsere Plattform AORA.', tags: ['SaaS', 'Dashboards'], img: 'assets/work-aora.jpg' },
+      { t: 'KI-Agenten', p: 'Website-Chat, Telefon-Assistent oder Wissens-Bot, angebunden an Ihre Daten.', tags: ['Chat', 'Voice'], svg: 'wave' }
+    ];
+    const SVG = {
+      flow: '<svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice"><rect width="400" height="300" fill="#e6eaee"/><g fill="none" stroke="#9aa4af" stroke-width="2"><path d="M70 150 C120 150 120 90 170 90"/><path d="M70 150 C120 150 120 210 170 210"/><path d="M230 90 C280 90 280 150 330 150"/><path d="M230 210 C280 210 280 150 330 150"/></g><g fill="#fff" stroke="#0d1014" stroke-width="2"><rect x="26" y="128" width="48" height="44" rx="10"/><rect x="170" y="68" width="60" height="44" rx="10"/><rect x="170" y="188" width="60" height="44" rx="10"/></g><rect x="326" y="128" width="44" height="44" rx="10" fill="#0d1014"/><g font-family="Chakra Petch" font-size="13" font-weight="600" text-anchor="middle"><text x="50" y="155">Mail</text><text x="200" y="95">KI</text><text x="200" y="215">CRM</text><text x="348" y="155" fill="#fff">✓</text></g></svg>',
+      chat: '<svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice"><rect width="400" height="300" fill="#e6eaee"/><rect x="40" y="44" width="230" height="52" rx="18" fill="#fff"/><text x="58" y="76" font-family="Chakra Petch" font-size="15" fill="#0d1014">Ist die Wohnung noch frei?</text><rect x="120" y="116" width="240" height="72" rx="18" fill="#0d1014"/><text x="138" y="146" font-family="Chakra Petch" font-size="15" fill="#fff">Ja! Hier ist das Exposé.</text><text x="138" y="170" font-family="Chakra Petch" font-size="15" fill="#fff">Passt Do, 17 Uhr?</text><rect x="120" y="214" width="160" height="32" rx="16" fill="none" stroke="#9aa4af"/><text x="200" y="235" text-anchor="middle" font-family="Chakra Petch" font-size="13" font-weight="600" fill="#4a5360">✓ Termin eingetragen</text></svg>',
+      wave: '<svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice"><rect width="400" height="300" fill="#e6eaee"/><g fill="#0d1014">' + Array.from({ length: 34 }, (_, i) => { const h = 20 + 110 * Math.abs(Math.sin(i * 0.55) * Math.cos(i * 0.17)); return `<rect x="${32 + i * 10}" y="${150 - h / 2}" width="5" height="${h}" rx="2.5"/>`; }).join('') + '</g></svg>'
+    };
+    const list = document.getElementById('rbList'), vis = document.getElementById('rbVis');
+    list.innerHTML = S.map((s, i) => `<li><button type="button" role="tab" aria-selected="${i === 0}"><small>0${i + 1}</small>${s.t.replace('&', '&amp;')}</button></li>`).join('');
+    const tabs = [...list.querySelectorAll('button')];
+    let cur = -1;
+    const show = i => {
+      if (i === cur) return; cur = i; const s = S[i];
+      tabs.forEach((b, k) => b.setAttribute('aria-selected', k === i));
+      vis.innerHTML = s.img ? `<img src="${s.img}" alt="">` : SVG[s.svg];
+      document.getElementById('rbT').textContent = s.t;
+      document.getElementById('rbP').textContent = s.p;
+      document.getElementById('rbTags').innerHTML = s.tags.map(t => `<span>${t}</span>`).join('');
+    };
+    tabs.forEach((b, i) => { b.addEventListener('mouseenter', () => show(i)); b.addEventListener('click', () => show(i)); b.addEventListener('focus', () => show(i)); });
+    show(0);
+  }
 
   /* ---------- live chat demo: steps light up while the conversation plays ---------- */
   const stepEls = [...document.querySelectorAll('#steps li')];
