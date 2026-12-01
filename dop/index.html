@@ -407,7 +407,7 @@ footer{background:var(--night);color:#7f8995;border-top:1px solid #22272e}
 
   /* ---------- intro: a pre-rendered 60 fps video (intro/render.html makes it), then its last frame stays as the backdrop ---------- */
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const TEXT = 6.3, NAV = 7.0; // seconds into the video
+  const TEXT = 7.7, NAV = 8.4; // seconds into the video
   const stage = document.getElementById('stage'), video = document.getElementById('intro'), still = document.getElementById('still');
   const kind = innerHeight > innerWidth ? 'mobile' : 'desktop';
   video.poster = `intro/start-${kind}.jpg`;
