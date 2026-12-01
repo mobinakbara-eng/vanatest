@@ -4,7 +4,8 @@
 
    0.1 – 2.3 s  thin cables run in from all four sides, sprout capillaries and touch the O
    on contact   the O is revealed from each touch point, and a glossy black venom starts there too,
-                covering part of the O with thin tendrils
+                covering part of the O with thin tendrils; the cables darken slightly from the O outwards
+                and sprout more, darker capillaries
    2.2 – 3.6 s  the mist lifts: snowy landscape, soft shadow; cables and lines fade
    4.2 – 5.6 s  the O sinks back into the mist, the venom withdraws and the O is white again */
 import * as THREE from 'three';
@@ -229,13 +230,15 @@ const easeInv = y => y < 0.5 ? Math.sqrt(y / 2) : 1 - Math.sqrt((1 - y) / 2);
 // point on the hexagon's outline in a given direction (pointy-top hexagon, flat sides facing 0°, 60°, …)
 const hexEdge = (a) => { const n = Math.round(a / (Math.PI / 3)) * (Math.PI / 3), r = R * Math.cos(Math.PI / 6) / Math.cos(a - n); return new THREE.Vector2(Math.cos(a) * r, Math.sin(a) * r); };
 const tubeMat = (alphaTip) => new THREE.ShaderMaterial({
-  uniforms: { uProg: { value: 0 }, uFade: { value: 1 }, uHead: { value: 1 } }, transparent: true, depthWrite: false,
+  uniforms: { uProg: { value: 0 }, uFade: { value: 1 }, uHead: { value: 1 }, uDark: { value: 0 }, uDarkFrom: { value: 1 } }, transparent: true, depthWrite: false,
   vertexShader: 'varying vec2 vUv; varying vec3 vN; void main(){ vUv = uv; vN = normalize(normalMatrix * normal); gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.); }',
-  fragmentShader: `uniform float uProg; uniform float uFade; uniform float uHead; varying vec2 vUv; varying vec3 vN;
+  fragmentShader: `uniform float uProg; uniform float uFade; uniform float uHead; uniform float uDark; uniform float uDarkFrom; varying vec2 vUv; varying vec3 vN;
     void main(){ if (vUv.x > uProg) discard;
       float lit = 0.72 + 0.28 * max(dot(vN, normalize(vec3(-0.3, 0.8, 0.6))), 0.0);
       float head = exp(-pow((uProg - vUv.x) / 0.02, 2.0)) * step(uProg, 0.999) * uHead;
       vec3 col = mix(vec3(0.56, 0.61, 0.67) * lit, vec3(1.0), head);
+      // once the venom starts, a darker tone runs back up the cable from the O
+      col = mix(col, vec3(0.16, 0.17, 0.2) * lit, uDark * smoothstep(uDarkFrom - 0.04, uDarkFrom, vUv.x));
       float a = uFade * (${alphaTip ? '1.0 - 0.85 * smoothstep(0.35, 1.0, vUv.x)' : '1.0'});
       gl_FragColor = vec4(col, a);
 #include <colorspace_fragment>
@@ -267,7 +270,8 @@ sides.forEach(([side, n]) => {
     const tip = new THREE.Sprite(new THREE.SpriteMaterial({ map: softDot(), color: 0xffffff, transparent: true, depthWrite: false, opacity: 0, fog: false }));
     tip.scale.setScalar(0.3); scene.add(tip);
     if (ti < MAXT) { reveal.uTouch.value[ti].copy(end); reveal.uStart.value[ti] = st + dur; ti++; }
-    cables.push({ u: mat.uniforms, curve, st, dur, tip });
+    cables.push({ u: mat.uniforms, curve, st, dur, tip, arr: st + dur });
+    const arr = st + dur;
 
     // capillaries: thin offshoots that sprout once the tip has passed, and end in the air
     const nb = 3 + Math.floor(crnd() * 4);
@@ -282,7 +286,7 @@ sides.forEach(([side, n]) => {
       const tm = tubeMat(true); tm.uniforms.uHead.value = 0.5;
       scene.add(new THREE.Mesh(new THREE.TubeGeometry(tc, 90, (portrait ? 0.018 : 0.014) * (0.35 + crnd() * 0.2), 6, false), tm));
       const tst = st + dur * easeInv(at) + 0.05;
-      twigs.push({ u: tm.uniforms, st: tst, dur: 0.35 + L * 0.25 });
+      twigs.push({ u: tm.uniforms, st: tst, dur: 0.35 + L * 0.25, arr });
       // sometimes a finer second split
       if (crnd() < 0.45) {
         const at2 = 0.45 + crnd() * 0.35, b2 = tc.getPointAt(at2), t2 = tc.getTangentAt(at2), ang2 = -side2 * (0.5 + crnd() * 0.6);
@@ -291,7 +295,33 @@ sides.forEach(([side, n]) => {
         const tc2 = new THREE.CatmullRomCurve3([b2, b2.clone().addScaledVector(d2, L2 * 0.5).add(new THREE.Vector3(0, (crnd() - 0.5) * 0.1, 0)), b2.clone().addScaledVector(d2, L2)]);
         const tm2 = tubeMat(true); tm2.uniforms.uHead.value = 0.3;
         scene.add(new THREE.Mesh(new THREE.TubeGeometry(tc2, 50, (portrait ? 0.018 : 0.014) * 0.25, 5, false), tm2));
-        twigs.push({ u: tm2.uniforms, st: tst + 0.5 * at2 * (0.5 + L * 0.35), dur: 0.4 + L2 * 0.4 });
+        twigs.push({ u: tm2.uniforms, st: tst + 0.5 * at2 * (0.5 + L * 0.35), dur: 0.4 + L2 * 0.4, arr });
+      }
+    }
+
+    // when the venom starts, the cable sprouts more, darker capillaries, starting near the O and moving outwards
+    const rad = portrait ? 0.018 : 0.014;
+    const nv = 6 + Math.floor(crnd() * 4);
+    for (let b = 0; b < nv; b++) {
+      const at = 0.42 + crnd() * 0.55, base = curve.getPointAt(at), tan = curve.getTangentAt(at);
+      const side2 = crnd() < 0.5 ? -1 : 1, ang = side2 * (0.5 + crnd() * 0.8);
+      const d = new THREE.Vector3(tan.x * Math.cos(ang) - tan.y * Math.sin(ang), tan.x * Math.sin(ang) + tan.y * Math.cos(ang), (crnd() - 0.5) * 0.5).normalize();
+      const L = 0.25 + crnd() * 0.75;
+      const tc = new THREE.CatmullRomCurve3([base,
+        base.clone().addScaledVector(d, L * 0.45).add(new THREE.Vector3((crnd() - 0.5) * 0.15, (crnd() - 0.5) * 0.15, 0)),
+        base.clone().addScaledVector(d, L).add(new THREE.Vector3((crnd() - 0.5) * 0.3, (crnd() - 0.5) * 0.3, 0))]);
+      const tm = tubeMat(true); tm.uniforms.uHead.value = 0; tm.uniforms.uDark.value = 0.75; tm.uniforms.uDarkFrom.value = 0;
+      scene.add(new THREE.Mesh(new THREE.TubeGeometry(tc, 70, rad * (0.4 + crnd() * 0.2), 6, false), tm));
+      const vst = arr + (1 - at) * 0.7 + crnd() * 0.25;
+      twigs.push({ u: tm.uniforms, st: vst, dur: 0.3 + L * 0.3, venom: true });
+      if (crnd() < 0.5) {
+        const at2 = 0.4 + crnd() * 0.4, b2 = tc.getPointAt(at2), t2 = tc.getTangentAt(at2), ang2 = -side2 * (0.5 + crnd() * 0.7);
+        const d2 = new THREE.Vector3(t2.x * Math.cos(ang2) - t2.y * Math.sin(ang2), t2.x * Math.sin(ang2) + t2.y * Math.cos(ang2), 0).normalize();
+        const L2 = L * (0.35 + crnd() * 0.3);
+        const tc2 = new THREE.CatmullRomCurve3([b2, b2.clone().addScaledVector(d2, L2 * 0.5), b2.clone().addScaledVector(d2, L2).add(new THREE.Vector3(0, (crnd() - 0.5) * 0.08, 0))]);
+        const tm2 = tubeMat(true); tm2.uniforms.uHead.value = 0; tm2.uniforms.uDark.value = 0.75; tm2.uniforms.uDarkFrom.value = 0;
+        scene.add(new THREE.Mesh(new THREE.TubeGeometry(tc2, 40, rad * 0.26, 5, false), tm2));
+        twigs.push({ u: tm2.uniforms, st: vst + 0.2, dur: 0.25 + L2 * 0.4, venom: true });
       }
     }
   }
@@ -314,14 +344,19 @@ const sm = (a, b, t) => { const x = clamp((t - a) / (b - a)); return x * x * (3 
 
 window.renderAt = (t) => {
   reveal.uTime.value = t;
-  const lineFade = 1 - sm(2.9, 3.6, t);
+  const lineFade = 1 - sm(3.2, 4.0, t);
   cables.forEach(c => {
     const k = ease(clamp((t - c.st) / c.dur));
     c.u.uProg.value = k; c.u.uFade.value = lineFade;
+    const dk = clamp((t - c.arr) / 0.8);
+    c.u.uDark.value = 0.55 * sm(0, 0.3, dk); c.u.uDarkFrom.value = 1.02 - 0.9 * dk;
     c.tip.position.copy(c.curve.getPointAt(Math.max(0.0001, k)));
     c.tip.material.opacity = (k > 0 && k < 1 ? 0.85 : k >= 1 ? 0.85 * Math.exp(-(t - c.st - c.dur) * 4) : 0) * lineFade;
   });
-  twigs.forEach(w => { const k = clamp((t - w.st) / w.dur); w.u.uProg.value = 1 - (1 - k) ** 2.2; w.u.uFade.value = lineFade; });
+  twigs.forEach(w => {
+    const k = clamp((t - w.st) / w.dur); w.u.uProg.value = 1 - (1 - k) ** 2.2; w.u.uFade.value = lineFade;
+    if (!w.venom) { w.u.uDark.value = 0.5 * sm(w.arr + 0.2, w.arr + 0.9, t); w.u.uDarkFrom.value = 0; }
+  });
   lineUni.uFade.value = 1 - sm(2.6, 3.3, t);
 
   venomU.uVenomK.value = 1 - sm(4.2, 5.3, t); // the venom withdraws while the O sinks back
