@@ -202,7 +202,7 @@ footer{background:var(--night);color:#7f8995;border-top:1px solid #22272e}
 .foot small{font-size:15px}
 
 /* services: the O as a 3D vessel; each side is a service, light from its rim projects the service above it */
-.holo{position:relative;height:clamp(640px,66vw,780px);margin-top:8px;touch-action:pan-y;user-select:none;overflow:hidden}
+.holo{position:relative;height:clamp(500px,calc(100svh - 96px),760px);margin-top:8px;touch-action:pan-y;user-select:none;overflow:hidden}
 .hp-stage{position:absolute;left:0;right:0;top:0;height:54%;perspective:1400px;perspective-origin:50% 80%}
 .hp{position:absolute;left:50%;top:50%;width:min(500px,84%);margin-left:max(-250px,-42%);transform-style:preserve-3d;transition:transform .9s cubic-bezier(.2,.8,.2,1),opacity .9s ease;cursor:pointer;will-change:transform,opacity}
 .hp-in{position:relative;transform:translateY(-50%);background:rgba(255,255,255,.9);border:1px solid rgba(13,16,20,.07);border-radius:22px;padding:26px 28px 24px;display:grid;gap:12px;box-shadow:0 -10px 50px -28px rgba(111,167,196,.55),0 30px 60px -44px rgba(13,16,20,.35);overflow:hidden}
@@ -218,7 +218,8 @@ footer{background:var(--night);color:#7f8995;border-top:1px solid #22272e}
 @keyframes proj{0%{clip-path:inset(100% 0 0 0 round 22px);transform:translateY(-38%) scaleY(.7);filter:brightness(1.5) blur(3px)}55%{filter:brightness(1.15) blur(0)}100%{clip-path:inset(0 0 0 0 round 22px);transform:translateY(-50%);filter:none}}
 @keyframes sweep{from{transform:translateY(60%);opacity:1}to{transform:translateY(-100%);opacity:0}}
 .hp .no{font-size:14px;font-weight:600;color:var(--ink3);font-variant-numeric:tabular-nums}
-.hp h3{font-size:clamp(26px,2.6vw,34px)}
+.hp h3{font-size:clamp(24px,2.4vw,32px)}
+@media(max-height:760px){.hp-in{padding:20px 24px 18px;gap:9px}.hp h3{font-size:24px}.hp p{font-size:15px}.hp .acts .btn{height:40px}}
 .hp p{color:var(--ink2);font-size:16px}
 .hp .tg{display:flex;flex-wrap:wrap;gap:6px}
 .hp .tg span{font-size:14px;font-weight:500;padding:4px 12px;border-radius:999px;background:var(--mist)}
@@ -226,8 +227,8 @@ footer{background:var(--night);color:#7f8995;border-top:1px solid #22272e}
 .hp .acts .btn{height:44px;padding:0 18px;font-size:15px}
 .hp[data-pos]:not([data-pos="0"]) .acts{visibility:hidden}
 .holo-ctrl{position:absolute;left:50%;bottom:0;transform:translateX(-50%);display:flex;align-items:center;gap:16px;z-index:4}
-.holo-ctrl .count{font-size:15px;font-weight:600;color:var(--ink2);font-variant-numeric:tabular-nums;min-width:64px;text-align:center}
-@media(max-width:700px){.holo{height:660px}.hp-stage{height:60%}.hp{width:86%;margin-left:-43%}.hp[data-pos="-1"]{transform:translate3d(-78%,3%,-300px) rotateY(16deg) scale(.82)}.hp[data-pos="1"]{transform:translate3d(78%,3%,-300px) rotateY(-16deg) scale(.82)}.hp[data-pos="-2"],.hp[data-pos="2"]{opacity:0}.hp-in{padding:22px 22px 20px}}
+.holo-ctrl .count{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+@media(max-width:700px){.holo{height:clamp(560px,calc(100svh - 84px),700px)}.hp-stage{height:60%}.hp{width:86%;margin-left:-43%}.hp[data-pos="-1"]{transform:translate3d(-78%,3%,-300px) rotateY(16deg) scale(.82)}.hp[data-pos="1"]{transform:translate3d(78%,3%,-300px) rotateY(-16deg) scale(.82)}.hp[data-pos="-2"],.hp[data-pos="2"]{opacity:0}.hp-in{padding:22px 22px 20px}}
 /* project and result for a service */
 .case{border:0;padding:0;border-radius:24px;width:min(760px,calc(100% - 32px));max-height:calc(100% - 48px);background:#fff;color:var(--ink);box-shadow:0 40px 100px -40px rgba(13,16,20,.5)}
 .case::backdrop{background:rgba(13,16,20,.45)}
@@ -475,7 +476,7 @@ footer{background:var(--night);color:#7f8995;border-top:1px solid #22272e}
     ];
     const N = SV.length, esc = t => t.replace(/&/g, '&amp;').replace(/</g, '&lt;');
     const stage = document.getElementById('hpStage'), count = document.getElementById('hCount');
-    stage.innerHTML = SV.map((s, i) => `<article class="hp" data-i="${i}" aria-roledescription="Folie" aria-label="${i + 1} von ${N}"><div class="hp-in"><span class="no">${String(i + 1).padStart(2, '0')} / ${String(N).padStart(2, '0')}</span><h3>${esc(s.t)}</h3><p>${esc(s.p)}</p><div class="tg">${s.tags.map(t => `<span>${esc(t)}</span>`).join('')}</div><div class="acts">${s.c ? `<button class="btn primary" type="button" data-case="${i}">Projekt &amp; Ergebnis <span class="ar">→</span></button>` : ''}${s.demo ? '<a class="btn" href="#automation">Live-Demo ↓</a>' : ''}</div></div></article>`).join('');
+    stage.innerHTML = SV.map((s, i) => `<article class="hp" data-i="${i}" aria-roledescription="Folie" aria-label="${i + 1} von ${N}"><div class="hp-in"><h3>${esc(s.t)}</h3><p>${esc(s.p)}</p><div class="tg">${s.tags.map(t => `<span>${esc(t)}</span>`).join('')}</div><div class="acts">${s.c ? `<button class="btn primary" type="button" data-case="${i}">Projekt &amp; Ergebnis <span class="ar">→</span></button>` : ''}${s.demo ? '<a class="btn" href="#automation">Live-Demo ↓</a>' : ''}</div></div></article>`).join('');
     const cards = [...stage.children];
     let cur = 0;
     const listeners = [];
@@ -617,7 +618,7 @@ footer{background:var(--night);color:#7f8995;border-top:1px solid #22272e}
         const r = holo.getBoundingClientRect();
         // resting spot: centred in the area under the panels, above the controls
         const restX = r.left + r.width / 2, restY = r.top + (r.height - 72) * (W < 700 ? 0.8 : 0.76);
-        const restR = clamp(W * 0.1, 64, 150);
+        const restR = clamp(Math.min(W * 0.1, (r.height - 72) * 0.17), 52, 140);
         // start: the backdrop's O, exactly
         const bgX = cover.ox + BG.x * cover.fw * cover.s, bgY = cover.oy + BG.y * cover.fh * cover.s, bgR = BG.r * cover.fw * cover.s;
         // progress in: from the top of the page until the tray is at its spot; progress out: as the section scrolls away
