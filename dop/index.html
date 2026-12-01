@@ -218,7 +218,8 @@ footer{background:var(--night);color:#7f8995;border-top:1px solid #22272e}
 .holo{position:relative;height:clamp(640px,66vw,780px);margin-top:8px;touch-action:pan-y;user-select:none;overflow:hidden}
 .hp-stage{position:absolute;left:0;right:0;top:0;height:54%;perspective:1400px;perspective-origin:50% 80%}
 .hp{position:absolute;left:50%;top:50%;width:min(500px,84%);margin-left:max(-250px,-42%);transform-style:preserve-3d;transition:transform .9s cubic-bezier(.2,.8,.2,1),opacity .9s ease,filter .9s ease;cursor:pointer}
-.hp-in{position:relative;transform:translateY(-50%);background:rgba(255,255,255,.9);border:1px solid rgba(13,16,20,.07);border-radius:22px;padding:26px 28px 24px;display:grid;gap:12px;box-shadow:0 -10px 50px -28px rgba(111,167,196,.55),0 30px 60px -44px rgba(13,16,20,.35);overflow:hidden}
+.hp-box{position:relative;transform:translateY(-50%)}
+.hp-in{position:relative;background:rgba(255,255,255,.9);border:1px solid rgba(13,16,20,.07);border-radius:22px;padding:26px 28px 24px;display:grid;gap:12px;box-shadow:0 -10px 50px -28px rgba(111,167,196,.55),0 30px 60px -44px rgba(13,16,20,.35);overflow:hidden}
 .hp-in{overflow:hidden}
 .hp[data-pos="0"]{transform:translate3d(0,0,0);opacity:1;z-index:3;cursor:default}
 .hp[data-pos="-1"]{transform:translate3d(-62%,2%,-300px) rotateY(16deg) scale(.84);opacity:.32;filter:blur(1px);z-index:2}
@@ -226,9 +227,17 @@ footer{background:var(--night);color:#7f8995;border-top:1px solid #22272e}
 .hp[data-pos="-2"]{transform:translate3d(-104%,4%,-600px) rotateY(26deg) scale(.7);opacity:.1;filter:blur(2px);z-index:1}
 .hp[data-pos="2"]{transform:translate3d(104%,4%,-600px) rotateY(-26deg) scale(.7);opacity:.1;filter:blur(2px);z-index:1}
 .hp[data-pos="x"]{transform:translate3d(0,6%,-800px) scale(.6);opacity:0;pointer-events:none}
-.hp[data-pos="0"].proj .hp-in{animation:proj 1s cubic-bezier(.2,.8,.2,1) .3s both}
+.hp[data-pos="0"].proj .hp-in{animation:proj 1s cubic-bezier(.2,.8,.2,1) .35s both}
 
-@keyframes proj{0%{clip-path:inset(100% 0 0 0 round 22px);transform:translateY(-34%) scaleY(.85)}100%{clip-path:inset(0 0 0 0 round 22px);transform:translateY(-50%)}}
+@keyframes proj{0%{clip-path:inset(100% 0 0 0 round 22px);transform:translateY(16%) scaleY(.85)}100%{clip-path:inset(0 0 0 0 round 22px);transform:none}}
+/* hair-thin venom strands that climb out from under the panel, wrap its edges and hold it */
+.grip{position:absolute;left:-14px;top:-14px;width:calc(100% + 28px);height:calc(100% + 28px);overflow:visible;pointer-events:none;z-index:2}
+.grip path{fill:none;stroke:#0d1014;stroke-linecap:round;vector-effect:non-scaling-stroke;stroke-dasharray:1 1;stroke-dashoffset:1;transition:stroke-dashoffset .35s ease-in}
+.grip path.b{stroke-width:.6px;opacity:.85}
+.grip path.m{stroke-width:1.1px}
+.hp[data-pos="0"] .grip path{stroke-dashoffset:0;transition:stroke-dashoffset 1.1s cubic-bezier(.3,.7,.2,1);transition-delay:calc(.45s + var(--d,0s))}
+.hp.push .hp-box{animation:push .32s cubic-bezier(.4,0,.6,1)}
+@keyframes push{0%{transform:translateY(-50%)}45%{transform:translateY(-58%) scale(1.025) rotate(var(--pr,.6deg))}100%{transform:translateY(-50%)}}
 .hp .no{font-size:14px;font-weight:600;color:var(--ink3);font-variant-numeric:tabular-nums}
 .hp h3{font-size:clamp(26px,2.6vw,34px)}
 .hp p{color:var(--ink2);font-size:16px}
@@ -504,7 +513,34 @@ footer{background:var(--night);color:#7f8995;border-top:1px solid #22272e}
     ];
     const N = SV.length, esc = t => t.replace(/&/g, '&amp;').replace(/</g, '&lt;');
     const stage = document.getElementById('hpStage'), count = document.getElementById('hCount');
-    stage.innerHTML = SV.map((s, i) => `<article class="hp" data-i="${i}" aria-roledescription="Folie" aria-label="${i + 1} von ${N}"><div class="hp-in"><span class="no">${String(i + 1).padStart(2, '0')} / ${String(N).padStart(2, '0')}</span><h3>${esc(s.t)}</h3><p>${esc(s.p)}</p><div class="tg">${s.tags.map(t => `<span>${esc(t)}</span>`).join('')}</div><div class="acts">${s.c ? `<button class="btn primary" type="button" data-case="${i}">Projekt &amp; Ergebnis <span class="ar">→</span></button>` : ''}${s.demo ? '<a class="btn" href="#automation">Live-Demo ↓</a>' : ''}</div></div></article>`).join('');
+    // strands for service i: each starts on the lower edge (where a 3D root arrives) and wraps an edge of the panel
+    const strandCount = i => 5 + (i % 2);
+    const strandX = (i, j) => 0.12 + 0.76 * (j / (strandCount(i) - 1));
+    function wrapPaths(i) {
+      let sd = 4000 + i * 7919; const R = () => (sd = sd * 16807 % 2147483647) / 2147483647;
+      const n = strandCount(i), out = [], E = 7, T = 100 - E;   // E: the panel's edge inside the svg box (14px margin ~ 7 units)
+      const wig = a => (R() - 0.5) * a;
+      for (let j = 0; j < n; j++) {
+        const x0 = E + strandX(i, j) * (100 - 2 * E), left = x0 < 50, sx = left ? E - 1.2 : T + 1.2, delay = (j * 0.09 + R() * 0.12).toFixed(2);
+        const reach = R();                                      // how far up this strand climbs
+        let d = `M${x0.toFixed(1)} 104 C${(x0 + wig(4)).toFixed(1)} ${(T + 2).toFixed(1)} ${(x0 + (sx - x0) * 0.4).toFixed(1)} ${(T + 1.5 + wig(1)).toFixed(1)} ${(x0 + (sx - x0) * 0.75).toFixed(1)} ${(T + 0.8).toFixed(1)}`;
+        d += ` S${(sx + wig(1.5)).toFixed(1)} ${(T + 1).toFixed(1)} ${sx.toFixed(1)} ${(T - 4).toFixed(1)}`;   // around the lower corner
+        const yTop = reach > 0.45 ? E - 1.2 : 30 + R() * 40;
+        const steps = 3;
+        for (let k = 1; k <= steps; k++) { const y = T - 4 - (T - 4 - yTop) * k / steps; d += ` S${(sx + wig(0.9)).toFixed(1)} ${(y + 6).toFixed(1)} ${(sx + wig(0.8)).toFixed(1)} ${y.toFixed(1)}`; }
+        if (reach > 0.45) { const xe = left ? E + 12 + R() * 26 : T - 12 - R() * 26; d += ` S${(left ? E + 3 : T - 3).toFixed(1)} ${(E - 1.6).toFixed(1)} ${xe.toFixed(1)} ${(E - 1 + wig(0.8)).toFixed(1)}`; }  // over the top corner
+        out.push(`<path class="m" pathLength="1" style="--d:${delay}s" d="${d}"/>`);
+        // fine hairs off the strand
+        const hb = Math.floor(R() * 2);
+        for (let b = 0; b < hb; b++) {
+          const y = T - 6 - R() * (T - 6 - (reach > 0.45 ? E + 6 : yTop)), dir = left ? -1 : 1, L = 1.5 + R() * 2.5;
+          out.push(`<path class="b" pathLength="1" style="--d:${(+delay + 0.35 + R() * 0.3).toFixed(2)}s" d="M${sx.toFixed(1)} ${y.toFixed(1)} q${(dir * L * 0.5).toFixed(1)} ${wig(3).toFixed(1)} ${(dir * L).toFixed(1)} ${(wig(4) - 1.5).toFixed(1)}"/>`);
+          if (R() < 0.2) out.push(`<path class="b" pathLength="1" style="--d:${(+delay + 0.4 + R() * 0.3).toFixed(2)}s" d="M${sx.toFixed(1)} ${y.toFixed(1)} q${(-dir * L * 0.35).toFixed(1)} ${wig(2).toFixed(1)} ${(-dir * L * 0.6).toFixed(1)} ${wig(3).toFixed(1)}"/>`);
+        }
+      }
+      return out.join('');
+    }
+    stage.innerHTML = SV.map((s, i) => `<article class="hp" data-i="${i}" aria-roledescription="Folie" aria-label="${i + 1} von ${N}"><div class="hp-box"><svg class="grip" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${wrapPaths(i)}</svg><div class="hp-in"><span class="no">${String(i + 1).padStart(2, '0')} / ${String(N).padStart(2, '0')}</span><h3>${esc(s.t)}</h3><p>${esc(s.p)}</p><div class="tg">${s.tags.map(t => `<span>${esc(t)}</span>`).join('')}</div><div class="acts">${s.c ? `<button class="btn primary" type="button" data-case="${i}">Projekt &amp; Ergebnis <span class="ar">→</span></button>` : ''}${s.demo ? '<a class="btn" href="#automation">Live-Demo ↓</a>' : ''}</div></div></div></article>`).join('');
     const cards = [...stage.children];
     let cur = 0;
     const listeners = [];
@@ -517,7 +553,18 @@ footer{background:var(--night);color:#7f8995;border-top:1px solid #22272e}
       });
       count.textContent = `${String(cur + 1).padStart(2, '0')} / ${String(N).padStart(2, '0')}`;
     };
-    const go = (i) => { const prev = cur; cur = ((i % N) + N) % N; if (cur === prev) return; const active = cards[cur]; active.classList.remove('proj'); void active.offsetWidth; place(true); listeners.forEach(f => f(cur, prev)); };
+    let busy = false;
+    const go = (i) => {
+      const next = ((i % N) + N) % N; if (next === cur || busy) return;
+      const prev = cur, old = cards[prev];
+      listeners.forEach(f => f(next, prev));                 // 3D roots let go
+      const turn = () => { cur = next; const active = cards[cur]; active.classList.remove('proj'); void active.offsetWidth; old.classList.remove('push'); place(true); busy = false; };
+      if (reduce) { turn(); return; }
+      busy = true;
+      old.style.setProperty('--pr', ((next - prev + N) % N === 1 ? -0.8 : 0.8) + 'deg');
+      old.classList.add('push');                              // the strands shove the old panel away
+      setTimeout(turn, 240);
+    };
     place(false);
     document.getElementById('hPrev').addEventListener('click', () => go(cur - 1));
     document.getElementById('hNext').addEventListener('click', () => go(cur + 1));
@@ -562,42 +609,47 @@ footer{background:var(--night);color:#7f8995;border-top:1px solid #22272e}
       try { renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true }); } catch (e) { return; }
       renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 1.75));
       renderer.setClearColor(0, 0);
+      renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.0;
       const stageEl = document.getElementById('stage');
       const scene = new THREE.Scene();
       const cam = new THREE.PerspectiveCamera(30, 1, 0.1, 200);
       const CD = 24; cam.position.set(0, 0, CD); cam.lookAt(0, 0, 0);
       scene.add(new THREE.HemisphereLight(0xffffff, 0xbfc7cf, 1.05));
       const sun = new THREE.DirectionalLight(0xffffff, 1.6); sun.position.set(-4, 5, 6); scene.add(sun);
-      const V = (r, y, k) => { const a = Math.PI / 3 + k * Math.PI / 3; return new THREE.Vector3(r * Math.cos(a), y, r * Math.sin(a)); };
-      const Rt = 2, Ri = 1.36, D = 0.62, yT = 0, yB = -D, yF = -D + 0.1;
-      const pos = [], quad = (a, b, c, d) => pos.push(...a.toArray(), ...b.toArray(), ...c.toArray(), ...a.toArray(), ...c.toArray(), ...d.toArray());
-      const tri = (a, b, c) => pos.push(...a.toArray(), ...b.toArray(), ...c.toArray());
-      for (let k = 0; k < 6; k++) {
-        const j = (k + 1) % 6;
-        quad(V(Rt, yT, k), V(Rt, yT, j), V(Rt, yB, j), V(Rt, yB, k));
-        quad(V(Rt, yT, k), V(Rt, yT, j), V(Ri, yT, j), V(Ri, yT, k));
-        quad(V(Ri, yT, k), V(Ri, yT, j), V(Ri, yF, j), V(Ri, yF, k));
-        tri(new THREE.Vector3(0, yF, 0), V(Ri, yF, k), V(Ri, yF, j));
-        tri(new THREE.Vector3(0, yB, 0), V(Rt, yB, k), V(Rt, yB, j));
-      }
-      const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.computeVertexNormals();
-      const place = new THREE.Group(), tilt = new THREE.Group(), spin = new THREE.Group();
-      place.add(tilt); tilt.add(spin); scene.add(place);
-      const bodyMat = new THREE.MeshStandardMaterial({ color: 0xf6f8fa, roughness: 0.6, metalness: 0, flatShading: true, side: THREE.DoubleSide, transparent: true });
-      const lineMat = new THREE.LineBasicMaterial({ color: 0x2a3038, transparent: true, opacity: 0.6 });
-      const ribMat = new THREE.LineBasicMaterial({ color: 0xa9b2bc, transparent: true });
-      spin.add(new THREE.Mesh(g, bodyMat));
-      spin.add(new THREE.LineSegments(new THREE.EdgesGeometry(g, 20), lineMat));
-      const rib = [];
-      for (let k = 0; k < 6; k++) { const j = (k + 1) % 6; for (let t = 1; t < 10; t++) { const a = V(Rt * 1.003, yT, k).lerp(V(Rt * 1.003, yT, j), t / 10), b = a.clone(); b.y = yB; rib.push(...a.toArray(), ...b.toArray()); } }
-      const rg = new THREE.BufferGeometry(); rg.setAttribute('position', new THREE.Float32BufferAttribute(rib, 3));
-      spin.add(new THREE.LineSegments(rg, ribMat));
-      const capMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.35, transparent: true });
+      // the O exactly as in the intro: one bevelled hexagon ring (no seams) and three capsules, same frosted white material
+      const Rt = 2, Ri = Rt * 0.68, DEPTH = 0.62, yT = DEPTH / 2;
+      const corner = (r, a) => new THREE.Vector2(r * Math.cos(a), r * Math.sin(a));
+      const hexPts = r => Array.from({ length: 6 }, (_, k) => corner(r, Math.PI / 2 + k * Math.PI / 3));
+      const ringShape = new THREE.Shape(hexPts(Rt)); ringShape.holes.push(new THREE.Path(hexPts(Ri).reverse()));
+      const g = new THREE.ExtrudeGeometry(ringShape, { depth: DEPTH, bevelEnabled: true, bevelThickness: 0.07, bevelSize: 0.055, bevelSegments: 8, curveSegments: 12 });
+      g.translate(0, 0, -DEPTH / 2);
+      const place = new THREE.Group(), tilt = new THREE.Group(), spin = new THREE.Group(), body = new THREE.Group();
+      place.add(tilt); tilt.add(spin); spin.add(body); scene.add(place);
+      body.rotation.x = -Math.PI / 2;            // the O's face looks along the tray axis
+      const frost = (() => {
+        const M = 256, c = document.createElement('canvas'); c.width = c.height = M;
+        const x = c.getContext('2d'), img = x.createImageData(M, M), h = new Float32Array(M * M);
+        let sd = 11; const rr = () => (sd = sd * 16807 % 2147483647) / 2147483647;
+        for (const [cell, amp] of [[32, 1], [12, 0.6], [4, 0.35]]) {
+          const gn = M / cell, grid = Array.from({ length: (gn + 1) * (gn + 1) }, rr), at = (a, b) => grid[(b % gn) * (gn + 1) + (a % gn)];
+          for (let j = 0; j < M; j++) for (let i = 0; i < M; i++) { const gx = i / cell, gy = j / cell, x0 = Math.floor(gx), y0 = Math.floor(gy), fx = gx - x0, fy = gy - y0, u = fx * fx * (3 - 2 * fx), v = fy * fy * (3 - 2 * fy);
+            h[j * M + i] += amp * ((at(x0, y0) * (1 - u) + at(x0 + 1, y0) * u) * (1 - v) + (at(x0, y0 + 1) * (1 - u) + at(x0 + 1, y0 + 1) * u) * v); }
+        }
+        for (let j = 0; j < M; j++) for (let i = 0; i < M; i++) { const dx = h[j * M + (i + 1) % M] - h[j * M + (i + M - 1) % M], dy = h[((j + 1) % M) * M + i] - h[((j + M - 1) % M) * M + i], k = (j * M + i) * 4;
+          img.data[k] = 128 - dx * 90; img.data[k + 1] = 128 - dy * 90; img.data[k + 2] = 255; img.data[k + 3] = 255; }
+        x.putImageData(img, 0, 0); const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(0.6, 0.6); return t;
+      })();
+      const bodyMat = new THREE.MeshPhysicalMaterial({ color: 0xf3f5f8, roughness: 0.42, metalness: 0, clearcoat: 0.55, clearcoatRoughness: 0.35, sheen: 0.5, sheenRoughness: 0.6, sheenColor: new THREE.Color(0xdfe9f2), normalMap: frost, normalScale: new THREE.Vector2(0.12, 0.12), envMapIntensity: 0.4, transparent: true });
+      const capMat = bodyMat;
+      body.add(new THREE.Mesh(g, bodyMat));
+      const rc = 0.39 * Rt, clen = 0.66 * Rt, cw = 0.2 * Rt;
       for (let k = 0; k < 3; k++) {
-        const t = k * 2 * Math.PI / 3, m = new THREE.Mesh(new THREE.CapsuleGeometry(0.15, 0.55, 8, 20), capMat);
-        m.position.set(0.66 * Math.cos(t), yF + 0.16, 0.66 * Math.sin(t)); m.rotation.set(Math.PI / 2, 0, 0); m.rotateOnWorldAxis(new THREE.Vector3(0, 1, 0), -t);
-        spin.add(m);
+        const t = k * 2 * Math.PI / 3, m = new THREE.Mesh(new THREE.CapsuleGeometry(cw / 2, clen - cw, 16, 48), bodyMat);
+        m.position.set(rc * Math.cos(t), rc * Math.sin(t), 0); m.rotation.z = t; body.add(m);
       }
+      // a soft room light like the intro's, so the O reads the same
+      scene.environment = new THREE.PMREMGenerator(renderer).fromScene((() => { const r = new THREE.Scene(); r.background = new THREE.Color(0xe9edf1); const l = new THREE.Mesh(new THREE.SphereGeometry(5, 16, 8), new THREE.MeshBasicMaterial({ color: 0xb8c0c8, side: THREE.BackSide })); r.add(l); const k = new THREE.Mesh(new THREE.PlaneGeometry(4, 2), new THREE.MeshBasicMaterial({ color: 0xffffff })); k.position.set(-2, 3, 2); k.lookAt(0, 0, 0); r.add(k); return r; })(), 0.04).texture;
+      const V = (r, y, k) => { const a = Math.PI / 2 + k * Math.PI / 3; return new THREE.Vector3(r * Math.cos(a), y, -r * Math.sin(a)); };
       const TH = 0.45;   // resting tilt: seen from the front and a little from above
       // venom: a glossy black layer that has taken about 70 % of the tray, starting from a few seeds
       const venomU = { uInv: { value: new THREE.Matrix4() }, uGrow: { value: 0 }, uSeedRot: { value: 0 } };
@@ -639,9 +691,10 @@ float venomCover(vec3 p){
         sh.fragmentShader = VENOM + '\n' + sh.fragmentShader
           .replace('void main() {', 'void main() {\n  float venom = venomCover(vLP);')
           .replace('#include <color_fragment>', '#include <color_fragment>\n  diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.012, 0.013, 0.016), venom);')
-          .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\n  roughnessFactor = mix(roughnessFactor, 0.14, venom);');
+          .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\n  roughnessFactor = mix(roughnessFactor, 0.22, venom);')
+          .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n  totalEmissiveRadiance *= 1.0 - venom;');
       }; m.flatShading = false; m.needsUpdate = true; };
-      bodyMat.flatShading = true; venomize(bodyMat); bodyMat.flatShading = true; venomize(capMat);
+      venomize(bodyMat);
 
       // roots: black tendrils that rise from the rim and hold the panel in front; each service gets its own set
       const RX = new THREE.Group(); scene.add(RX);
@@ -656,23 +709,23 @@ float venomCover(vec3 p){
           #include <colorspace_fragment>
           }`
       });
-      const backRim = [V(Rt * 0.98, yT, 2), V(Rt * 0.98, yT, 3), V(Rt * 0.98, yT, 4), V(Rt * 0.98, yT, 5)];
+      const backRim = [V(Rt * 0.97, yT, 1), V(Rt * 0.97, yT, 0), V(Rt * 0.97, yT, 5)];   // the two rim edges nearest the panel
       let roots = [];
       const rnd = seed => () => (seed = seed * 16807 % 2147483647) / 2147483647;
       const buildRoots = idx => {
         roots.forEach(r => { r.g.traverse(o => { if (o.geometry) o.geometry.dispose(); if (o.material) o.material.dispose(); }); RX.remove(r.g); });
         roots = [];
-        const R = rnd(1000 + idx * 7919), n = 5 + (idx % 2);
+        const R = rnd(1000 + idx * 7919), n = strandCount(idx);
         for (let i = 0; i < n; i++) {
           // start somewhere on the back rim, end at a point along the panel's lower edge
-          const seg = Math.floor(R() * 3), st = backRim[seg].clone().lerp(backRim[seg + 1], 0.15 + R() * 0.7);
-          const fx = n === 1 ? 0.5 : 0.12 + 0.76 * (i / (n - 1)) + (R() - 0.5) * 0.08;
+          const seg = Math.floor(R() * 2), st = backRim[seg].clone().lerp(backRim[seg + 1], 0.15 + R() * 0.7);
+          const fx = strandX(idx, i);
           // the root is drawn in a unit space: from (0,0,0) up to (0,1,0); per frame it is stretched between rim and panel
           const sway = (R() - 0.5) * 0.5, curl = (R() - 0.5) * 0.35;
           const pts = [new THREE.Vector3(0, 0, 0), new THREE.Vector3(sway * 0.6 + curl, 0.25, (R() - 0.5) * 0.3), new THREE.Vector3(sway, 0.55, (R() - 0.5) * 0.3), new THREE.Vector3(sway * 0.4 - curl, 0.82, 0.05), new THREE.Vector3(0, 1, 0)];
           const curve = new THREE.CatmullRomCurve3(pts);
           const g = new THREE.Group(); RX.add(g);
-          const w = 0.026 + R() * 0.02;
+          const w = 0.007 + R() * 0.005;
           const main = new THREE.Mesh(new THREE.TubeGeometry(curve, 80, w, 8, false), rootMat()); g.add(main);
           const parts = [{ m: main, d0: 0, d1: 1 }];
           const nb = 2 + Math.floor(R() * 3);
@@ -733,7 +786,7 @@ float venomCover(vec3 p){
           tilt.rotation.x = lerp(Math.PI / 2, TH, qi) + (Math.PI / 2 - TH) * qo * 0.8;
           spin.rotation.y = rot + (1 - qi) * Math.PI * 2 + qo * Math.PI;
           const vis = (0.35 + 0.65 * clamp(qi / 0.5)) * (1 - qo);   // starts as faint as the backdrop O
-          bodyMat.opacity = capMat.opacity = vis; lineMat.opacity = 0.6 * vis; ribMat.opacity = vis;
+          bodyMat.opacity = vis;
           const lit = Math.pow(qi, 3) * (1 - clamp(qo * 2.5));
           // venom on the tray grows with the dive; each grab spreads it a little further, never past ~70 %
           grabT = Math.max(0, grabT - dt);
