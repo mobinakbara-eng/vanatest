@@ -6,8 +6,7 @@
    1.9 – 4.4 s  from each touch point a wireframe spreads slowly over the O
    2.6 – 5.0 s  behind the wireframe the O becomes solid
    4.0 – 5.6 s  the mist lifts: snowy landscape, soft shadow; cables and lines fade
-   5.4 – 6.8 s  a black outline is drawn all around the ring and the capsules, like the printed mark
-   7.1 – 8.7 s  the O sinks back into the mist (the page text then comes in front) */
+   5.8 – 7.4 s  the O sinks back into the mist (the page text then comes in front) */
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 
@@ -15,7 +14,7 @@ const q = new URLSearchParams(location.search);
 const W = +q.get('w') || 1920, H = +q.get('h') || 1080, PR = +q.get('pr') || 1;
 const BG = q.get('bg') || 'bg-16x9.jpg';
 const portrait = H > W;
-export const DURATION = 8.9;
+export const DURATION = 7.6;
 
 const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
 renderer.setPixelRatio(PR);
@@ -163,35 +162,6 @@ for (let k = 0; k < 3; k++) {
   m.position.set(rc * Math.cos(t), rc * Math.sin(t), 0); m.rotation.z = t; m.updateMatrix();
 }
 
-/* ---------- black outline, drawn all around once the O is solid (makes it read like the printed mark) ---------- */
-const inkMat = () => new THREE.ShaderMaterial({
-  uniforms: { uProg: { value: 0 }, uCol: { value: new THREE.Color(0x0d1014) } },
-  vertexShader: 'varying float vU; void main(){ vU = uv.x; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.); }',
-  fragmentShader: `uniform float uProg; uniform vec3 uCol; varying float vU;
-    void main(){ if (vU > uProg) discard; gl_FragColor = vec4(uCol, 1.0);
-#include <colorspace_fragment>
-}`
-});
-const inks = [];
-const addInk = (pts, z, radius, st, dur) => {
-  const curve = new THREE.CatmullRomCurve3(pts.map(p => new THREE.Vector3(p.x, p.y, z)), true, 'catmullrom', 0.02);
-  const mat = inkMat();
-  O.add(new THREE.Mesh(new THREE.TubeGeometry(curve, 900, radius, 10, true), mat));
-  inks.push({ u: mat.uniforms, st, dur });
-};
-// dense points along a polygon keep the corners sharp
-const densePoly = (verts, per = 40) => verts.flatMap((v, i) => { const n = verts[(i + 1) % verts.length]; return Array.from({ length: per }, (_, k) => v.clone().lerp(n, k / per)); });
-const hexVerts = r => Array.from({ length: 6 }, (_, k) => corner(r, Math.PI / 2 + k * Math.PI / 3));
-const INK = 0.045, INK_T0 = 5.4;
-addInk(densePoly(hexVerts(R + 0.06)), DEPTH / 2 + 0.02, INK, INK_T0, 1.4);
-addInk(densePoly(hexVerts(RIN - 0.06)), DEPTH / 2 + 0.02, INK * 0.85, INK_T0 + 0.2, 1.3);
-for (let k = 0; k < 3; k++) {
-  const t = k * 2 * Math.PI / 3, c = Math.cos(t), s2 = Math.sin(t), h = (len - w) / 2, r = w / 2 + 0.035, pts = [];
-  for (let i = 0; i <= 40; i++) { const a = Math.PI * i / 40; pts.push([r * Math.cos(a), h + r * Math.sin(a)]); }
-  for (let i = 0; i <= 40; i++) { const a = Math.PI + Math.PI * i / 40; pts.push([r * Math.cos(a), -h + r * Math.sin(a)]); }
-  addInk(pts.map(([x, y]) => new THREE.Vector2(x * c - y * s2 + rc * c, x * s2 + y * c + rc * s2)), 0.02, INK * 0.75, INK_T0 + 0.4 + k * 0.12, 1.1);
-}
-
 // wireframe lines that spread from the touch points
 const lineUni = Object.assign({ uFade: { value: 1 } }, reveal);
 const edgeGeo = new THREE.BufferGeometry(); edgeGeo.setAttribute('position', new THREE.Float32BufferAttribute(edgePos, 3));
@@ -313,8 +283,7 @@ window.renderAt = (t) => {
   twigs.forEach(w => { const k = clamp((t - w.st) / w.dur); w.u.uProg.value = 1 - (1 - k) ** 2.2; w.u.uFade.value = lineFade; });
   lineUni.uFade.value = 1 - sm(4.4, 5.4, t);
 
-  inks.forEach(k => { const x = clamp((t - k.st) / k.dur); k.u.uProg.value = x < 0.5 ? 2 * x * x : 1 - (-2 * x + 2) ** 2 / 2; });
-  const world = sm(4.0, 5.6, t), back = sm(7.1, 8.7, t);
+  const world = sm(4.0, 5.6, t), back = sm(5.8, 7.4, t);
   bgUniforms.uVeil.value = 1 - 0.92 * world + 0.3 * back;
   catcher.material.opacity = 0.2 * world * (1 - 0.6 * back);
   O.position.set(0, oy + 0.45 * back, -5 * back);
