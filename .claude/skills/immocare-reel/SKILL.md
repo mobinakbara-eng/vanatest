@@ -67,6 +67,29 @@ Everything lives in `immocare-reels/`:
   whoosh in/out of each insert, quiet whoosh on cuts, thump on punch-ins, pops on pills, blips on the
   calendar, thud on the pin, tick on big words, ding on the end card. Master −14 LUFS.
 
+## Style 2: "warm cinematic" (`pipeline/render_s2.py`)
+
+Added 2026-12-02 from the user's second sample (dark-red editor showcase). Same timeline, cuts and audio as
+style 1; only the picture changes. Render with `render_s2.py` instead of `render.py` (build.sh runs style 1;
+for style 2 run render_s2.py → audio.py → export25.sh ×2 by hand). Example plan: `plans/2026-12-02_cafe_einstein_style2.py`.
+
+- **Look**: full warm colour on the whole frame (person boosted), very light background blur (`BG_BLUR = 1.0`),
+  bloom on highlights, red-tinted dark vignette, film grain, orange light leaks on every cut,
+  white glow on the person in the first 0.4 s.
+- **Typography**: `s` Poppins Medium white with glow · `B` **Anton** orange, huge · `O` **Caveat** script white
+  with orange glow · `T2` Anton white with orange glow.
+- **Card layouts** (`layout=`): `stack` · `arc` (small words curve over the head, follows the face) ·
+  `vertical` (big word turned 90° on the left) · `box` (white word on an orange box) · `bbox` (orange
+  design-tool selection box with handles around the big word).
+- **Per-card extras**: `bw=True` black-and-white moment · `collage=True` face pieces (eyes/mouth) pop in
+  white frames on each big word (use for repeated words) · `doodles=[dict(kind="spark"|"exclaim"|"underline", t=word)]`.
+- **Inserts**: dark warm background; `logo` in white with a selection box; `rent` and `pin` use **AI images**
+  (`BROLL = dict(rent=..., pin=...)`, ElevenLabs gpt-image-2.5 ≈ 190 credits each; it returns 16:9, so crop a
+  405×720 vertical slice and upscale with `esr.py` 60/40 blend → `assets/broll/*_9x16.jpg`) with stamped Anton text.
+  Torn-paper reveal into `rent`/`pin`, orange flash into `logo`. Dark end card with white logo.
+
+Ask which style the user wants if they don't say; style 1 is the default.
+
 ## ElevenLabs
 
 Reuse `assets/music` and `assets/sfx` instead of generating again. The account is pay-as-you-go
