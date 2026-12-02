@@ -10,7 +10,7 @@ const D = __dirname;
 const FONT = 'Libre Baskerville';
 const INK = '1C1A18', INK2 = '57534D', INK3 = '8F8A83', BRONZE = '6B4A2C', BRONZE2 = '9A7048', HAIR = 'D2CEC8';
 const PT = (n) => n * 2;                     // halbe Punkte
-const logo = fs.readFileSync(path.join(D, 'img/logo.png'));
+const logo = fs.readFileSync(path.join(D, 'img/logo-kopf.png'));
 
 // A4, Ränder 2,2 cm links/rechts
 const PAGE_W = 11906, MARGIN = 1247, CONTENT = PAGE_W - 2 * MARGIN;
@@ -33,7 +33,7 @@ const eyebrow = (text) => para(run(text.toUpperCase(), { size: 7.5, color: BRONZ
 
 // Titel in Versalien mit Bronze-Linie darunter
 const title = (text, sub) => [
-  para(run(text.toUpperCase(), { size: 21, spacing: 60 }), { align: AlignmentType.LEFT, before: 120, after: sub ? 40 : 220, keepNext: true }),
+  para(run(text.toUpperCase(), { size: 21, spacing: 60 }), { align: AlignmentType.LEFT, before: 380, after: sub ? 40 : 220, keepNext: true }),
   ...(sub ? [para(run(sub, { size: 9, color: INK3, italics: true }), { align: AlignmentType.LEFT, after: 220 })] : []),
 ];
 const rule = (color = BRONZE2, after = 220) => new Paragraph({ children: [], spacing: { before: 0, after }, border: { bottom: { style: BorderStyle.SINGLE, size: 6, color, space: 1 } } });
@@ -74,12 +74,12 @@ function signatures(leftPrefill, rowH = 900) {
 }
 
 const header = new Header({ children: [
-  new Paragraph({ children: [new ImageRun({ type: 'png', data: logo, transformation: { width: 190, height: Math.round(190 * 578 / 1800) } })], spacing: { after: 0 } }),
+  new Paragraph({ children: [new ImageRun({ type: 'png', data: logo, transformation: { width: 180, height: Math.round(180 * 677 / 2400) } })], spacing: { after: 0 } }),
 ] });
 const footer = new Footer({ children: [
   new Paragraph({ border: { top: { style: BorderStyle.SINGLE, size: 4, color: HAIR, space: 6 } }, spacing: { before: 0, after: 0 },
     tabStops: [{ type: TabStopType.RIGHT, position: CONTENT }],
-    children: [run('Rechtsanwalt Ali Erkan · Berlin', { size: 7.5, color: INK3, spacing: 20 }), run('\tVerkehrsrecht · Strafrecht', { size: 7.5, color: BRONZE2, spacing: 20 })] }),
+    children: [run('Rechtsanwalt Ali Erkan · Berlin', { size: 7.5, color: INK3, spacing: 20 })] }),
 ] });
 
 const numbering = { config: [
@@ -111,7 +111,6 @@ const boxRun = () => new TextRun({ text: box, font: 'Segoe UI Symbol', size: PT(
 
 // ---------------- Strafprozessvollmacht ----------------
 const straf = doc([
-  eyebrow('Mandat · Strafsachen'),
   ...title('Strafprozessvollmacht'),
   rule(),
   para([run('Rechtsanwalt Ali Erkan,', { bold: true })], { align: AlignmentType.LEFT, after: 0 }),
@@ -135,7 +134,6 @@ const straf = doc([
 
 // ---------------- Allgemeine Vollmacht ----------------
 const rest = doc([
-  eyebrow('Mandat · Allgemein'),
   ...title('Vollmacht'),
   rule(BRONZE2, 160),
   para(run('Hiermit wird dem Rechtsanwalt'), { align: AlignmentType.LEFT, after: 40 }),

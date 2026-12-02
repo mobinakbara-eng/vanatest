@@ -11,7 +11,7 @@ const FONT = 'Libre Baskerville';
 const INK = '1C1A18', INK2 = '57534D', INK3 = '8F8A83', BRONZE = '6B4A2C', BRONZE2 = '9A7048', HAIR = 'D2CEC8';
 const PT = (n) => n * 2;
 const MM = (n) => Math.round(n * 56.693);   // mm -> DXA
-const logo = fs.readFileSync(path.join(D, 'img/logo.png'));
+const logo = fs.readFileSync(path.join(D, 'img/logo-kopf.png'));
 
 // DIN 5008: links 25 mm, rechts 20 mm; Anschriftfeld ab 45 mm von oben, 85 mm breit; Infoblock ab 125 mm
 const PAGE_W = MM(210), LEFT = MM(25), RIGHT = MM(20), CONTENT = PAGE_W - LEFT - RIGHT;
@@ -30,8 +30,8 @@ const p = (children, o = {}) => new Paragraph({
 const label = (t) => p(run(t.toUpperCase(), { size: 7, color: INK3, spacing: 30 }), { after: 20 });
 
 // ---------- Kopf / Fuß ----------
-const logoRun = (w) => new ImageRun({ type: 'png', data: logo, transformation: { width: w, height: Math.round(w * 578 / 1800) } });
-const firstHeader = new Header({ children: [new Paragraph({ children: [logoRun(205)], spacing: { after: 0 } })] });
+const logoRun = (w) => new ImageRun({ type: 'png', data: logo, transformation: { width: w, height: Math.round(w * 677 / 2400) } });
+const firstHeader = new Header({ children: [new Paragraph({ children: [logoRun(195)], spacing: { after: 0 } })] });
 const otherHeader = new Header({ children: [
   new Paragraph({ children: [logoRun(130)], spacing: { after: 0 } }),
 ] });
