@@ -243,6 +243,15 @@ footer{background:var(--night);color:#7f8995;border-top:1px solid #22272e}
 .res span{font-size:15px;color:var(--ink2)}
 .case-foot{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-top:6px}
 .case-x{position:absolute;top:14px;right:14px;width:44px;height:44px;border-radius:50%;border:0;background:rgba(255,255,255,.92);color:var(--ink);font-size:20px;cursor:pointer;box-shadow:0 6px 20px -8px rgba(13,16,20,.4)}
+/* scroll motion: headings rise word by word out of a mask, text and buttons follow in a short stagger */
+.mv{opacity:0;transform:translateY(28px);transition:opacity .8s ease,transform 1s cubic-bezier(.2,.8,.2,1);transition-delay:var(--md,0s)}
+.mv.btn{transform:translateY(18px) scale(.92)}
+.mv.in{opacity:1;transform:none}
+.sw{display:inline-block;overflow:hidden;vertical-align:bottom;padding-bottom:.08em;margin-bottom:-.08em}
+.sw>i{display:inline-block;font-style:normal;transform:translateY(110%);transition:transform 1.05s cubic-bezier(.2,.8,.2,1);transition-delay:calc(var(--md,0s) + var(--wd,0s))}
+.split.in .sw>i{transform:none}
+.split{opacity:1!important;transform:none!important}
+.btn.mv.in:hover{transform:translateY(-1px)}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
 </style>
 </head>
@@ -665,6 +674,38 @@ footer{background:var(--night);color:#7f8995;border-top:1px solid #22272e}
     let k = 5, chatVisible = false;
     new IntersectionObserver(es => { chatVisible = es[0].isIntersecting; }, { threshold: .3 }).observe(document.getElementById('automation'));
     setInterval(() => { if (!chatVisible || document.hidden) return; k = k >= 7 ? 0 : k + 1; showStep(Math.min(k, 5)); }, 1500);
+  }
+
+  /* ---------- scroll motion for everything below the hero ---------- */
+  if (!reduce && 'IntersectionObserver' in window) {
+    const groups = [
+      ['#leistungen .head', '.label, h2, p'],
+      ['#automation', '.label, h2, .sub, .steps li, .note, .phone'],
+      ['#ablauf .head', '.label, h2, p'], ['#ablauf .proc', '.ph'],
+      ['#warum', '.label, h2, .sub, .pt'],
+      ['#faq', '.label, h2, details'],
+      ['#kontakt', '.label, h2, .sub, .direct, .f, .pick, button[type=submit]'],
+      ['footer', '.foot > *']
+    ];
+    const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { rootMargin: '0px 0px -12% 0px' });
+    groups.forEach(([scope, sel]) => document.querySelectorAll(scope).forEach(box => {
+      box.querySelectorAll(sel).forEach((el, k) => {
+        el.style.setProperty('--md', Math.min(k * 0.07, 0.6).toFixed(2) + 's');
+        if (el.tagName === 'H2') {
+          // split the heading into words that rise out of a mask
+          const words = el.textContent.trim().split(/\s+/);
+          el.setAttribute('aria-label', el.textContent.trim());
+          el.innerHTML = words.map((w, i) => `<span class="sw" aria-hidden="true" style="--wd:${(i * 0.045).toFixed(3)}s"><i>${w.replace(/&/g, '&amp;').replace(/</g, '&lt;')}</i></span>`).join(' ');
+          el.classList.add('split', 'mv');
+        } else el.classList.add('mv');
+        io.observe(el);
+      });
+    }));
+    // at the very end of the page nothing may stay hidden
+    addEventListener('scroll', () => { if (innerHeight + scrollY >= document.documentElement.scrollHeight - 4) document.querySelectorAll('.mv:not(.in)').forEach(el => el.classList.add('in')); }, { passive: true });
+    // the services carousel and its arrows come up as one piece
+    const holoEl = document.getElementById('holo');
+    if (holoEl) { holoEl.querySelectorAll('.hp-stage, .holo-ctrl .arrow').forEach((el, k) => { el.classList.add('mv'); el.style.setProperty('--md', (0.15 + k * 0.08).toFixed(2) + 's'); io.observe(el); }); }
   }
 
   /* ---------- form ---------- */
