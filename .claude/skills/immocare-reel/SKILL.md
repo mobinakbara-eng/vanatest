@@ -90,6 +90,26 @@ for style 2 run render_s2.py → audio.py → export25.sh ×2 by hand). Example 
 
 Ask which style the user wants if they don't say; style 1 is the default.
 
+## Swapping the speaker's voice (ElevenLabs voice changer)
+
+Asked for on 2026-12-02: keep his performance but use a stock ElevenLabs voice. Use **speech-to-speech**,
+never TTS: it keeps his exact timing and intonation, so the lips stay in sync (measured offset ≤ 10 ms).
+
+1. The MCP connector cannot upload local files, so this uses the REST API through the environment's
+   saved key for `api.elevenlabs.io` (header `xi-api-key`; ask with request_credential if missing).
+2. Clean the input with ElevenLabs first (much better than Demucs for this):
+   `curl -X POST https://api.elevenlabs.io/v1/audio-isolation -F audio=@orig_mono.wav -o isolated.mp3`
+3. `curl -X POST "https://api.elevenlabs.io/v1/speech-to-speech/<voice_id>?output_format=mp3_44100_128"
+   -F audio=@isolated.wav --form-string model_id=eleven_multilingual_sts_v2 --form-string remove_background_noise=false
+   --form-string 'voice_settings={"stability":0.6,"similarity_boost":0.8,"style":0,"use_speaker_boost":true}'`
+   (192 kbps output needs the Creator plan.)
+4. Copy WORK to a new dir, replace `vocals.wav` with the result (44.1 kHz stereo), keep `keep.json`/`events.json`,
+   run `audio.py`, mux with the existing video (no re-render), export25.sh ×2.
+- Voice in use: **Leon – Friendly German Creator** (`KJGvwDt0zADAAvDmMQEN`, added to the account as
+  "Leon - ImmoCare Reels"). Library voices must be added to the account first (`/v1/voices/add/<owner>/<id>`).
+- Words he mumbles stay mumbled in the new voice; check with Whisper and rely on the captions there.
+- Never imitate a real, identifiable person's voice without their consent; stock library voices only.
+
 ## ElevenLabs
 
 Reuse `assets/music` and `assets/sfx` instead of generating again. The account is pay-as-you-go
