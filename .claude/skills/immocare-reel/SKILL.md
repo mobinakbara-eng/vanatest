@@ -133,3 +133,13 @@ and tell the user before any new generation.
 
 4K 30 fps (HEVC is fine), face toward the light, no café music near the mic (clip-on mic ideal), phone steady.
 Send via Drive/Dropbox link, never via WhatsApp/Telegram (they compress).
+
+## VANA real-footage reels (`immocare-reels/vana/`)
+
+VANA brand: cream #f7f6f2, ink #17202e, teal #065d53, dark blue #063c5d, Ibarra Real Nova + Gabarito, logo in
+`assets/brand_vana/`. Scripts are loops: the video starts on the closing question and the end runs into the start.
+- `vana_real.py WORK OUT.mp4 [--preview t,...]`: RANGES (source seconds in loop order), SPEED 1.12 (user wanted a faster tempo),
+  CUTS for stumbles and fillers, per-window Whisper re-transcription, motion-graphic cards and overlays. ZOOM_FIX per range keeps
+  overlays off his head. Check every overlay in the preview against the zoomed shots.
+- `vana_real_audio.py WORK OUT.wav`: ElevenLabs audio-isolation on the kept pieces (much better than Demucs; user said the voice
+  sounded bad before), EQ/compressor, atempo=SPEED, looped music, SFX, fixed gain to -14 LUFS.
