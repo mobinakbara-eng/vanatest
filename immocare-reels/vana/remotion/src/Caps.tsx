@@ -1,5 +1,5 @@
 import React from 'react';
-import {AbsoluteFill, staticFile, useCurrentFrame, useVideoConfig} from 'remotion';
+import {AbsoluteFill, Img, staticFile, useCurrentFrame, useVideoConfig} from 'remotion';
 import caps from '../public/caps.json';
 import data from '../public/data.json';
 
@@ -128,13 +128,20 @@ const Emo: React.FC<{m: any}> = ({m}) => {
   const t = useT();
   const u = t - m.t, D = 1.05;
   if (u < -0.02 || u > D + 0.16) return null;
-  const p = clamp(u / 0.2), pin = p < 1 ? 1.18 * Math.sin(p * Math.PI * 0.62) / Math.sin(Math.PI * 0.62) : 1 + 0.18 * Math.exp(-(u - 0.2) * 9) * Math.cos((u - 0.2) * 22);
+  // squash & stretch pop: fast scale-up with overshoot, settles in ~0.35 s, gentle float + tilt, quick blur-out upward
+  const p = clamp(u / 0.16);
+  const sc = u < 0.16 ? 1.15 * eo(p) : 1 + 0.15 * Math.exp(-(u - 0.16) * 10) * Math.cos((u - 0.16) * 24);
+  const sq = u < 0.3 ? 0.12 * Math.sin(u / 0.3 * Math.PI * 2) * (1 - u / 0.3) : 0;
   const q = eo((u - D) / 0.16);
-  const x = 540 + m.side * 330, y = 430 - 40 * u - 120 * q;
-  return <div style={{position: 'absolute', left: x - 160, top: y - 160, width: 320, height: 320, display: 'flex', alignItems: 'center', justifyContent: 'center',
-    fontFamily: 'Emo', fontSize: 230, lineHeight: 1, opacity: clamp(u / 0.06) * (1 - q),
-    transform: `rotate(${m.side * (-22 * (1 - Math.min(p, 1)) + 6 * Math.sin(5 * u))}deg) scale(${Math.max(pin, 0) * (1 - 0.5 * q)})`,
-    filter: `blur(${8 * (1 - Math.min(p * 1.5, 1)) + 14 * q}px) drop-shadow(0 18px 30px rgba(0,0,0,0.25))`}}>{m.e}</div>;
+  const x = 540 + m.side * 330, y = 430 - 30 * u - 140 * q;
+  const g = eo(u / 0.25) * (1 - q);
+  return <>
+    <div style={{position: 'absolute', left: x - 190, top: y - 190, width: 380, height: 380, borderRadius: 190, opacity: 0.55 * g,
+      background: 'radial-gradient(circle, rgba(255,255,255,0.95) 0%, rgba(255,255,255,0.5) 40%, rgba(255,255,255,0) 70%)'}} />
+    <Img src={staticFile('emoji/' + m.img)} style={{position: 'absolute', left: x - 140, top: y - 140, width: 280, height: 280, opacity: clamp(u / 0.05) * (1 - q),
+      transform: `rotate(${m.side * (-18 * (1 - eo(u / 0.3)) + 5 * Math.sin(4.5 * u))}deg) scale(${Math.max(sc, 0) * (1 + sq) * (1 - 0.45 * q)}, ${Math.max(sc, 0) * (1 - sq) * (1 - 0.45 * q)})`,
+      filter: `blur(${7 * (1 - clamp(u / 0.12)) + 14 * q}px) drop-shadow(0 22px 26px rgba(23,32,46,0.28))`}} />
+  </>;
 };
 export const Emoji: React.FC = () => (
   <AbsoluteFill style={{backgroundColor: 'transparent'}}>

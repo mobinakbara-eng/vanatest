@@ -118,8 +118,8 @@ for ln in lines:
     chin = max((hy[i] + 200 - cy[i]) * z[i] + H / 2 for i in fr) if fr else 900
     ln["y"] = int(min(max(chin + 330, 980), 1420))          # low, around his hands, never on the face
 
-EMO = [(2, "🏙️", 1), (34, "🔨", -1), (115, "💰", 1), (137, "💬", -1)]
-emoji = [dict(e=e, t=toks[i]["t"] - 0.04, side=sd) for i, e, sd in EMO]
+EMO = [(2, "cityscape_3d.png", 1), (34, "hammer_3d.png", -1), (115, "money_bag_3d.png", 1), (137, "speech_balloon_3d.png", -1)]   # Microsoft Fluent Emoji 3D (MIT)
+emoji = [dict(img=e, t=toks[i]["t"] - 0.04, side=sd) for i, e, sd in EMO]
 json.dump(dict(fps=FPS, frames=N, total=TOTAL, lines=lines, fs=D["fs"], fsA=FS_A, fsB=FS_B, flash=flash, emoji=emoji),
           open(os.path.join(RMX, "public", "caps.json"), "w"), ensure_ascii=False, indent=1)
 print(len(lines), "lines,", len(shots), "shots, zoom", round(z.min(), 2), "-", round(z.max(), 2))

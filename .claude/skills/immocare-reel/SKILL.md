@@ -242,3 +242,4 @@ Plugins found for the user (not installed yet; needs the user's click): Remotion
 - Motion blur is for zooms only (|dz|), not for head-tracking pans.
 - 3–4 emojis (Noto Color Emoji, `public/NotoColorEmoji.ttf`) pop up beside his head on their word and sit behind him: composition `emoji`, composited under the camera-warped matte. Each lasts about 1 s, with an overshoot pop, a wiggle and a blur exit. Used here: 🏙️ Berlin, 🔨 Umbau, 💰 Gewinn, 💬 Kommentare.
 - The caption line before a full-screen scene ends 0.17 s early, so it never shows on top of the scene.
+- v12: the user found Noto emojis "too old-fashioned". Use **Microsoft Fluent Emoji 3D** PNGs (MIT) instead: `immocare-reels/assets/fluent_emoji_3d/` (see its README for where to get more). They render through `<Img>` with a squash-and-stretch pop, a soft white glow behind, and a drop shadow.
