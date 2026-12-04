@@ -191,3 +191,23 @@ User: "graphics land on his face a lot / the camera must move relative to the te
   - front layer → parallax 0.35 of the camera, so text and cards move relative to the picture.
 - Then export with export25 using `mix_rmx.wav`. The audio is unchanged because the camera does not change timing.
 - PNG sequences start at `element-0000`.
+
+## v9 feedback: graphics must move (2026-12-04), now part of the VANA default
+User: "the images come and stay; they should come and leave fast, they're too plain, they need more motion, like the reference".
+Reference analysis (`ref3/ref.mp4`):
+- Elements fly in from the edge on an arc, with motion blur and a trail.
+- While on screen they keep drifting, rotating and slowly zooming.
+- They leave with a whip.
+- Keywords land with glitch pixel squares and a glow.
+- Cards are layered and tilted.
+Implemented in `Motion.tsx`:
+- `pose()` + `Pop`: a spring fly-in from the nearest edge (centre elements fly vertically), 2 ghost copies plus a blur proportional to speed, and a landing burst (ring + 8 pixel squares).
+- Drift and rotation for the whole time on screen; the whip exit lasts 0.22 s.
+- `Card`: white border plus a rotated teal backing card. Tiles with an `accent` become dark teal or blue cards with white content.
+- Keywords: 18 flickering brand-colour pixels for 0.5 s, a teal glow, a sideways slide, and an exit that whips up with a vertical stretch.
+`vana_cam.py`:
+- HOLD = 1.5 s maximum per element (except houses, cross, card40).
+- Sharper zoom punch on every keyword (rise 0.12 s, +0.11).
+`vana_final.py`:
+- Sub-frame motion blur when the camera moves fast.
+Next idea if they still look "too plain": real photo stickers (Berlin buildings, renovation) like the reference; this needs image generation (costs ElevenLabs credits), so ask first.

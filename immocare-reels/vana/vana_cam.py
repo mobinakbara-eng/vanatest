@@ -11,6 +11,9 @@ N = D["frames"]; T = np.arange(N) / FPS
 masks = np.load(os.path.join(WORK, "out_masks.npy"), mmap_mode="r")      # 360x644 per output frame
 fs = [(f["a"], f["b"]) for f in D["fs"]]
 in_fs = lambda t: any(a <= t < b for a, b in fs)
+HOLD = 1.5                                                               # graphics come and go: never longer than this on screen
+for m in D["moments"]:
+    if m["type"] not in ("houses", "cross", "card40") and m["t1"] - m["t0"] > HOLD: m["t1"] = round(m["t0"] + HOLD, 3)
 
 # ---------------------------------------------------------------- head box per frame (world coords)
 heads = []
@@ -25,7 +28,7 @@ for i in range(N):
     heads.append((hx - 150, hy0 - 40, hx + 150, hy0 + 330))            # hair to chin, with margin
 
 # ---------------------------------------------------------------- camera path
-def bump(dt, rise=0.3, decay=1.3):
+def bump(dt, rise=0.12, decay=0.75):
     if dt < 0: return 0.0
     return (1 - (1 - min(dt / rise, 1)) ** 3) if dt < rise else math.exp(-(dt - rise) / decay)
 
@@ -37,7 +40,7 @@ FRONT_TYPES = {"tile", "calendar", "calc", "energy", "plan", "coins", "equity", 
 z = np.zeros(N); cx = np.zeros(N); cy = np.zeros(N)
 for i, t in enumerate(T):
     zz = 1.10 + 0.035 * math.sin(2 * math.pi * t / 6.5)
-    for h in D["heads"]: zz += 0.085 * bump(t - h["bigT"])
+    for h in D["heads"]: zz += 0.11 * bump(t - h["bigT"])
     s = 0
     for m in D["moments"]:
         if m["type"] in FRONT_TYPES and m["t0"] <= t <= m["t1"]: s = side_of(m) or s
@@ -50,7 +53,7 @@ def smooth(a, tau=0.22):                                                 # zero-
     for i in range(1, len(b)): b[i] = b[i - 1] + k * (b[i] - b[i - 1])
     for i in range(len(b) - 2, -1, -1): b[i] = b[i + 1] + k * (b[i] - b[i + 1])
     return b
-z, cx, cy = smooth(z), smooth(cx, 0.35), smooth(cy, 0.5)
+z, cx, cy = smooth(z, 0.06), smooth(cx, 0.3), smooth(cy, 0.5)
 cx = np.clip(cx, W / (2 * z), W - W / (2 * z)); cy = np.clip(cy, H / (2 * z), H - H / (2 * z))
 json.dump(dict(z=z.round(5).tolist(), cx=cx.round(2).tolist(), cy=cy.round(2).tolist(), par=PAR), open(os.path.join(WORK, "camera.json"), "w"))
 

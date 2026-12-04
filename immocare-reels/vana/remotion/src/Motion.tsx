@@ -19,15 +19,16 @@ const smooth = (u: number) => { const p = clamp(u); return p * p * (3 - 2 * p); 
 // ---------------------------------------------------------------- primitives
 const useT = () => { const f = useCurrentFrame(); const {fps} = useVideoConfig(); return {t: f / fps, f, fps}; };
 
-/** pop with spring overshoot at t0, blur + shrink out at t1 */
+/** life of a moment: fly-in (spring) at t0, whip-out at t1 */
 const useLife = (t0: number, t1: number) => {
   const {t, fps} = useT();
-  if (t < t0 || t > t1 + 0.2) return null;
-  const pin = spring({frame: Math.round((t - t0) * fps), fps, config: {damping: 11, mass: 0.55, stiffness: 140}});
-  const pout = easeOut((t - t1) / 0.18);
-  return {pin, pout, u: t - t0, t};
+  if (t < t0 || t > t1 + OUT) return null;
+  const pin = spring({frame: Math.round((t - t0) * fps), fps, config: {damping: 12, mass: 0.5, stiffness: 170}});
+  const pout = clamp((t - t1) / OUT);
+  return {pin, pout, u: t - t0, t, t0, t1};
 };
-
+const OUT = 0.22;
+const hash = (n: number) => { const x = Math.sin(n * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
 const Icon: React.FC<{name: string; size: number; p: number; color?: string; width?: number; style?: React.CSSProperties}> = ({name, size, p, color = TEAL, width = 1.6, style}) => (
   <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth={width} strokeLinecap="round" strokeLinejoin="round" style={style}>
     {ICONS[name].map(([tag, attrs]: [string, any], i: number) =>
@@ -35,21 +36,59 @@ const Icon: React.FC<{name: string; size: number; p: number; color?: string; wid
   </svg>
 );
 
-const Pop: React.FC<{x: number; y: number; life: any; children: React.ReactNode; tilt?: number; bob?: number}> = ({x, y, life, children, tilt = 0, bob = 10}) => {
-  if (!life) return null;
-  const {pin, pout, u} = life;
-  const s = (0.55 + 0.45 * pin) * (1 - 0.25 * pout);
-  return (
-    <div style={{position: 'absolute', left: x, top: y + bob * Math.sin(2.4 * u) - 40 * pout, transform: `translate(-50%,-50%) perspective(900px) rotateY(${tilt * Math.sin(1.7 * u)}deg) rotateX(${(1 - pin) * 25}deg) scale(${s})`,
-      opacity: clamp(u / 0.08) * (1 - pout), filter: `blur(${14 * pout}px)`}}>
-      {children}
-    </div>
-  );
+/** where a flying element is at time t: in from the nearest edge on an arc, drifting while it stays, whipped out the same way */
+const pose = (t: number, t0: number, t1: number, x: number, y: number, tilt: number, seed: number) => {
+  const fps = 30, dir = x < 400 ? -1 : x > 680 ? 1 : 0, dirY = y < 960 ? -1 : 1;
+  const u = t - t0;
+  const pin = u <= 0 ? 0 : spring({frame: u * fps, fps, config: {damping: 12, mass: 0.5, stiffness: 170}});
+  const q = Math.pow(clamp((t - t1) / OUT), 2.2);
+  const k = 1 - pin;
+  let dx = dir ? dir * 820 * k : 0, dy = dir ? -160 * Math.sin(Math.PI * Math.min(k, 1)) + 60 * k : dirY * 760 * k;
+  let rot = (dir || (seed > 0.5 ? 1 : -1)) * 38 * k + tilt * 0.6 + 3.2 * Math.sin(2.1 * u + seed * 6);
+  const hold = Math.max(u, 0);
+  dx += -(dir || (seed - 0.5)) * 26 * hold; dy += -20 * hold + 8 * Math.sin(2.6 * u + seed * 5);
+  let sc = (0.72 + 0.28 * pin) * (1 + 0.035 * hold);
+  if (dir) dx += dir * 980 * q; else dy += dirY * 980 * q;
+  rot += (dir || 1) * 28 * q; sc *= 1 - 0.15 * q;
+  return {dx, dy, rot, sc, op: clamp(u / 0.05) * (1 - q * q)};
 };
 
-const Card: React.FC<{children: React.ReactNode; pad?: number; style?: React.CSSProperties}> = ({children, pad = 40, style}) => (
-  <div style={{background: 'linear-gradient(160deg,#ffffff 0%,#f4f3ee 100%)', borderRadius: 44, padding: pad, boxShadow: '0 30px 70px rgba(23,32,46,0.22), 0 4px 12px rgba(23,32,46,0.08), inset 0 0 0 2px rgba(255,255,255,0.9)',
-    display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 14, ...style}}>{children}</div>
+const Pop: React.FC<{x: number; y: number; life: any; children: React.ReactNode; tilt?: number; bob?: number; burst?: boolean}> = ({x, y, life, children, tilt = 0, burst = true}) => {
+  if (!life) return null;
+  const {t, t0, t1, u} = life;
+  const seed = hash(t0);
+  const at = (tt: number) => pose(tt, t0, t1, x, y, tilt, seed);
+  const p = at(t), pp = at(t - 1 / 30);
+  const speed = Math.hypot(p.dx - pp.dx, p.dy - pp.dy) + 6 * Math.abs(p.rot - pp.rot);
+  const blur = Math.min(16, speed / 9);
+  const box = (q: any, op: number, key: string, b: number) => (
+    <div key={key} style={{position: 'absolute', left: x + q.dx, top: y + q.dy, transform: `translate(-50%,-50%) rotate(${q.rot}deg) scale(${q.sc})`, opacity: q.op * op, filter: b > 0.5 ? `blur(${b}px)` : undefined}}>
+      {children}
+    </div>);
+  const ghosts = speed > 25 ? [box(at(t - 2 / 30), 0.3, 'g2', blur + 6), box(at(t - 1 / 30), 0.45, 'g1', blur + 3)] : [];
+  // landing burst: ring + pixel squares
+  const bu = (u - 0.16) / 0.42;
+  const fx = burst && bu > 0 && bu < 1 ? (
+    <div style={{position: 'absolute', left: x + p.dx, top: y + p.dy}}>
+      <div style={{position: 'absolute', left: -200, top: -200, width: 400, height: 400, borderRadius: 200, border: `${8 * (1 - bu)}px solid ${TEAL}`, opacity: 0.7 * (1 - bu),
+        transform: `scale(${0.5 + 0.9 * easeOut(bu)})`}} />
+      {[0, 1, 2, 3, 4, 5, 6, 7].map(i => {
+        const a = 2 * Math.PI * (i / 8 + hash(t0 + i) * 0.1), r = 170 + 190 * easeOut(bu), s = 16 + 18 * hash(t0 * 3 + i);
+        return <div key={i} style={{position: 'absolute', left: Math.cos(a) * r - s / 2, top: Math.sin(a) * r - s / 2, width: s, height: s, borderRadius: 4,
+          background: [TEAL, DBLUE, '#0b8a79'][i % 3], opacity: (1 - bu) * ((Math.floor(t * 30) + i) % 4 ? 1 : 0.3), transform: `rotate(${45 * i + 200 * bu}deg)`}} />;
+      })}
+    </div>) : null;
+  return <>{fx}{ghosts}{box(p, 1, 'm', blur)}</>;
+};
+
+const Card: React.FC<{children: React.ReactNode; pad?: number; style?: React.CSSProperties; dark?: string; plate?: string}> = ({children, pad = 40, style, dark, plate}) => (
+  <div style={{position: 'relative'}}>
+    <div style={{position: 'absolute', inset: 0, borderRadius: 44, background: plate ?? (dark ? CREAM : `linear-gradient(150deg, #0b8a79, ${TEAL})`), transform: 'translate(18px,20px) rotate(-6deg)',
+      boxShadow: '0 20px 50px rgba(23,32,46,0.18)'}} />
+    <div style={{position: 'relative', background: dark ? `linear-gradient(155deg, ${dark === DBLUE ? '#0a5585' : '#0b8a79'} 0%, ${dark} 100%)` : 'linear-gradient(160deg,#ffffff 0%,#f4f3ee 100%)',
+      borderRadius: 44, padding: pad, border: '6px solid #fff', boxShadow: '0 30px 70px rgba(23,32,46,0.25), 0 4px 12px rgba(23,32,46,0.08)',
+      display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 14, ...style}}>{children}</div>
+  </div>
 );
 const Label: React.FC<{text: string; color?: string; size?: number}> = ({text, color = INK, size = 48}) => (
   <div style={{fontFamily: 'Gabarito', fontWeight: 800, fontSize: size, color, whiteSpace: 'nowrap', letterSpacing: -0.5}}>{text}</div>
@@ -73,20 +112,31 @@ const Headline: React.FC<{h: any; layer: Layer}> = ({h, layer}) => {
     );
   }
   const p = easeOut((t - h.bigT + 0.04) / 0.22);
-  const drift = 1 + 0.018 * Math.min(Math.max(t - h.bigT, 0), 2);
-  const sc = (1.35 - 0.35 * p) * drift + 0.15 * pout;
-  const common: React.CSSProperties = {position: 'absolute', left: W / 2, top: HEAD_Y, transform: `translate(-50%,-50%) scale(${sc})`, opacity: p * (1 - pout),
-    filter: `blur(${22 * (1 - p) + 26 * pout}px)`};
-  if (h.kind === 'logo') return <Img src={staticFile('logo.png')} style={{...common, width: 900}} />;
+  const hu = Math.max(t - h.bigT, 0);
+  const drift = 1 + 0.022 * Math.min(hu, 2);
+  const sc = (1.45 - 0.45 * p) * drift + 0.25 * pout;
+  const sx = (h.n % 2 ? 1 : -1) * (18 * Math.min(hu, 2) - 14);
+  const glow = 1 - easeOut(hu / 0.45);
+  const common: React.CSSProperties = {position: 'absolute', left: W / 2 + sx, top: HEAD_Y - 120 * pout * pout, transform: `translate(-50%,-50%) scale(${sc}) scaleY(${1 + 0.35 * pout})`, opacity: p * (1 - pout),
+    filter: `blur(${22 * (1 - p) + 30 * pout}px)${glow > 0.02 ? ` drop-shadow(0 0 ${50 * glow}px rgba(11,138,121,${0.9 * glow}))` : ''}`};
+  // glitch pixels around the keyword while it lands
+  const gu = (t - h.bigT + 0.05) / 0.5;
+  const pix = gu > 0 && gu < 1 ? Array.from({length: 18}).map((_, i) => {
+    const r1 = hash(h.n * 31 + i), r2 = hash(h.n * 17 + i * 3), s = 26 + 50 * hash(h.n + i * 7);
+    const on = (Math.floor(t * 30) + i) % 3 !== 0;
+    return <div key={'px' + i} style={{position: 'absolute', left: W / 2 + (r1 - 0.5) * 980 - s / 2 + (r1 - 0.5) * 120 * gu, top: HEAD_Y + (r2 - 0.5) * 300 - s / 2 - 40 * gu, width: s, height: s,
+      background: [TEAL, DBLUE, '#0b8a79', '#9fd3c7'][i % 4], opacity: on ? 0.9 * (1 - gu) : 0, borderRadius: 3}} />;
+  }) : null;
+  if (h.kind === 'logo') return <>{pix}<Img src={staticFile('logo.png')} style={{...common, width: 900}} /></>;
   const txt: string = h.kind === 'word' && h.big.length <= 7 && h.big !== 'KfW' ? h.big.toUpperCase() : h.big;
   const caps = txt === txt.toUpperCase() && /[A-Z]/.test(txt);
   const size = Math.min(290, (caps ? 1200 : 1650) / Math.max(txt.length, 3));
   const isNum = h.kind === 'num';
-  return (
+  return (<>{pix}
     <div style={{...common, fontFamily: 'Ibarra', fontWeight: 700, fontSize: size, lineHeight: 1, whiteSpace: 'nowrap', letterSpacing: -4,
       ...(isNum ? {backgroundImage: `linear-gradient(180deg, #0b8a79 0%, ${TEAL} 60%, #04463e 100%)`, WebkitBackgroundClip: 'text', color: 'transparent'} : {color: COLS[h.n % 3]}),
       textShadow: isNum ? 'none' : '0 10px 40px rgba(23,32,46,0.12)'}}>{txt}</div>
-  );
+  </>);
 };
 
 // small outline shapes drifting around the keyword (front)
@@ -105,8 +155,9 @@ const Tile: React.FC<{m: any}> = ({m}) => {
   const life = useLife(m.t0, m.t1);
   if (!life) return null;
   const dp = easeOut((life.u - 0.05) / 0.6);
-  const col = m.accent === 'blue' ? DBLUE : m.accent ? TEAL : INK;
-  const icon = <Icon name={m.icon} size={m.bare ? 300 : 210} p={dp} color={m.bare ? TEAL : col} width={m.bare ? 1.5 : 1.7}
+  const dark = m.accent === 'blue' ? DBLUE : m.accent ? TEAL : undefined;
+  const col = dark ? '#fff' : INK;
+  const icon = <Icon name={m.icon} size={m.bare ? 300 : 210} p={dp} color={m.bare ? TEAL : (dark ? '#fff' : TEAL)} width={m.bare ? 1.5 : 1.7}
     style={m.glow ? {filter: `drop-shadow(0 0 ${30 * dp}px rgba(255,200,60,${0.9 * dp}))`} : undefined} />;
   const check = m.check ? (
     <div style={{position: 'absolute', right: -18, top: -18, width: 90, height: 90, borderRadius: 45, background: TEAL, display: 'flex', alignItems: 'center', justifyContent: 'center',
@@ -114,7 +165,7 @@ const Tile: React.FC<{m: any}> = ({m}) => {
       <Icon name="check" size={64} p={easeOut((life.u - 0.45) / 0.25)} color="#fff" width={3} /></div>) : null;
   return (
     <Pop x={m.x} y={m.y} life={life} tilt={m.bare ? 0 : 8}>
-      {m.bare ? icon : <div style={{position: 'relative'}}><Card>{icon}{m.label && <Label text={m.label} color={col} />}</Card>{check}</div>}
+      {m.bare ? icon : <div style={{position: 'relative'}}><Card dark={dark}>{icon}{m.label && <Label text={m.label} color={col} />}</Card>{check}</div>}
     </Pop>
   );
 };

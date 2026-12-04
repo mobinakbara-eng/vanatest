@@ -38,7 +38,10 @@ for i in range(N):
     world = over(pl, brgb, ba)
     world = over(world, pl, mt)                                          # person back on top of the back layer
     z, cx, cy = Z[i], CX[i], CY[i]
-    frame = cv2.warpAffine(world, M(z, cx, cy), (W, H), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_REFLECT)
+    j = max(i - 1, 0); dz = abs(Z[i] - Z[j]) * 900 + abs(CX[i] - CX[j]) + abs(CY[i] - CY[j])
+    ns = 1 if dz < 6 else (3 if dz < 18 else 5)                         # real motion blur on fast camera moves
+    frame = sum(cv2.warpAffine(world, M(*(a * np.array([Z[i], CX[i], CY[i]]) + (1 - a) * np.array([Z[j], CX[j], CY[j]]))), (W, H), flags=cv2.INTER_LINEAR,
+                               borderMode=cv2.BORDER_REFLECT) for a in np.linspace(0.5, 1, ns)) / ns
     frgb, fa = png("front", i)
     zf = 1 + (z - 1) * PAR
     mf = M(zf, W / 2 + (cx - W / 2) * PAR, H / 2 + (cy - H / 2) * PAR)
