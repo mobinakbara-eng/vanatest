@@ -8,6 +8,7 @@ const INK = '#17202e', TEAL = '#065d53', DBLUE = '#063c5d', CREAM = '#f7f6f2';
 const W = 1080;
 const fontCss = `
 @font-face { font-family: 'Gabarito'; src: url('${staticFile('Gabarito.ttf')}'); font-weight: 400 900; }
+@font-face { font-family: 'Emo'; src: url('${staticFile('NotoColorEmoji.ttf')}'); }
 @font-face { font-family: 'Ibarra'; src: url('${staticFile('IbarraRealNova.ttf')}'); font-weight: 400 700; }`;
 const clamp = (v: number) => Math.min(Math.max(v, 0), 1);
 const eo = (p: number) => 1 - Math.pow(1 - clamp(p), 3);           // smooth ease-out, no bounce
@@ -97,14 +98,14 @@ const Fs: React.FC = () => {
   const t = useT();
   const [bank, kfw] = data.fs as any[];
   if (t < bank.a || t >= kfw.b + 0.05) return null;
-  const v = 4 * eo((t - bank.a - 0.55) / 0.45);
+  const v = 4 * eo((t - bank.a - 0.1) / 0.5);
   const rate = t < bank.tg ? v.toFixed(1).replace('.', ',') + ' %' : '4–4,5 %';
   const n = Math.round(150000 * eo((t - kfw.tb + 0.05) / 0.55)).toLocaleString('de-DE');
   return <>
-    <Ribbon t0={bank.a + 0.05} t1={kfw.b - 0.3} d="M -60 760 C 220 520, 520 1060, 760 760 S 1000 420, 1160 560" />
-    <In t0={bank.a + 0.5} t1={bank.b - 0.15} y={980}><div style={{...SMALL, fontWeight: 800, color: '#fff', background: INK, padding: '14px 40px', borderRadius: 999, fontSize: 54, letterSpacing: 2}}>BANKKREDIT</div></In>
-    <In t0={bank.a + 0.55} t1={bank.b - 0.15} y={1110}><div style={BIG(250, TEAL)}>{rate}</div></In>
-    <In t0={bank.tg - 0.05} t1={bank.b - 0.15} y={1390}><div style={SMALL}>Zinsen pro Jahr</div></In>
+    <Ribbon t0={bank.a} t1={kfw.b - 0.3} d="M -60 560 C 220 320, 520 860, 760 560 S 1000 220, 1160 360" />
+    <In t0={bank.a + 0.04} t1={bank.b - 0.15} y={760}><div style={{...SMALL, fontWeight: 800, color: '#fff', background: INK, padding: '14px 40px', borderRadius: 999, fontSize: 54, letterSpacing: 2}}>BANKKREDIT</div></In>
+    <In t0={bank.a + 0.1} t1={bank.b - 0.15} y={890}><div style={BIG(250, TEAL)}>{rate}</div></In>
+    <In t0={bank.tg - 0.05} t1={bank.b - 0.15} y={1170}><div style={SMALL}>Zinsen pro Jahr</div></In>
     <Badge t0={kfw.a + 0.05} t1={kfw.b - 0.2} cy={1060} />
     <In t0={kfw.a + 0.15} t1={kfw.tb - 0.1} y={930} from={60}><div style={BIG(190, DBLUE)}>KfW 261</div></In>
     <In t0={kfw.a + 0.3} t1={kfw.tb - 0.1} y={1140}><div style={SMALL}>Förderkredit</div></In>
@@ -119,5 +120,25 @@ export const Caps: React.FC = () => (
     <style>{fontCss}</style>
     {(caps.lines as any[]).map((ln, i) => <Line key={i} ln={ln} />)}
     <Fs />
+  </AbsoluteFill>
+);
+
+// ---------------------------------------------------------------- emojis that pop up behind him on their word (composited under the person)
+const Emo: React.FC<{m: any}> = ({m}) => {
+  const t = useT();
+  const u = t - m.t, D = 1.05;
+  if (u < -0.02 || u > D + 0.16) return null;
+  const p = clamp(u / 0.2), pin = p < 1 ? 1.18 * Math.sin(p * Math.PI * 0.62) / Math.sin(Math.PI * 0.62) : 1 + 0.18 * Math.exp(-(u - 0.2) * 9) * Math.cos((u - 0.2) * 22);
+  const q = eo((u - D) / 0.16);
+  const x = 540 + m.side * 330, y = 430 - 40 * u - 120 * q;
+  return <div style={{position: 'absolute', left: x - 160, top: y - 160, width: 320, height: 320, display: 'flex', alignItems: 'center', justifyContent: 'center',
+    fontFamily: 'Emo', fontSize: 230, lineHeight: 1, opacity: clamp(u / 0.06) * (1 - q),
+    transform: `rotate(${m.side * (-22 * (1 - Math.min(p, 1)) + 6 * Math.sin(5 * u))}deg) scale(${Math.max(pin, 0) * (1 - 0.5 * q)})`,
+    filter: `blur(${8 * (1 - Math.min(p * 1.5, 1)) + 14 * q}px) drop-shadow(0 18px 30px rgba(0,0,0,0.25))`}}>{m.e}</div>;
+};
+export const Emoji: React.FC = () => (
+  <AbsoluteFill style={{backgroundColor: 'transparent'}}>
+    <style>{fontCss}</style>
+    {((caps as any).emoji as any[]).map((m, i) => <Emo key={i} m={m} />)}
   </AbsoluteFill>
 );

@@ -42,7 +42,7 @@ for li, (a, b, key) in enumerate(LINES):
     lines.append(dict(words=words, t0=words[0]["t"] - 0.06))
 for li, ln in enumerate(lines):
     nxt = lines[li + 1]["t0"] if li + 1 < len(lines) else TOTAL + 0.5
-    if ln["t0"] < FS_A < nxt: nxt = FS_A
+    if ln["t0"] < FS_A < nxt: nxt = FS_A - 0.17                      # caption fully gone before the full-screen scene
     ln["t1"] = nxt
     kinds = ["box", "glow", "serif", "box", "glow"]
     for w in ln["words"]:
@@ -79,9 +79,21 @@ for j, c in enumerate(cuts):
     cx = x + dx / z; cy = y - (top * H - H / 2) / z
     shots.append(dict(a=c, b=e, z=z, cx=cx, cy=cy, kind=name))
 
+# head followed frame by frame (smoothed), so the head stays at the same screen height even when he leans in or stands up
+def _sm(a, tau):
+    k = 1 - math.exp(-1 / (FPS * tau)); b = a.copy()
+    for i in range(1, len(b)): b[i] = b[i - 1] + k * (b[i] - b[i - 1])
+    for i in range(len(b) - 2, -1, -1): b[i] = b[i + 1] + k * (b[i] - b[i + 1])
+    return b
+SHX, SHY = hx.copy(), hy.copy()                                       # smooth inside each jump-cut piece only: never across a cut
+_b = sorted(set([0] + [int(round(p["o"] * FPS)) for p in D["pieces"]] + [N]))
+for a_, b_ in zip(_b[:-1], _b[1:]):
+    if b_ - a_ > 1: SHX[a_:b_] = _sm(hx[a_:b_], 0.6); SHY[a_:b_] = _sm(hy[a_:b_], 0.3)
+for s_ in shots: s_["top"] = next(f[2] for f in FRAMES if f[1] == s_["z"]); s_["dx"] = next(f[3] for f in FRAMES if f[1] == s_["z"])
 def shot_cam(s, t):
-    u = max(t - s["a"], 0); push = 1 + 0.028 * u                       # slow push-in inside every shot
-    return s["z"] * push, s["cx"], s["cy"] - 6 * u
+    i = min(int(round(t * FPS)), N - 1)
+    u = max(t - s["a"], 0); zz = s["z"] * (1 + 0.028 * u)              # slow push-in inside every shot
+    return zz, SHX[i] + s["dx"] / zz, SHY[i] - (s["top"] * H - H / 2) / zz
 z = np.ones(N); cx = np.full(N, W / 2); cy = np.full(N, H / 2)
 TR = 0.20                                                                # fast eased zoom between shots (blurred in the compositor)
 ez = lambda p: 4 * p ** 3 if p < 0.5 else 1 - (-2 * p + 2) ** 3 / 2
@@ -104,9 +116,11 @@ json.dump(dict(z=z.round(5).tolist(), cx=cx.round(2).tolist(), cy=cy.round(2).to
 for ln in lines:
     fr = [i for i in range(N) if ln["t0"] <= T[i] < min(ln["t1"], TOTAL)]
     chin = max((hy[i] + 200 - cy[i]) * z[i] + H / 2 for i in fr) if fr else 900
-    ln["y"] = int(min(max(chin + 50, 640), 1300))
+    ln["y"] = int(min(max(chin + 330, 980), 1420))          # low, around his hands, never on the face
 
-json.dump(dict(fps=FPS, frames=N, total=TOTAL, lines=lines, fs=D["fs"], fsA=FS_A, fsB=FS_B, flash=flash),
+EMO = [(2, "🏙️", 1), (34, "🔨", -1), (115, "💰", 1), (137, "💬", -1)]
+emoji = [dict(e=e, t=toks[i]["t"] - 0.04, side=sd) for i, e, sd in EMO]
+json.dump(dict(fps=FPS, frames=N, total=TOTAL, lines=lines, fs=D["fs"], fsA=FS_A, fsB=FS_B, flash=flash, emoji=emoji),
           open(os.path.join(RMX, "public", "caps.json"), "w"), ensure_ascii=False, indent=1)
 print(len(lines), "lines,", len(shots), "shots, zoom", round(z.min(), 2), "-", round(z.max(), 2))
 for ln in lines[:8]: print(round(ln["t0"], 2), ln["y"], " | ".join(w["w"] + ("*" if w["key"] else "") for w in ln["words"]))

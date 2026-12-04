@@ -234,3 +234,11 @@ Pipeline:
 - Events: whoosh on every shot change and the scene in/out; tick on every key word.
 Preview stills: `v10_prev.py WORK RMX frames` (needs `out/c_N.png`). The source is 1072 px wide, so a zoom of 2.4 is about the useful limit.
 Plugins found for the user (not installed yet; needs the user's click): Remotion (official), IT Reelsmaker, Motion Reel. Review their code before running it (user's security rule).
+
+## v11 feedback (2026-12-04): "much better", with these rules now part of style 4
+- Captions sit LOW, around his hands: y = chin + 330 (clamped 980–1420), never at face or chin height.
+- No video-shrinks-into-card transition (it was too slow). Cut straight to the full-screen motion graphic; its text arrives within 0.1 s.
+- Head tracking per frame, smoothed only inside each jump-cut piece (never across a cut). Otherwise the camera slides between the standing and sitting shots, smears, and cuts the head off.
+- Motion blur is for zooms only (|dz|), not for head-tracking pans.
+- 3–4 emojis (Noto Color Emoji, `public/NotoColorEmoji.ttf`) pop up beside his head on their word and sit behind him: composition `emoji`, composited under the camera-warped matte. Each lasts about 1 s, with an overshoot pop, a wiggle and a blur exit. Used here: 🏙️ Berlin, 🔨 Umbau, 💰 Gewinn, 💬 Kommentare.
+- The caption line before a full-screen scene ends 0.17 s early, so it never shows on top of the scene.

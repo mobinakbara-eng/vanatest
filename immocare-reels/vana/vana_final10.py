@@ -21,8 +21,8 @@ def reader(path, gray=False):
         a = np.frombuffer(b, np.uint8).reshape(H, W, 3)
         yield a[..., 0] if gray else a
 
-def png(i):
-    im = cv2.imread(os.path.join(RMX, "out", "seq_caps", f"element-{i:04d}.png"), cv2.IMREAD_UNCHANGED)
+def png(i, L="caps"):
+    im = cv2.imread(os.path.join(RMX, "out", f"seq_{L}", f"element-{i:04d}.png"), cv2.IMREAD_UNCHANGED)
     return im[..., 2::-1].astype(np.float32), im[..., 3:4].astype(np.float32) / 255
 
 M = lambda z, cx, cy: np.float32([[z, 0, W / 2 - cx * z], [0, z, H / 2 - cy * z]])
@@ -36,7 +36,7 @@ RAD = 46
 def camera_frame(world, i):
     j = max(i - 1, 0)
     if FS_A <= i / FPS < FS_B or FS_A <= j / FPS < FS_B: j = i
-    mv = abs(Z[i] - Z[j]) * 1000 + abs(CX[i] - CX[j]) + abs(CY[i] - CY[j])
+    mv = abs(Z[i] - Z[j]) * 1000 + 0.3 * (abs(CX[i] - CX[j]) + abs(CY[i] - CY[j]))   # blur the zooms, not the head tracking
     ns = 1 if mv < 5 else int(min(9, 3 + mv / 12))                    # real motion blur on the fast zooms
     acc = np.zeros((H, W, 3), np.float32)
     for a in np.linspace(0.35, 1, ns):
@@ -63,32 +63,15 @@ for i in range(N):
         bg = pl * VIG * np.array([1.0, 0.975, 0.94], np.float32) * 0.93   # warmer, a little darker room: white text reads, he pops
         world = bg * (1 - mt) + pl * mt
         frame = camera_frame(world, i)
+        ergb, ea = png(i, "emoji")
+        if ea.max() > 0:                                                 # emojis sit behind him: under the camera-warped person matte
+            mw = cv2.warpAffine(mt, M(Z[i], CX[i], CY[i]), (W, H), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_REFLECT)[..., None]
+            ea = ea * (1 - mw); frame = frame * (1 - ea) + ergb * ea
         if t < FS_A - 0.3: frozen = frame                            # he looks down at his notes just before the scene: keep an eye-contact frame
         elif t < FS_A and frozen is not None: frame = frozen
     else:
         frame = BG_BACK.copy()
-        u = t - FS_A
-        if u < 1.15 and frozen is not None:                              # the shot shrinks into a card, holds, then flies up
-            s = 1 - 0.56 * eio(u / 0.45)
-            fy = eio((u - 0.8) / 0.32)
-            cyc = H / 2 + (0.25 * H - H / 2) * eio(u / 0.45) - 1.4 * H * fy * fy
-            w, h = int(W * s), int(H * s)
-            card = cv2.resize(frozen, (w, h), interpolation=cv2.INTER_AREA)
-            r = int(RAD + (1 - s) * 40)
-            mk = round_mask(w, h, r) if s < 0.995 else np.ones((h, w, 1), np.float32)
-            if fy > 0.05:                                                # vertical motion blur while it flies away
-                k = int(10 + 120 * fy); ker = np.zeros((k, 1), np.float32); ker[:] = 1 / k
-                card = cv2.filter2D(card, -1, ker); mk = cv2.filter2D(mk[..., 0], -1, ker)[..., None]
-            x0, y0 = int(W / 2 - w / 2), int(cyc - h / 2)
-            sh = np.zeros((H, W), np.float32)                            # soft shadow
-            ys, ye, xs, xe = max(y0 + 30, 0), min(y0 + 30 + h, H), max(x0, 0), min(x0 + w, W)
-            if ye > ys: sh[ys:ye, xs:xe] = 0.28 * (1 - fy)
-            sh = cv2.GaussianBlur(sh, (0, 0), 30)[..., None]
-            frame = frame * (1 - sh)
-            ys, ye = max(y0, 0), min(y0 + h, H)
-            if ye > ys:
-                cs = card[ys - y0:ye - y0, xs - x0:xe - x0]; ms = mk[ys - y0:ye - y0, xs - x0:xe - x0]
-                frame[ys:ye, xs:xe] = frame[ys:ye, xs:xe] * (1 - ms) + cs * ms
+        # no card transition any more: the motion graphic comes in directly
     for fl in FLASH:                                                     # white exposure flash
         d = t - fl
         if -0.1 < d < 0.22:
