@@ -18,26 +18,55 @@ def load(path, mono=False):
 
 # voice: selected pieces of the ORIGINAL recording -> ElevenLabs voice isolation (one call) -> EQ/comp -> tempo
 SPEED = ev.get("speed", 1.0)
-iso_wav = os.path.join(WORK, "voice_isolated.wav")
-if not os.path.exists(iso_wav):
-    orig = load(os.path.join(WORK, "orig.wav"), mono=True)
-    fd = int(0.008 * SR)
-    parts = []
-    for p in ev["pieces"]:
-        a = orig[int(p["s"] * SR):int(p["e"] * SR)].copy()
-        if len(a) > 2 * fd:
-            a[:fd] *= np.linspace(0, 1, fd); a[-fd:] *= np.linspace(1, 0, fd)
-        parts.append(a)
-    cat = np.concatenate(parts)
+iso_wav = os.path.join(WORK, "voice_isolated.wav")         # concat of already isolated pieces (reused across re-edits)
+iso_meta = os.path.join(WORK, "iso_pieces.json")           # [{s, e}] in the order they sit in iso_wav
+orig = load(os.path.join(WORK, "orig.wav"), mono=True)
+fd = int(0.008 * SR)
+def cut(a, s, e):
+    x = a[int(s * SR):int(e * SR)].copy()
+    if len(x) > 2 * fd:
+        x[:fd] *= np.linspace(0, 1, fd); x[-fd:] *= np.linspace(1, 0, fd)
+    return x
+def isolate(pcs):
+    """one ElevenLabs audio-isolation call for the given pieces of the original recording"""
     cat_path = os.path.join(WORK, "voice_concat.wav")
-    sf.write(cat_path, cat, SR, subtype="PCM_16")
-    iso_mp3 = os.path.join(WORK, "voice_isolated.mp3")
+    sf.write(cat_path, np.concatenate([cut(orig, p["s"], p["e"]) for p in pcs]), SR, subtype="PCM_16")
+    iso_mp3 = os.path.join(WORK, "voice_isolated_part.mp3")
     r = subprocess.run(["curl", "-s", "-X", "POST", "https://api.elevenlabs.io/v1/audio-isolation", "-F", f"audio=@{cat_path};type=audio/wav",
                         "-o", iso_mp3, "-w", "%{http_code}"], capture_output=True, text=True)
     assert r.stdout.strip() == "200", ("isolation failed", r.stdout, open(iso_mp3, "rb").read(300))
-    subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", iso_mp3, "-ar", str(SR), "-ac", "1", iso_wav], check=True)
+    return load(iso_mp3, mono=True)
+bank, bank_audio = [], np.zeros(0, np.float32)
+if os.path.exists(iso_wav) and os.path.exists(iso_meta):
+    bank_audio = load(iso_wav, mono=True); off = 0
+    for p in json.load(open(iso_meta)):
+        L = int(p["e"] * SR) - int(p["s"] * SR); bank.append((p["s"], p["e"], off)); off += L
+def find(p):
+    for s, e, off in bank:
+        if s - 0.005 <= p["s"] and p["e"] <= e + 0.005:
+            return off, s
+missing = [p for p in ev["pieces"] if find(p) is None]
+if missing:
+    print("isolating", len(missing), "new pieces,", round(sum(p["e"] - p["s"] for p in missing), 1), "s")
+    new = isolate(missing)
+    old_n = len(bank_audio); off = old_n
+    bank_audio = np.concatenate([bank_audio, new[:sum(int(p["e"] * SR) - int(p["s"] * SR) for p in missing)]])
+    meta = (json.load(open(iso_meta)) if os.path.exists(iso_meta) else []) + [dict(s=p["s"], e=p["e"]) for p in missing]
+    for p in missing:
+        L = int(p["e"] * SR) - int(p["s"] * SR); bank.append((p["s"], p["e"], off)); off += L
+    sf.write(iso_wav, bank_audio, SR, subtype="PCM_16"); json.dump(meta, open(iso_meta, "w"))
+parts = []
+for p in ev["pieces"]:
+    off, s = find(p)
+    i = off + int(round((p["s"] - s) * SR)); L = int(round((p["e"] - p["s"]) * SR))
+    x = bank_audio[i:i + L].copy()
+    if len(x) > 2 * fd:
+        x[:fd] *= np.linspace(0, 1, fd); x[-fd:] *= np.linspace(1, 0, fd)
+    parts.append(x)
+voice_cut = os.path.join(WORK, "voice_cut.wav")
+sf.write(voice_cut, np.concatenate(parts), SR, subtype="FLOAT")
 proc = os.path.join(WORK, "voice_final.wav")
-subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", iso_wav, "-af",
+subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", voice_cut, "-af",
                 "highpass=f=80,equalizer=f=300:t=q:w=1.2:g=-2.5,equalizer=f=3200:t=q:w=1.2:g=2.5,equalizer=f=9000:t=h:w=0.7:g=1.5,"
                 f"acompressor=threshold=-20dB:ratio=3:attack=5:release=80:makeup=2,atempo={SPEED}",
                 "-ar", str(SR), "-ac", "1", proc], check=True)

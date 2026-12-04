@@ -13,8 +13,8 @@ words = json.load(open(os.path.join(WORK, "words.json")))
 
 # ---------------------------------------------------------------- edit decision list (word index ranges, final order)
 RANGES = [(20.45, 23.90), (37.35, 45.05), (52.70, 60.05), (81.88, 86.05), (96.40, 101.80), (203.25, 207.30),
-          (213.55, 215.85), (128.05, 139.40), (139.55, 141.85), (264.15, 270.15), (270.65, 274.05), (288.15, 292.45),
-          (316.70, 321.86), (361.35, 366.75), (366.85, 368.15), (17.60, 20.40)]   # source seconds, final (loop) order
+          (213.55, 215.85), (132.92, 139.40), (139.55, 141.85), (266.45, 270.15), (270.65, 274.05), (289.45, 292.45),
+          (318.72, 321.86), (361.35, 366.75), (366.85, 368.15), (17.60, 20.40)]   # source seconds, final (loop) order
 SPEED = 1.12                     # faster delivery (pitch kept)
 # filler words / stumbles removed (source seconds)
 CUTS = [(54.40, 54.68), (55.50, 56.04), (84.80, 86.10), (128.0, 128.37), (133.90, 136.27), (136.55, 136.84),
@@ -131,9 +131,13 @@ def paste(dst, spr, cx, cy, alpha=1.0, scale=1.0, dy=0):
         spr = spr.copy(); spr.putalpha(spr.getchannel("A").point(lambda v: int(v * max(alpha, 0))))
     dst.alpha_composite(spr, (int(cx - spr.width / 2), int(cy - spr.height / 2 + dy)))
 
-def pop_in(dst, spr, cx, cy, t, t0, dur=0.22, rise=24):
+def pop_in(dst, spr, cx, cy, t, t0, dur=0.16, rise=24, t1=None):
     p = ease((t - t0) / dur)
-    if p > 0: paste(dst, spr, cx, cy, alpha=p, dy=rise * (1 - p))
+    if t1 is not None:
+        q = ease((t - t1) / 0.14)
+        if q >= 1: return
+        p = p * (1 - q)
+    if p > 0: paste(dst, spr, cx, cy, alpha=p, dy=rise * (1 - p), scale=0.85 + 0.15 * p)
 
 def pill(txt, f, bg, fg, padx=34, pady=18):
     x0, y0, x1, y1 = f.getbbox(txt, anchor="ls")
@@ -161,13 +165,23 @@ ZOOM_FIX = {0: 1.4, 12: 1.45, 13: 1.35, 14: 1.35, 15: 1.4}   # ranges with graph
 yy, xx = np.mgrid[0:H, 0:W].astype(np.float32)
 VIG = np.clip(1 - 0.3 * np.clip(((xx - W / 2) / (W * 0.7)) ** 2 + ((yy - H * 0.42) / (H * 0.7)) ** 2 - 0.25, 0, None), 0.65, 1)[..., None]
 
+def beat_shift(t):
+    """while a side card is on screen the shot slides the speaker to the other side (fast snap in, snap back)"""
+    for b in BEATS:
+        if b["t0"] - 0.05 <= t < b["t1"] + 0.15 and b["side"]:
+            k = ease((t - b["t0"] + 0.05) / 0.16) * (1 - ease((t - b["t1"]) / 0.15))
+            return -b["side"] * k, k
+    return 0.0, 0.0
+
 def presenter(src_rgb, p, t):
     fx, fy, fw = face_for(p)
     dt = t - p["o"]
+    sh, k = beat_shift(t)
     z = ZOOM_FIX.get(p["r"], ZOOMS[p["r"] % len(ZOOMS)]) * (1 + 0.01 * dt) * (1 + 0.06 * (1 - ease(dt / 0.2)))
+    z = max(z * (1 - 0.12 * k), 1.35 if k > 0 else 1.0)
     base_w = min(SW, SH * 9 / 16)
     cw, ch = base_w / z, base_w / z * 16 / 9
-    cx = min(max(fx, cw / 2), SW - cw / 2)
+    cx = min(max(fx - sh * 0.30 * cw, cw / 2), SW - cw / 2)
     top = min(max(fy - 0.42 * ch, 0), SH - ch)
     im = Image.fromarray(src_rgb).resize((W, H), Image.LANCZOS, box=(cx - cw / 2, top, cx + cw / 2, top + ch))
     im = im.filter(ImageFilter.UnsharpMask(radius=1.6, percent=45, threshold=2))
@@ -253,14 +267,14 @@ def overlays(lay, t):
             pop_in(lay, text_sprite("Quelle: Zensus 2022", F_SMALL, MUTED), W / 2, 460, t, t0 + 0.15)
         pop_in(lay, pill("11.764 seit über 1 Jahr", F_PILL, TEAL, WHITE), W / 2, 545, t, wt(0, "leer") + 0.2)
     if in_range(t, 2):
-        pop_in(lay, pill("Was kostet der Umbau?", font("Gabarito", 52, "Bold"), INK, WHITE), W / 2, 330, t, wt(2, "umb"))
+        pop_in(lay, pill("Was kostet der Umbau?", font("Gabarito", 52, "Bold"), INK, WHITE), W / 2, 330, t, wt(2, "umb"), t1=wt(2, "umb") + 1.4)
     if in_range(t, 7):
-        pop_in(lay, pill("Beispiel · mit Bankkredit", font("Gabarito", 50, "Bold"), INK, WHITE), W / 2, 330, t, wt(7, "beispiel"))
+        pop_in(lay, pill("Beispiel · mit Bankkredit", font("Gabarito", 50, "Bold"), INK, WHITE), W / 2, 330, t, wt(7, "beispiel"), t1=wt(7, "beispiel") + 1.3)
     if in_range(t, 8):
-        pop_in(lay, pill("60 m²", font("Gabarito", 64, "Black"), DBLUE, WHITE), W / 2, 330, t, wt(8, "60"))
+        pop_in(lay, pill("60 m²", font("Gabarito", 64, "Black"), DBLUE, WHITE), W / 2, 330, t, wt(8, "60"), t1=wt(8, "60") + 1.2)
     if in_range(t, 12):
-        pop_in(lay, text_sprite("+350 €", F_BIGNUM, TEAL), W / 2, 290, t, wt(12, "350"))
-        pop_in(lay, text_sprite("Tilgung = dein Vermögen", F_LABEL, INK), W / 2, 420, t, wt(12, "tilgung"))
+        pop_in(lay, text_sprite("+350 €", F_BIGNUM, TEAL), W / 2, 290, t, wt(12, "350"), t1=wt(12, "350") + 1.6)
+        pop_in(lay, text_sprite("Tilgung = dein Vermögen", F_LABEL, INK), W / 2, 420, t, wt(12, "tilgung"), t1=wt(12, "350") + 1.6)
     if in_range(t, 13) or in_range(t, 14):
         pop_in(lay, pill("Einkauf", F_PILL, INK, WHITE), W / 2 - 170, 140, t, wt(13, "einkauf"))
         pop_in(lay, pill("Sanierung", F_PILL, TEAL, WHITE), W / 2 + 150, 140, t, wt(13, "sanierung"))
@@ -270,118 +284,154 @@ def overlays(lay, t):
         pop_in(lay, text_sprite("Schreibt's in die Kommentare", F_LABEL, INK), W / 2, 260, t, wt(15, "schreibt"))
         pop_in(lay, text_sprite("WARUM?", font("IbarraRealNova", 220, "Bold"), INK), W / 2, 420, t, wt(15, "warum"), dur=0.18)
 
-# ---------------------------------------------------------------- motion-graphic cards
-def card_bg():
-    im = Image.new("RGBA", (W, H), CREAM + (255,)); d = ImageDraw.Draw(im)
-    for x in range(0, W, 90): d.line((x, 0, x, H), fill=(236, 234, 228, 255), width=1)
-    d.line((180, 230, W / 2, 140), fill=INK + (255,), width=3); d.line((W / 2, 140, W - 180, 230), fill=INK + (255,), width=3)
-    return im
-def foot(im, txt): paste(im, text_sprite(txt, F_SMALL, MUTED), W / 2, H - 170)
+# ---------------------------------------------------------------- side cards ("beats"): snap in beside him, snap out
+def ease_back(p):
+    p = min(max(p, 0), 1); c = 1.9; return 1 + (c + 1) * (p - 1) ** 3 + c * (p - 1) ** 2
 
-def mg_search(t, t0):
-    im = card_bg()
-    pop_in(im, text_sprite("WOHNUNGSSUCHE IN BERLIN", font("Gabarito", 44, "Bold"), MUTED), W / 2, 480, t, t0)
-    pop_in(im, text_sprite("3–6", font("IbarraRealNova", 340, "Bold"), INK), W / 2, 760, t, wt(1, "3"), dur=0.25)
-    pop_in(im, text_sprite("Monate", font("Gabarito", 96, "Bold"), TEAL), W / 2, 960, t, wt(1, "monate"))
-    x0, y0, cw = 150, 1130, (W - 300) / 6
-    fill = 3 * ease((t - wt(1, "3")) / 0.3) + 3 * ease((t - wt(1, "6")) / 0.3)
-    d = ImageDraw.Draw(im)
+def card(wd, ht):
+    im = Image.new("RGBA", (wd + 60, ht + 60), (0, 0, 0, 0))
+    sh = Image.new("L", im.size, 0); ImageDraw.Draw(sh).rounded_rectangle((30, 38, wd + 30, ht + 38), 34, fill=110)
+    im.putalpha(sh.filter(ImageFilter.GaussianBlur(14)))
+    ImageDraw.Draw(im).rounded_rectangle((30, 30, wd + 30, ht + 30), 34, fill=WHITE + (255,))
+    return im
+
+def put(im, spr, cx, cy): im.alpha_composite(spr, (int(cx - spr.width / 2), int(cy - spr.height / 2)))
+
+def c_search(t, b):
+    im = card(440, 330); d = ImageDraw.Draw(im)
+    put(im, text_sprite("WOHNUNGSSUCHE", font("Gabarito", 34, "Bold"), MUTED), 250, 95)
+    put(im, text_sprite("3–6", font("IbarraRealNova", 150, "Bold"), INK), 250, 190)
+    put(im, text_sprite("Monate", font("Gabarito", 52, "Bold"), TEAL), 250, 275)
+    f = 6 * ease((t - b["t0"] - 0.1) / 0.7)
     for i in range(6):
-        x = x0 + i * cw
-        d.rounded_rectangle((x + 6, y0, x + cw - 6, y0 + 70), 14, fill=(225, 223, 216, 255))
-        f = min(max(fill - i, 0), 1)
-        if f > 0: d.rounded_rectangle((x + 6, y0, x + 6 + (cw - 12) * f, y0 + 70), 14, fill=(TEAL if i < 3 else DBLUE) + (255,))
-    pop_in(im, pill("… und eine Riesenschlange vor dem Haus", font("Gabarito", 38, "SemiBold"), INK, WHITE), W / 2, 1310, t, wt(1, "riesen"))
-    foot(im, "Ø Suchdauer · Portale & Umfragen 2025/26")
+        x = 70 + i * 62
+        d.rounded_rectangle((x, 320, x + 52, 350), 10, fill=(228, 226, 220, 255))
+        if f - i > 0: d.rounded_rectangle((x, 320, x + 52 * min(f - i, 1), 350), 10, fill=(TEAL if i < 3 else DBLUE) + (255,))
     return im
 
-def mg_bank(t, t0):
-    im = card_bg()
-    pop_in(im, text_sprite("BANKKREDIT · 10 JAHRE ZINSBINDUNG", font("Gabarito", 40, "Bold"), MUTED), W / 2, 480, t, t0)
-    tv = wt(3, "4")
-    if t > tv - 0.1:
-        v = 4.0 * ease((t - tv) / 0.4)
-        txt = f"{v:.1f}".replace(".", ",") + " %" if t < wt(3, "gerade") else "4–4,5 %"
-        paste(im, text_sprite(txt, font("IbarraRealNova", 250, "Bold"), INK), W / 2, 760)
-    pts = [(160 + i * 95, 1350 - 260 * (0.15 + 0.85 * (i / 8) ** 1.6) + 18 * math.sin(i * 1.7)) for i in range(9)]
-    p = ease((t - t0 - 0.2) / 1.2); n = max(2, int(len(pts) * p))
-    d = ImageDraw.Draw(im)
-    d.line((140, 1370, W - 140, 1370), fill=(210, 208, 200, 255), width=3)
-    d.line(pts[:n], fill=TEAL + (255,), width=10, joint="curve")
-    x, y = pts[n - 1]; d.ellipse((x - 16, y - 16, x + 16, y + 16), fill=TEAL + (255,))
-    foot(im, "Effektivzins · Stand Dezember 2026")
+def c_bank(t, b):
+    im = card(440, 330); d = ImageDraw.Draw(im)
+    put(im, text_sprite("BANKKREDIT", font("Gabarito", 34, "Bold"), MUTED), 250, 95)
+    v = 4.0 * ease((t - b["t0"]) / 0.35)
+    txt = f"{v:.1f}".replace(".", ",") + " %" if t < wt(3, "gerade") else "4–4,5 %"
+    put(im, text_sprite(txt, font("IbarraRealNova", 120, "Bold"), INK), 250, 200)
+    pts = [(80 + i * 42, 345 - 70 * (0.1 + 0.9 * (i / 8) ** 1.6)) for i in range(9)]
+    n = max(2, int(9 * ease((t - b["t0"]) / 0.8)))
+    d.line(pts[:n], fill=TEAL + (255,), width=7, joint="curve")
+    x, y = pts[n - 1]; d.ellipse((x - 10, y - 10, x + 10, y + 10), fill=TEAL + (255,))
     return im
 
-def mg_kfw(t, t0):
-    im = card_bg()
-    pop_in(im, pill("KfW 261", font("Gabarito", 64, "Black"), DBLUE, WHITE), W / 2, 450, t, t0)
+def c_kfw(t, b):
+    im = card(460, 330)
+    put(im, pill("KfW 261", font("Gabarito", 44, "Black"), DBLUE, WHITE), 260, 110)
     tb = wt(4, "150")
-    if t > tb - 0.1:
-        paste(im, text_sprite("bis " + fmt_de(150000 * ease((t - tb) / 1.0)) + " €", font("IbarraRealNova", 150, "Bold"), INK), W / 2, 700)
-    pop_in(im, text_sprite("pro Wohnung", font("Gabarito", 64, "Bold"), TEAL), W / 2, 830, t, wt(4, "wohnung"))
-    pop_in(im, pill("bei Effizienzhaus-Standard", font("Gabarito", 40, "SemiBold"), INK, WHITE), W / 2, 980, t, wt(5, "effizienz"))
-    tz = wt(6, "40")
-    if t > tz - 0.2:
-        pop_in(im, text_sprite("Tilgungszuschuss", F_LABEL, INK), W / 2, 1120, t, tz - 0.2)
-        d = ImageDraw.Draw(im)
-        d.rounded_rectangle((150, 1180, W - 150, 1260), 40, fill=(225, 223, 216, 255))
-        f = 0.4 * ease((t - tz) / 0.6)
-        d.rounded_rectangle((150, 1180, 150 + (W - 300) * max(f, 0.08), 1260), 40, fill=TEAL + (255,))
-        paste(im, text_sprite(f"bis {int(round(f * 100))} %", font("Gabarito", 48, "Black"), WHITE), 150 + (W - 300) * max(f, 0.08) / 2 + 20, 1220)
-    foot(im, "Konditionen am Antragstag prüfen")
+    put(im, text_sprite("bis " + fmt_de(150000 * ease((t - tb + 0.1) / 0.6)) + " €", font("IbarraRealNova", 78, "Bold"), INK), 260, 225)
+    put(im, text_sprite("pro Wohnung", font("Gabarito", 44, "Bold"), TEAL), 260, 305)
     return im
 
-ROWS = [("Kaufpreis", "240.000 €", INK, (9, "240")), ("Sanierung", "60.000 €", INK, (9, "60")),
-        ("Miete", "+950 € / Monat", TEAL, (10, "950")), ("Kredit", "−1.150 € / Monat", DBLUE, (11, "1"))]
-def mg_calc(t, t0):
-    im = card_bg()
-    pop_in(im, text_sprite("BEISPIELRECHNUNG · 60 m²", font("Gabarito", 44, "Bold"), MUTED), W / 2, 470, t, t0)
-    y = 620
-    for lab, val, col, wi in ROWS + [("Cashflow", "≈ −200 € / Monat", INK, None)]:
-        tr = (wt(*wi) - 0.1) if wi is not None else span_of([11])[1] - 0.9
-        p = ease((t - tr) / 0.25)
-        if p > 0:
-            row = Image.new("RGBA", (W - 200, 150), (0, 0, 0, 0)); d = ImageDraw.Draw(row)
-            hl = wi is None
-            d.rounded_rectangle((0, 0, W - 201, 149), 26, fill=((235, 242, 240) if hl else WHITE) + (255,), outline=(226, 224, 218, 255), width=2)
-            d.text((44, 98), lab, font=font("Gabarito", 50, "Bold" if hl else "Medium"), fill=(INK if hl else MUTED) + (255,), anchor="ls")
-            d.text((W - 244, 98), val, font=font("IbarraRealNova", 62, "Bold"), fill=col + (255,), anchor="rs")
-            paste(im, row, W / 2 + 120 * (1 - p), y, alpha=p)
-        y += 175
-    foot(im, "Beispielrechnung vor Nebenkosten · keine Anlageberatung")
+def c_zuschuss(t, b):
+    im = card(440, 300); d = ImageDraw.Draw(im)
+    put(im, text_sprite(f"{int(round(40 * ease((t - b['t0']) / 0.5)))} %", font("IbarraRealNova", 140, "Bold"), TEAL), 250, 150)
+    put(im, text_sprite("Tilgungszuschuss", font("Gabarito", 44, "Bold"), INK), 250, 250)
+    d.rounded_rectangle((70, 290, 430, 312), 11, fill=(228, 226, 220, 255))
+    d.rounded_rectangle((70, 290, 70 + 360 * max(0.4 * ease((t - b["t0"]) / 0.5), 0.06), 312), 11, fill=TEAL + (255,))
     return im
+
+def c_row(lab, val, col):
+    def f(t, b):
+        im = card(440, 190)
+        put(im, text_sprite(lab, font("Gabarito", 40, "Bold"), MUTED), 250, 100)
+        put(im, text_sprite(val, font("IbarraRealNova", 50 if len(val) > 14 else 58 if len(val) > 10 else 76, "Bold"), col), 250, 175)
+        return im
+    return f
+
+def c_pill(txt, bg):
+    def f(t, b): return pill(txt, font("Gabarito", 46, "Bold"), bg, WHITE, padx=40, pady=24)
+    return f
 
 def span_of(ris):
     ps = [p for p in PIECES if p["r"] in ris]
     return ps[0]["o"], ps[-1]["o"] + dur(ps[-1])
-MGS = [(*span_of([1]), mg_search), (*span_of([3]), mg_bank), (*span_of([4, 5, 6]), mg_kfw), (*span_of([9, 10, 11]), mg_calc)]
+
+def beat(fn, t0, t1, side, cy=900, mx=1.8):
+    return dict(fn=fn, t0=t0, t1=min(t1, t0 + mx), side=side, cy=cy)
+
+BEATS = [
+    beat(c_search, wt(1, "3") - 0.08, wt(1, "suchen", key="e"), -1),
+    beat(c_pill("Riesenschlange vor dem Haus", INK), wt(1, "riesen") - 0.05, span_of([1])[1], 0, cy=330, mx=1.4),
+    beat(c_pill("Effizienzhaus-Standard", TEAL), wt(5, "effizienz") - 0.05, span_of([5])[1], 0, cy=330, mx=1.4),
+    beat(c_zuschuss, span_of([6])[0], span_of([6])[1] + 0.2, 1),
+    beat(c_row("Kaufpreis", "240.000 €", INK), wt(9, "240") - 0.08, wt(9, "sanierung") - 0.05, -1),
+    beat(c_row("Sanierung", "60.000 €", INK), wt(9, "sanierung") - 0.05, span_of([9])[1], 1),
+    beat(c_row("Miete", "+950 € / Monat", TEAL), wt(10, "950") - 0.08, span_of([10])[1], -1),
+    beat(c_row("Kreditrate", "−1.150 € / Monat", DBLUE), wt(11, "1") - 0.08, span_of([11])[1] - 0.05, 1),
+]
+
+FS = [span_of([3]), span_of([4])]          # he looks down at his notes here: blurred background + graphics
+def fs_bg(im):
+    sm = im.convert("RGB").resize((W // 12, H // 12), Image.BILINEAR).filter(ImageFilter.GaussianBlur(3)).resize((W, H), Image.BILINEAR)
+    a = np.asarray(sm).astype(np.float32) * 0.45 + np.array(CREAM, np.float32) * 0.55
+    return Image.fromarray(a.astype(np.uint8)).convert("RGBA")
+
+def swap(dst, spr, cx, cy, t, t0, t1, big=1.0):
+    """snap in (overshoot), hold, swipe out up"""
+    if t < t0 or t >= t1 + 0.12: return
+    pin = ease_back((t - t0) / 0.2); pout = ease((t - t1) / 0.12)
+    paste(dst, spr, cx, cy - 160 * pout, alpha=min(1, (t - t0) / 0.06) * (1 - pout), scale=big * (0.6 + 0.4 * pin))
+
+def fs_layer(t):
+    lay = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    a3, b3 = FS[0]; a4, b4 = FS[1]
+    if a3 <= t < b3:
+        tg = wt(3, "gerade")
+        swap(lay, pill("BANKKREDIT", font("Gabarito", 58, "Black"), INK, WHITE), W / 2, 560, t, a3, b3 - 0.1)
+        v = 4.0 * ease((t - a3 - 0.05) / 0.35)
+        txt = f"{v:.1f}".replace(".", ",") + " %" if t < tg else "4–4,5 %"
+        swap(lay, text_sprite(txt, font("IbarraRealNova", 260, "Bold"), INK), W / 2, 860, t, a3 + 0.05, b3 - 0.1)
+        swap(lay, text_sprite("Zinsen pro Jahr", font("Gabarito", 64, "Bold"), TEAL), W / 2, 1080, t, tg - 0.1, b3 - 0.1)
+    if a4 <= t < b4:
+        tb, tw = wt(4, "150"), wt(4, "wohnung")
+        swap(lay, pill("KfW 261", font("Gabarito", 120, "Black"), DBLUE, WHITE), W / 2, 820, t, a4, tb - 0.12, big=1.0)
+        swap(lay, pill("KfW 261", font("Gabarito", 58, "Black"), DBLUE, WHITE), W / 2, 560, t, tb - 0.05, b4 - 0.1)
+        swap(lay, text_sprite("bis " + fmt_de(150000 * ease((t - tb + 0.05) / 0.5)) + " €", font("IbarraRealNova", 150, "Bold"), INK), W / 2, 830, t, tb - 0.05, b4 - 0.1)
+        swap(lay, text_sprite("pro Wohnung", font("Gabarito", 72, "Bold"), TEAL), W / 2, 1010, t, tw - 0.1, b4 - 0.1)
+    return lay
+
+def draw_beats(lay, t):
+    for b in BEATS:
+        if not (b["t0"] <= t < b["t1"] + 0.14): continue
+        spr = b["fn"](t, b)
+        pin = ease_back((t - b["t0"]) / 0.2); pout = ease((t - b["t1"]) / 0.14)
+        if b["side"]:
+            spr = spr.resize((int(spr.width * 1.22), int(spr.height * 1.22)), Image.LANCZOS)
+            tx = W / 2 + b["side"] * (W / 2 - spr.width / 2 + 6)
+            off = W / 2 + spr.width / 2 + 40
+            x = tx + b["side"] * off * (1 - pin) + b["side"] * off * pout
+            paste(lay, spr, x, b["cy"], scale=1.0)
+        else:
+            a = min(pin, 1) * (1 - pout)
+            if a > 0: paste(lay, spr, W / 2, b["cy"], alpha=a, scale=0.7 + 0.3 * pin - 0.2 * pout)
 
 # ---------------------------------------------------------------- compose
 def compose(src_rgb, t):
     p = piece_at(t)
-    for a, b, fn in MGS:
-        if a <= t < b:
-            card = fn(t, a)
-            pin, pout = ease((t - a) / 0.22), ease((t - (b - 0.22)) / 0.22)
-            if pin < 1 or pout > 0:
-                base = presenter(src_rgb, p, t)
-                mask = Image.new("L", (W, H), 0)
-                ImageDraw.Draw(mask).rectangle((0, H * (1 - pin) if pin < 1 else 0, W, H * (1 - pout) if pout > 0 else H), fill=255)
-                base.paste(card, (0, 0), mask); card = base
-            return card
     im = presenter(src_rgb, p, t)
+    for a, b in FS:
+        if a <= t < b:
+            im = fs_bg(im); im.alpha_composite(fs_layer(t))
+            return im
     lay = Image.new("RGBA", (W, H), (0, 0, 0, 0))
     overlays(lay, t)
+    draw_beats(lay, t)
     c = cap_layer(t)
     if c: lay.alpha_composite(c)
     im.alpha_composite(lay)
     return im
 
 def events():
-    ev = dict(total=TOTAL, pieces=PIECES, speed=SPEED, mg_in=[a for a, _, _ in MGS], mg_out=[b - 0.22 for _, b, _ in MGS])
-    ev["pops"] = [wt(2, "umb"), wt(7, "beispiel"), wt(8, "60"), wt(13, "einkauf"), wt(13, "sanierung"), wt(1, "riesen"),
-                  wt(5, "effizienz"), span_of([11])[1] - 0.9, wt(0, "leer") + 0.2] + [wt(*r[3]) for r in ROWS]
-    ev["ticks"] = [wt(0, "40"), wt(1, "3"), wt(3, "4"), wt(4, "150"), wt(6, "40")]
+    ev = dict(total=TOTAL, pieces=PIECES, speed=SPEED, mg_in=[b["t0"] + 0.15 for b in BEATS] + [a + 0.15 for a, _ in FS], mg_out=[b["t1"] + 0.05 for b in BEATS] + [b - 0.05 for _, b in FS])
+    ev["pops"] = [wt(2, "umb"), wt(7, "beispiel"), wt(8, "60"), wt(13, "einkauf"), wt(13, "sanierung"), wt(0, "leer") + 0.2]
+    ev["ticks"] = [wt(0, "40"), wt(1, "3"), wt(3, "4"), wt(3, "gerade"), wt(4, "150"), wt(4, "wohnung"), wt(6, "40")]
     ev["ding"] = wt(14, "macht", key="e")
     return ev
 

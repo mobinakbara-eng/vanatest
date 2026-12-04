@@ -3,7 +3,7 @@
 set -e
 IN="$1"; AUD="$2"; OUT="$3"; SC="${4:-}"
 DUR=$(ffprobe -v error -show_entries format=duration -of csv=p=0 "$IN")
-VK=$(python3 -c "print(int((23.5*8*1024*1024/$DUR - 160000)/1000))")
+VK=$(python3 -c "print(int((22.3*8*1024*1024/$DUR - 160000)/1000))")
 VF="format=yuv420p"; [ -n "$SC" ] && VF="scale=$SC:flags=lanczos,unsharp=5:5:0.6:5:5:0.0,format=yuv420p"
 cd "$(dirname "$OUT")"
 ffmpeg -v error -y -i "$IN" -vf "$VF" -c:v libx264 -preset slow -b:v ${VK}k -maxrate $((VK*13/10))k -bufsize $((VK*2))k -pass 1 -passlogfile p25 -an -f null /dev/null

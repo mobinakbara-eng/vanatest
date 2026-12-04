@@ -143,3 +143,9 @@ VANA brand: cream #f7f6f2, ink #17202e, teal #065d53, dark blue #063c5d, Ibarra 
   overlays off his head. Check every overlay in the preview against the zoomed shots.
 - `vana_real_audio.py WORK OUT.wav`: ElevenLabs audio-isolation on the kept pieces (much better than Demucs; user said the voice
   sounded bad before), EQ/compressor, atempo=SPEED, looped music, SFX, fixed gain to -14 LUFS.
+- Feedback 2026-12-04 (v4): no full-screen cards that sit for seconds. Graphics snap in beside him (side cards, overshoot
+  slide ~0.2 s), stay ≤1.8 s, snap out; top pills/numbers also leave after ~1.3 s. Check every kept piece for false starts
+  ("den Kaufpreis, den Kaufpreis", "Davon sind dreihundert… Davon sind 350"): re-transcribe windows with
+  `initial_prompt="Ähm, äh."`, `vad_filter=False`, and cut long "words" (>1 s) that hide repeats. Where he looks down at his
+  notes, never show him: blurred frame + cream wash behind quick full-screen number swaps (`FS` in vana_real.py).
+- vana_real_audio.py reuses already-isolated pieces (`iso_pieces.json`) and only sends new pieces to ElevenLabs.
