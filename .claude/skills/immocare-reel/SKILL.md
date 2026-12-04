@@ -178,3 +178,16 @@ text, so it isn't boring". The user approved building it with Remotion and Lucid
   review packages before running them; render via `still.sh` = `env -i` (no tokens) + no network + the pre-installed
   headless shell. Remotion licence: free for companies with up to 3 people.
 - Big words: caps size 1200/len chars, other words 1650/len, max 290 px; the drift is capped so they never leave the frame.
+
+## v8 feedback: camera + face safety (2026-12-04), now part of the VANA default
+User: "graphics land on his face a lot / the camera must move relative to the text".
+- After `vana_plate.py` (data.json), run `vana_cam.py WORK RMX`. It does three things:
+  - Takes a head box per frame from `out_masks.npy`.
+  - Builds a virtual camera (`camera.json`): zoom 1.07–1.25, slow drift plus a 0.085 push-in on every keyword, and a sideways pan away from the active card.
+  - Moves every front card or icon (`m.x`/`m.y`) and the small headline line (`smallY`) so that, after the camera and parallax transform, it never overlaps his face during its whole on-screen time.
+- Motion.tsx front components always read `m.x ?? default` / `m.y ?? default`; never hard-code a position again.
+- Render the Remotion layers as before, then run `vana_final.py WORK RMX video_cam.mp4` (it replaces the ffmpeg composite):
+  - world = plate + back + person → camera transform;
+  - front layer → parallax 0.35 of the camera, so text and cards move relative to the picture.
+- Then export with export25 using `mix_rmx.wav`. The audio is unchanged because the camera does not change timing.
+- PNG sequences start at `element-0000`.

@@ -63,7 +63,7 @@ const Headline: React.FC<{h: any; layer: Layer}> = ({h, layer}) => {
   const pout = easeOut((t - h.t1) / 0.2);
   if (layer === 'front') {
     return (
-      <div style={{position: 'absolute', top: 280, left: 0, width: W, display: 'flex', justifyContent: 'center', gap: 18}}>
+      <div style={{position: 'absolute', top: h.smallY ?? 280, left: 0, width: W, display: 'flex', justifyContent: 'center', gap: 18}}>
         {h.small.map(([w, ts]: [string, number], i: number) => {
           const p = easeOut((t - ts + 0.05) / 0.16);
           return <span key={i} style={{fontFamily: 'Gabarito', fontWeight: 700, fontSize: 60, color: INK, opacity: p * (1 - pout),
@@ -142,7 +142,7 @@ const Calendar: React.FC<{m: any}> = ({m}) => {
   if (!life) return null;
   const fill = 6 * easeOut((life.u - 0.3) / 1.1);
   return (
-    <Pop x={260} y={480} life={life} tilt={8}>
+    <Pop x={m.x ?? 260} y={m.y ?? 480} life={life} tilt={8}>
       <Card>
         <div style={{position: 'relative', width: 210, height: 210}}>
           <Icon name="calendar" size={210} p={easeOut(life.u / 0.45)} color={INK} />
@@ -167,7 +167,7 @@ const Queue: React.FC<{m: any; layer: Layer}> = ({m, layer}) => {
   const life = useLife(m.t0, m.t1);
   if (!life) return null;
   if (layer === 'front') return (
-    <Pop x={W - 240} y={440} life={life} tilt={-8}>
+    <Pop x={m.x ?? W - 240} y={m.y ?? 440} life={life} tilt={-8}>
       <Card><Icon name="house" size={210} p={easeOut(life.u / 0.4)} color={TEAL} /><Label text={m.label} /></Card>
     </Pop>);
   const u = life.u / (m.t1 - m.t0);
@@ -181,7 +181,7 @@ const Calc: React.FC<{m: any}> = ({m}) => {
   if (!life) return null;
   const n = Math.round(300000 * easeOut((life.u - 0.3) / 0.7)).toLocaleString('de-DE');
   return (
-    <Pop x={540} y={440} life={life} tilt={6}>
+    <Pop x={m.x ?? 540} y={m.y ?? 440} life={life} tilt={6}>
       <Card style={{flexDirection: 'row', gap: 30}}>
         <Icon name="calculator" size={190} p={easeOut(life.u / 0.5)} color={INK} />
         <div style={{fontFamily: 'Ibarra', fontWeight: 700, fontSize: 96, color: TEAL, minWidth: 440, textAlign: 'right', whiteSpace: 'nowrap'}}>{n} €</div>
@@ -196,7 +196,7 @@ const Energy: React.FC<{m: any}> = ({m}) => {
   const cols = ['#065d53', '#3c8c5a', '#aab446', '#dc963c', '#c8503c'], labs = ['A+', 'A', 'B', 'C', 'D'];
   const pa = easeOut((life.u - 0.55) / 0.3);
   return (
-    <Pop x={540} y={380} life={life} tilt={5}>
+    <Pop x={m.x ?? 540} y={m.y ?? 380} life={life} tilt={5}>
       <Card style={{alignItems: 'flex-start', width: 560, gap: 6}}>
         {labs.map((l, i) => {
           const p = easeOut((life.u - 0.07 * i) / 0.35);
@@ -237,7 +237,7 @@ const Card40: React.FC<{m: any; layer: Layer}> = ({m, layer}) => {
 const PillM: React.FC<{m: any}> = ({m}) => {
   const life = useLife(m.t0, m.t1);
   if (!life) return null;
-  return <Pop x={540} y={m.y} life={life} bob={4}><div style={{background: INK, color: '#fff', fontFamily: 'Gabarito', fontWeight: 900, fontSize: 60, padding: '22px 46px', borderRadius: 60,
+  return <Pop x={m.x ?? 540} y={m.y} life={life} bob={4}><div style={{background: INK, color: '#fff', fontFamily: 'Gabarito', fontWeight: 900, fontSize: 60, padding: '22px 46px', borderRadius: 60,
     letterSpacing: 2, boxShadow: '0 20px 50px rgba(23,32,46,0.3)'}}>{m.text}</div></Pop>;
 };
 
@@ -247,7 +247,7 @@ const Plan: React.FC<{m: any}> = ({m}) => {
   const d = easeOut(life.u / 0.7), p60 = easeOut((life.t - m.t60) / 0.25);
   const s = {pathLength: 1, strokeDasharray: 1, strokeDashoffset: 1 - d} as any;
   return (
-    <Pop x={540} y={470} life={life} tilt={5}>
+    <Pop x={m.x ?? 540} y={m.y ?? 470} life={life} tilt={5}>
       <Card>
         <svg width={520} height={400} viewBox="0 0 130 100" fill="none" stroke={INK} strokeWidth={2.2} strokeLinecap="round">
           <rect x={8} y={8} width={114} height={76} rx={2} {...s} />
@@ -266,7 +266,7 @@ const Coins: React.FC<{m: any}> = ({m}) => {
   if (!life) return null;
   const n = 1 + Math.floor(5 * easeOut(life.u / 0.9));
   return (
-    <Pop x={240} y={540} life={life} tilt={8}>
+    <Pop x={m.x ?? 240} y={m.y ?? 540} life={life} tilt={8}>
       <Card>
         <svg width={240} height={300} viewBox="0 0 240 300">
           {Array.from({length: n}).map((_, i) => {
@@ -286,7 +286,7 @@ const Equity: React.FC<{m: any}> = ({m}) => {
   if (!life) return null;
   const f = easeOut((life.t - m.tf) / 0.8);
   return (
-    <Pop x={W - 230} y={1000} life={life} tilt={-8}>
+    <Pop x={m.x ?? W - 230} y={m.y ?? 1000} life={life} tilt={-8}>
       <Card>
         <svg width={220} height={220} viewBox="0 0 24 24">
           <defs><clipPath id="hs"><path d="M3 10 L12 3 L21 10 V21 H3 Z" /></clipPath></defs>
@@ -304,7 +304,7 @@ const CrossOut: React.FC<{m: any}> = ({m}) => {
   const life = useLife(m.t0, m.t1);
   if (!life) return null;
   return (
-    <Pop x={W - 230} y={1000} life={life} tilt={-8}>
+    <Pop x={m.x ?? W - 230} y={m.y ?? 1000} life={life} tilt={-8}>
       <Card>
         <div style={{position: 'relative', width: 210, height: 210}}>
           <Icon name="house" size={210} p={easeOut(life.u / 0.3)} color={MUTED} />
@@ -320,7 +320,7 @@ const Bubble: React.FC<{m: any}> = ({m}) => {
   const life = useLife(m.t0, m.t1);
   if (!life) return null;
   return (
-    <Pop x={220} y={1000} life={life} tilt={8}>
+    <Pop x={m.x ?? 220} y={m.y ?? 1000} life={life} tilt={8}>
       <Card>
         <div style={{position: 'relative', width: 210, height: 210}}>
           <Icon name="message-circle" size={210} p={easeOut(life.u / 0.4)} color={INK} />
