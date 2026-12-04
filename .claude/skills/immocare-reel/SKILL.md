@@ -250,3 +250,6 @@ The user rejected emojis twice (Noto = old-fashioned, Fluent 3D = "not our style
 - Crop to portrait around the subject, put in `rmx/public/photos/`, list in `EMO` of `vana_v10.py` (token index, path, side).
 - `Emo` in Caps.tsx = rounded photo card with cream border and soft shadow, tilted, 0.32 s blur-in, ~1.25 s hold with slow zoom, 0.2 s fly-up out; composited behind the person (under the matte).
 - Download note: signed ElevenLabs URLs only work with the full query string (incl. response-content-disposition).
+
+## v14 — real stock photos (Pexels) instead of generated ones
+User rejected AI-generated stickers too. Use real photos from Pexels (free license), always deliver a credit list for the post comment. Card style: almost straight (±2.5°), 4px cream border, radius 26, 380x484. Workflow + credits in `immocare-reels/assets/vana_photos/README.md`.

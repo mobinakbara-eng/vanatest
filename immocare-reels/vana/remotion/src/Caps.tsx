@@ -131,10 +131,10 @@ const Emo: React.FC<{m: any}> = ({m}) => {
   if (u < -0.02 || u > D + 0.2) return null;
   const p = eo(u / 0.32), q = eio((u - D) / 0.2);
   const x = 540 + m.side * 315, y = 470 + 90 * (1 - p) - 30 * u - 260 * q;
-  const rot = m.side * (9 - 14 * (1 - p)) + 1.5 * Math.sin(3 * u) + m.side * 10 * q;
-  const Wd = 330, Hd = 420;
-  return <div style={{position: 'absolute', left: x - Wd / 2, top: y - Hd / 2, width: Wd, height: Hd, borderRadius: 30, overflow: 'hidden',
-    border: '9px solid #fbfaf6', boxShadow: '0 28px 50px rgba(23,32,46,0.32), 0 6px 14px rgba(23,32,46,0.18)', opacity: clamp(u / 0.08) * (1 - q),
+  const rot = m.side * (2.5 - 6 * (1 - p)) + m.side * 4 * q;   // clean, almost straight card (no polaroid tilt)
+  const Wd = 380, Hd = 484;
+  return <div style={{position: 'absolute', left: x - Wd / 2, top: y - Hd / 2, width: Wd, height: Hd, borderRadius: 26, overflow: 'hidden',
+    border: '4px solid #fbfaf6', boxShadow: '0 28px 50px rgba(23,32,46,0.32), 0 6px 14px rgba(23,32,46,0.18)', opacity: clamp(u / 0.08) * (1 - q),
     transform: `rotate(${rot}deg) scale(${(0.86 + 0.14 * p) * (1 - 0.1 * q)})`, filter: `blur(${10 * (1 - p) + 16 * q}px)`, background: '#ddd'}}>
     <Img src={staticFile(m.img)} style={{width: '100%', height: '100%', objectFit: 'cover', transform: `scale(${1.12 - 0.06 * Math.min(u / D, 1)})`}} />
   </div>;
