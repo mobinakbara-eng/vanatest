@@ -211,3 +211,26 @@ Implemented in `Motion.tsx`:
 `vana_final.py`:
 - Sub-frame motion blur when the camera moves fast.
 Next idea if they still look "too plain": real photo stickers (Berlin buildings, renovation) like the reference; this needs image generation (costs ElevenLabs credits), so ask first.
+
+## Style 4 (v10, 2026-12-04): "reference 2" caption style, now the VANA default
+User sent a second reference (a dental reel, "BENI MEDIA" style) and asked: "learn the camera, how motion and text come in, the smoothness, and make it like that". Frame-by-frame analysis:
+- **Camera:** the framing changes on almost every line, alternating close-up (head and chest) and medium. The change is a fast eased zoom of about 0.2 s with motion blur, followed by a slow push-in inside each shot. White exposure flashes mark section changes.
+- **Text:** word-by-word captions on the chest, never on the face. Each word eases in (blur 12→0, small slide, scale 1.12→1) with no spring or bounce. Small light words mix with one big key word that sits in a coloured box (wipe), in a glow box, or in big serif with a shimmer. Sometimes a light streak runs under the line. The line exits with blur upward.
+- **Scenes:** the video shrinks into a rounded card that flies up, on a light background. A thick coloured ribbon sweeps across. A wavy badge draws itself on around the key text.
+Pipeline:
+- `v10_dump.py WORK` writes word timings to `v10_words.json`.
+- `vana_v10.py WORK RMX`:
+  - hand-made line breaks (`LINES`: first token, last token, key tokens);
+  - shots at line starts at least 1.7 s apart;
+  - frames: medium z 1.9 / close z 2.4 for this wide, seated source;
+  - caption y = below the chin over the whole line;
+  - outputs `camera10.json` and `caps.json`.
+- Remotion composition `caps` (`Caps.tsx`): screen-space captions plus the two full-screen scenes (bank: ribbon and rate counter; KfW: wavy badge and 150.000 € counter).
+- `vana_final10.py`:
+  - plate → camera, with sub-frame motion blur, an unsharp mask on close-ups, and a slightly warmer and darker background so white text reads;
+  - white flashes;
+  - the card transition, which freezes an eye-contact frame 0.3 s before the scene because he looks at his notes there;
+  - the caption layer on top.
+- Events: whoosh on every shot change and the scene in/out; tick on every key word.
+Preview stills: `v10_prev.py WORK RMX frames` (needs `out/c_N.png`). The source is 1072 px wide, so a zoom of 2.4 is about the useful limit.
+Plugins found for the user (not installed yet; needs the user's click): Remotion (official), IT Reelsmaker, Motion Reel. Review their code before running it (user's security rule).
