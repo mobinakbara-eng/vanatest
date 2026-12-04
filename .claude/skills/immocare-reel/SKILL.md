@@ -243,3 +243,10 @@ Plugins found for the user (not installed yet; needs the user's click): Remotion
 - 3–4 emojis (Noto Color Emoji, `public/NotoColorEmoji.ttf`) pop up beside his head on their word and sit behind him: composition `emoji`, composited under the camera-warped matte. Each lasts about 1 s, with an overshoot pop, a wiggle and a blur exit. Used here: 🏙️ Berlin, 🔨 Umbau, 💰 Gewinn, 💬 Kommentare.
 - The caption line before a full-screen scene ends 0.17 s early, so it never shows on top of the scene.
 - v12: the user found Noto emojis "too old-fashioned". Use **Microsoft Fluent Emoji 3D** PNGs (MIT) instead: `immocare-reels/assets/fluent_emoji_3d/` (see its README for where to get more). They render through `<Img>` with a squash-and-stretch pop, a soft white glow behind, and a drop shadow.
+
+## v13 — photo stickers instead of emojis (VANA)
+The user rejected emojis twice (Noto = old-fashioned, Fluent 3D = "not our style"). Use **generated editorial photos** in the brand palette instead:
+- ElevenLabs `gpt-image-2.5-sunburst`, 2 variations per subject, pick the best; prompt pattern in `immocare-reels/assets/vana_photos/README.md`.
+- Crop to portrait around the subject, put in `rmx/public/photos/`, list in `EMO` of `vana_v10.py` (token index, path, side).
+- `Emo` in Caps.tsx = rounded photo card with cream border and soft shadow, tilted, 0.32 s blur-in, ~1.25 s hold with slow zoom, 0.2 s fly-up out; composited behind the person (under the matte).
+- Download note: signed ElevenLabs URLs only work with the full query string (incl. response-content-disposition).

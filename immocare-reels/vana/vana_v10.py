@@ -118,7 +118,7 @@ for ln in lines:
     chin = max((hy[i] + 200 - cy[i]) * z[i] + H / 2 for i in fr) if fr else 900
     ln["y"] = int(min(max(chin + 330, 980), 1420))          # low, around his hands, never on the face
 
-EMO = [(2, "cityscape_3d.png", 1), (34, "hammer_3d.png", -1), (115, "money_bag_3d.png", 1), (137, "speech_balloon_3d.png", -1)]   # Microsoft Fluent Emoji 3D (MIT)
+EMO = [(2, "photos/berlin.jpg", 1), (34, "photos/umbau.jpg", -1), (115, "photos/key.jpg", 1), (126, "photos/saniert.jpg", -1)]   # generated editorial photos (ElevenLabs gpt-image-2.5)
 emoji = [dict(img=e, t=toks[i]["t"] - 0.04, side=sd) for i, e, sd in EMO]
 json.dump(dict(fps=FPS, frames=N, total=TOTAL, lines=lines, fs=D["fs"], fsA=FS_A, fsB=FS_B, flash=flash, emoji=emoji),
           open(os.path.join(RMX, "public", "caps.json"), "w"), ensure_ascii=False, indent=1)

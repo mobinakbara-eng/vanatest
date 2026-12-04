@@ -124,24 +124,20 @@ export const Caps: React.FC = () => (
 );
 
 // ---------------------------------------------------------------- emojis that pop up behind him on their word (composited under the person)
+// photo sticker behind him: rounded photo with a white border, tilted, slides up with blur, slow zoom inside, whips out upward
 const Emo: React.FC<{m: any}> = ({m}) => {
   const t = useT();
-  const u = t - m.t, D = 1.05;
-  if (u < -0.02 || u > D + 0.16) return null;
-  // squash & stretch pop: fast scale-up with overshoot, settles in ~0.35 s, gentle float + tilt, quick blur-out upward
-  const p = clamp(u / 0.16);
-  const sc = u < 0.16 ? 1.15 * eo(p) : 1 + 0.15 * Math.exp(-(u - 0.16) * 10) * Math.cos((u - 0.16) * 24);
-  const sq = u < 0.3 ? 0.12 * Math.sin(u / 0.3 * Math.PI * 2) * (1 - u / 0.3) : 0;
-  const q = eo((u - D) / 0.16);
-  const x = 540 + m.side * 330, y = 430 - 30 * u - 140 * q;
-  const g = eo(u / 0.25) * (1 - q);
-  return <>
-    <div style={{position: 'absolute', left: x - 190, top: y - 190, width: 380, height: 380, borderRadius: 190, opacity: 0.55 * g,
-      background: 'radial-gradient(circle, rgba(255,255,255,0.95) 0%, rgba(255,255,255,0.5) 40%, rgba(255,255,255,0) 70%)'}} />
-    <Img src={staticFile('emoji/' + m.img)} style={{position: 'absolute', left: x - 140, top: y - 140, width: 280, height: 280, opacity: clamp(u / 0.05) * (1 - q),
-      transform: `rotate(${m.side * (-18 * (1 - eo(u / 0.3)) + 5 * Math.sin(4.5 * u))}deg) scale(${Math.max(sc, 0) * (1 + sq) * (1 - 0.45 * q)}, ${Math.max(sc, 0) * (1 - sq) * (1 - 0.45 * q)})`,
-      filter: `blur(${7 * (1 - clamp(u / 0.12)) + 14 * q}px) drop-shadow(0 22px 26px rgba(23,32,46,0.28))`}} />
-  </>;
+  const u = t - m.t, D = 1.25;
+  if (u < -0.02 || u > D + 0.2) return null;
+  const p = eo(u / 0.32), q = eio((u - D) / 0.2);
+  const x = 540 + m.side * 315, y = 470 + 90 * (1 - p) - 30 * u - 260 * q;
+  const rot = m.side * (9 - 14 * (1 - p)) + 1.5 * Math.sin(3 * u) + m.side * 10 * q;
+  const Wd = 330, Hd = 420;
+  return <div style={{position: 'absolute', left: x - Wd / 2, top: y - Hd / 2, width: Wd, height: Hd, borderRadius: 30, overflow: 'hidden',
+    border: '9px solid #fbfaf6', boxShadow: '0 28px 50px rgba(23,32,46,0.32), 0 6px 14px rgba(23,32,46,0.18)', opacity: clamp(u / 0.08) * (1 - q),
+    transform: `rotate(${rot}deg) scale(${(0.86 + 0.14 * p) * (1 - 0.1 * q)})`, filter: `blur(${10 * (1 - p) + 16 * q}px)`, background: '#ddd'}}>
+    <Img src={staticFile(m.img)} style={{width: '100%', height: '100%', objectFit: 'cover', transform: `scale(${1.12 - 0.06 * Math.min(u / D, 1)})`}} />
+  </div>;
 };
 export const Emoji: React.FC = () => (
   <AbsoluteFill style={{backgroundColor: 'transparent'}}>
