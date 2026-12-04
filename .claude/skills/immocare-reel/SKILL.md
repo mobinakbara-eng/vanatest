@@ -149,3 +149,16 @@ VANA brand: cream #f7f6f2, ink #17202e, teal #065d53, dark blue #063c5d, Ibarra 
   `initial_prompt="Ähm, äh."`, `vad_filter=False`, and cut long "words" (>1 s) that hide repeats. Where he looks down at his
   notes, never show him: blurred frame + cream wash behind quick full-screen number swaps (`FS` in vana_real.py).
 - vana_real_audio.py reuses already-isolated pieces (`iso_pieces.json`) and only sends new pieces to ElevenLabs.
+
+## Style 3 "text behind the speaker" (`immocare-reels/vana/vana_s3.py`), current VANA default (2026-12-04)
+
+From the user's third reference (editor before/after showcase). The user said the zoomed edit showed too little of the
+picture and asked for this look:
+- **Static camera**: the full wide frame, no zoom, no punch-ins, no camera moves. Only the graphics move.
+- Every phrase is a kinetic headline: small words (Gabarito Bold, ink) word-by-word with blur-in above, one huge word or
+  number (Ibarra Real Nova Bold, teal for numbers, ink/teal/dark blue cycling) whose lower edge runs **behind his head**
+  (person mask layer on top). It scales down from 1.35 with blur, keeps drifting slowly, and blurs out.
+- Number cards travel across: fast in from one side, a slow hold beside him, then they accelerate **behind him** and out
+  the other side, with motion blur and a slight tilt.
+- Masks: `vana_masks.py WORK` → `out_masks.npy` (rembg u2net_human_seg at 360×644 for every output frame, ~0.4 s/frame).
+- Order: `vana_real.py` (edit, events) → `vana_masks.py` → `vana_s3.py WORK video.mp4` → `vana_real_audio.py` → export25.sh ×2.
