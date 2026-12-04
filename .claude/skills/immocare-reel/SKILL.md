@@ -162,3 +162,19 @@ picture and asked for this look:
   the other side, with motion blur and a slight tilt.
 - Masks: `vana_masks.py WORK` → `out_masks.npy` (rembg u2net_human_seg at 360×644 for every output frame, ~0.4 s/frame).
 - Order: `vana_real.py` (edit, events) → `vana_masks.py` → `vana_s3.py WORK video.mp4` → `vana_real_audio.py` → export25.sh ×2.
+
+## Style 3b with Remotion: current VANA default (2026-12-04, v7)
+
+User feedback on v5: "not all text behind him, only the main keywords; much of the time icons and stats instead of
+text, so it isn't boring". The user approved building it with Remotion and Lucide.
+- Only about 9 keywords go big behind him (numbers, BERLIN, UMBAU, GEWINN, VANA logo, WARUM). Every other phrase is an
+  icon or stat moment: Lucide line icons drawn stroke by stroke in white 3D-tilted cards, counters, energy scale, floor
+  plan, coin stack, a house filling with colour, ✓/✗, people queue and magnifier passing behind him.
+- Pipeline: `vana_real.py` (edit) → `vana_masks.py` → `vana_plate.py WORK RMX` (plate.mp4 + matte.mp4 + data.json with all
+  moment times) → `rmx_build.sh WORK RMX NAME` (Remotion back/front PNG sequences → ffmpeg: plate + back + person
+  (alphamerge matte) + front → audio → 2× export). `LAYERS=back` re-renders one layer only. Stills: `remotion/still.sh
+  still build front out/x.png --frame=N`, then `rmx_preview.py`.
+- Setup: `cd remotion && npm install --ignore-scripts`; copy fonts and logo into `public/`. **Security** (user rule):
+  review packages before running them; render via `still.sh` = `env -i` (no tokens) + no network + the pre-installed
+  headless shell. Remotion licence: free for companies with up to 3 people.
+- Big words: caps size 1200/len chars, other words 1650/len, max 290 px; the drift is capped so they never leave the frame.
