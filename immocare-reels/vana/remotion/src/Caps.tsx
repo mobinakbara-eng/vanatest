@@ -100,9 +100,50 @@ const Months: React.FC<{ln: any}> = ({ln}) => {
   </div>;
 };
 
+// "up to 65 euros a ton": German CO2 price track ('21 25 € -> '24 45 € -> '25 55 € -> '26 up to 65 €), marker band sweeps, counter 25 -> 65 €
+const CO2_PTS = [{y: "'21", v: 25}, {y: "'24", v: 45}, {y: "'25", v: 55}, {y: "'26", v: 65}];
+const Co2: React.FC<{ln: any}> = ({ln}) => {
+  const t = useT();
+  if (t < ln.t0 - 0.05 || t > ln.t1 + 0.2) return null;
+  const u = t - ln.t0, q = eo((t - ln.t1 + 0.02) / 0.18);
+  const a = eo(u / 0.35), band = eio((u - 0.2) / 0.9);
+  const tonW = ln.words.find((w: any) => /^ton/i.test(w.w)) || ln.words[ln.words.length - 1];
+  const unit = eo((t - tonW.t + 0.05) / 0.3);
+  const X0 = 170, X1 = 910, xs = CO2_PTS.map((_, i) => X0 + i * (X1 - X0) / (CO2_PTS.length - 1));
+  const bandX0 = xs[0] - 46, bandX1 = bandX0 + (xs[xs.length - 1] + 46 - bandX0) * band;
+  const big = eo((u - 0.02) / 0.35);
+  const val = Math.round(25 + 40 * band);
+  return <div style={{position: 'absolute', left: 0, width: W, top: ln.y - 60, height: 420, opacity: 1 - q, filter: `blur(${12 * q + 10 * (1 - a)}px)`,
+    transform: `translateY(${-30 * q + 24 * (1 - a)}px)`}}>
+    <div style={{position: 'absolute', left: 0, width: W, top: 0, display: 'flex', justifyContent: 'center', alignItems: 'baseline', gap: 18,
+      opacity: big, transform: `scale(${1.15 - 0.15 * big})`}}>
+      <span style={{fontFamily: 'Gabarito', fontWeight: 700, fontSize: 56, color: '#fff', textShadow: SH}}>up to</span>
+      <span style={{fontFamily: 'Ibarra', fontWeight: 700, fontSize: 168, color: '#fff', letterSpacing: -3, textShadow: SH, minWidth: 250, textAlign: 'right'}}>{val} €</span>
+      <span style={{fontFamily: 'Gabarito', fontWeight: 700, fontSize: 56, color: '#fff', textShadow: SH, opacity: unit, transform: `translateX(${30 * (1 - unit)}px)`, display: 'inline-block'}}>/ ton CO₂</span>
+    </div>
+    <svg width={W} height={200} viewBox={`0 0 ${W} 200`} style={{position: 'absolute', left: 0, top: 210, overflow: 'visible'}}>
+      <line x1={X0} y1={70} x2={X0 + (X1 - X0) * a} y2={70} stroke="rgba(255,255,255,0.55)" strokeWidth={4} strokeLinecap="round" />
+      {band > 0 && <g style={{filter: 'drop-shadow(0 8px 16px rgba(0,0,0,0.3))'}}>
+        <svg x={bandX0} y={30} width={Math.max(bandX1 - bandX0, 1)} height={80} viewBox="0 0 100 100" preserveAspectRatio="none" overflow="visible">
+          <path d={MARK} fill={TEAL} transform="rotate(-1.5 50 50)" />
+        </svg></g>}
+      {xs.map((x, i) => {
+        const on = band * (CO2_PTS.length - 1) >= i - 0.02, d = eo((u - 0.05 * i) / 0.3), last = i === xs.length - 1;
+        return <g key={i} opacity={d}>
+          <circle cx={x} cy={70} r={on ? (last ? 18 : 14) : 11} fill={on ? CREAM : 'rgba(255,255,255,0.35)'} stroke={on ? CREAM : 'rgba(255,255,255,0.75)'} strokeWidth={3} />
+          <text x={x} y={146} textAnchor="middle" fontFamily="Gabarito" fontWeight={on ? 800 : 600} fontSize={on ? 44 : 38} fill={on ? '#fff' : 'rgba(255,255,255,0.6)'}
+            style={{textShadow: SH}}>{CO2_PTS[i].v} €</text>
+          <text x={x} y={190} textAnchor="middle" fontFamily="Gabarito" fontWeight={600} fontSize={32} fill="rgba(255,255,255,0.75)" style={{textShadow: SH}}>{CO2_PTS[i].y}</text>
+        </g>;
+      })}
+    </svg>
+  </div>;
+};
+
 const Line: React.FC<{ln: any}> = ({ln}) => {
   const t = useT();
   if (ln.special === 'months') return <Months ln={ln} />;
+  if (ln.special === 'co2') return <Co2 ln={ln} />;
   if (t < ln.t0 - 0.05 || t > ln.t1 + 0.16) return null;
   const q = eo((t - ln.t1 + 0.02) / 0.16);                               // exit: blur up and away
   const ki = ln.words.findIndex((w: any) => w.key);
@@ -155,6 +196,7 @@ const SMALL: React.CSSProperties = {fontFamily: 'Gabarito', fontWeight: 600, fon
 
 const Fs: React.FC = () => {
   const t = useT();
+  if (!(caps as any).fs?.length || ((caps as any).fsKind ?? 'leerstand') !== 'leerstand') return null;   // the bank/KfW scene belongs to the Leerstand video only
   const [bank, kfw] = data.fs as any[];
   if (t < bank.a || t >= kfw.b + 0.05) return null;
   const v = 4 * eo((t - bank.a - 0.1) / 0.5);

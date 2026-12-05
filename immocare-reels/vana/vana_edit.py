@@ -10,7 +10,9 @@ CONFIG (one file per video in vana/videos/) defines:
   FIX     {whisper: shown}   spelling fixes for the captions
   KEY     {lowercase words}  words that get the marker swipe (numbers always do)
   FS      [range index, ...] contiguous ranges shown as a full-screen motion scene (he looks at notes), or []
-  SPEED   1.12   PROMPT  whisper initial prompt   DING (range index, word prefix) or None
+  INSERT  [(range, source s, text)]  words whisper dropped
+  KEEP    [(s, e), ...]  quiet words the -40 dB silence trim would remove
+  SPEED   1.12   PROMPT  whisper initial prompt   LANG "de" or "en" (the language he speaks)   DING (range index, word prefix) or None
 Delete WORK/vana_pieces.json and WORK/vana_range_words.json after changing RANGES or CUTS."""
 import sys, os, json, subprocess
 import numpy as np
@@ -21,6 +23,7 @@ C = {}
 exec(compile(open(sys.argv[2]).read(), sys.argv[2], "exec"), C)
 RANGES, CUTS, FIX, KEY = C["RANGES"], C.get("CUTS", []), C.get("FIX", {}), set(C.get("KEY", []))
 SPEED, FS_R, PROMPT = C.get("SPEED", 1.12), C.get("FS", []), C.get("PROMPT", "VANA, KfW, Berlin. Ähm, äh.")
+LANG = C.get("LANG", "de")
 W, H, FPS = 1080, 1920, 30
 CREAM = (247, 246, 242)
 dur = lambda p: (p["e"] - p["s"]) / SPEED
@@ -33,7 +36,8 @@ def energy_silences(thr, min_len):
     for i, s in enumerate(sil):
         if s and st is None: st = i
         if (not s or i == len(sil) - 1) and st is not None:
-            if (i - st) * 0.01 >= min_len: spans.append((st * 0.01 + 0.06, i * 0.01 - 0.06))
+            # only gaps that are still >= 0.10 s after the 0.06 s margins: removing 0.04 s inside a phrase smears words ("in gas" -> "India")
+            if (i - st) * 0.01 >= max(min_len, 0.22): spans.append((st * 0.01 + 0.06, i * 0.01 - 0.06))
             st = None
     return spans
 
@@ -42,26 +46,33 @@ def range_words():
     cache = os.path.join(WORK, "vana_range_words.json")
     if os.path.exists(cache):
         old = json.load(open(cache))
-        if old.get("ranges") == [list(r) for r in RANGES]: return old["words"]
+        if old.get("ranges") == [list(r) for r in RANGES] and old.get("lang") == LANG: return old["words"]
     import librosa
     from faster_whisper import WhisperModel
     y, sr = librosa.load(os.path.join(WORK, "vocals.wav"), sr=16000)
-    m = WhisperModel("medium", device="cpu", compute_type="int8")
+    m = WhisperModel(C.get("WHISPER", "large-v3"), device="cpu", compute_type="int8")
     out = []
     for a, b in RANGES:
-        segs, _ = m.transcribe(y[int(a * sr):int(b * sr)], language="de", word_timestamps=True, initial_prompt=PROMPT)
+        segs, _ = m.transcribe(y[int(a * sr):int(b * sr)], language=LANG, word_timestamps=True, initial_prompt=PROMPT,
+                               vad_filter=False, condition_on_previous_text=False)
         out.append([dict(w=x.word.strip(), s=round(a + x.start, 3), e=round(a + x.end, 3)) for sg in segs for x in sg.words])
-    json.dump(dict(ranges=[list(r) for r in RANGES], words=out), open(cache, "w"), ensure_ascii=False, indent=0)
+    json.dump(dict(ranges=[list(r) for r in RANGES], lang=LANG, words=out), open(cache, "w"), ensure_ascii=False, indent=0)
     return out
 RW = range_words()
 
 def build_pieces():
     cache = os.path.join(WORK, "vana_pieces.json")
-    key = dict(ranges=[list(r) for r in RANGES], cuts=[list(c) for c in CUTS], speed=SPEED)
+    key = dict(ranges=[list(r) for r in RANGES], cuts=[list(c) for c in CUTS], keep=[list(c) for c in C.get("KEEP", [])], speed=SPEED, sil="v2-min0.22")
     if os.path.exists(cache):
         old = json.load(open(cache))
         if isinstance(old, dict) and old.get("key") == key: return old["pieces"]
-    sil = energy_silences(-40, 0.16) + [tuple(c) for c in CUTS]
+    sil = []
+    for x0, x1 in energy_silences(-40, 0.16):          # quiet words listed in KEEP survive the silence trim
+        parts = [(x0, x1)]
+        for k0, k1 in C.get("KEEP", []):
+            parts = [q for a_, b_ in parts for q in ([(a_, b_)] if b_ <= k0 or a_ >= k1 else [(a_, k0), (k1, b_)]) if q[1] - q[0] > 0.02]
+        sil += parts
+    sil += [tuple(c) for c in CUTS]
     pieces = []
     for ri, (s, e) in enumerate(RANGES):
         iv = [[s, e]]
@@ -107,11 +118,13 @@ def display_tokens(ri):
         mid = (w["s"] + w["e"]) / 2
         if any(c0 <= mid <= c1 for c0, c1 in CUTS) or w["s"] > RANGES[ri][1] - 0.05 or w["e"] < RANGES[ri][0] + 0.05:
             continue
-        txt = FIX.get(w["w"], w["w"])
+        txt = FIX.get(w["w"], FIX.get(w["w"].strip(",.:?!"), w["w"]))
         if txt[:1] in ".,-" and toks and txt[1:2].isdigit():      # "40" ".000" -> "40.000"
             toks[-1][0] += txt; continue
         toks.append([txt, src_out(ri, w["s"])])
-    return toks
+    for r_, ts_, txt_ in C.get("INSERT", []):          # words whisper dropped: (range, source second, text)
+        if r_ == ri: toks.append([txt_, src_out(ri, ts_) - 1e-4])   # wins a tie with a whisper word at the same time
+    return sorted(toks, key=lambda x: x[1])
 
 def disp(tok):
     t = tok.strip(",.:?!")

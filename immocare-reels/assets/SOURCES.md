@@ -30,6 +30,7 @@ Read this before searching. It lists what works from this cloud container, what 
   - "apartment renovation empty room ladder paint"
   - "hand holding house keys new apartment"
   - "minimalist beige living room sofa large window apartment Europe"
+  - "gas burner blue flame" (stove photos only, no boiler), "heat pump outside house" (alpha innotec account: retouch the logo), "rapeseed field biofuel"
 - Unsplash: `images.unsplash.com` downloads work, but the search API (`unsplash.com/napi`) returns 403. Use Pexels.
 - Openverse (`api.openverse.org`) works with no key, but it rate-limits after about 3 calls and the quality is mixed. Use it only as a fallback.
 - Wikimedia Commons API returns 429 quickly. Avoid it.
@@ -42,6 +43,9 @@ Read this before searching. It lists what works from this cloud container, what 
 | umbau.jpg | Blue Bird | https://www.pexels.com/photo/brown-wooden-ladder-beside-painting-materials-7218525/ |
 | key.jpg | Jakub Zerdzicki | https://www.pexels.com/photo/hand-holding-keys-in-modern-home-interior-29871187/ |
 | saniert.jpg | Alan Antony | https://www.pexels.com/photo/small-living-room-in-the-apartment-18470969/ |
+| gas.jpg | Dilyar Sultan | https://www.pexels.com/photo/on-gas-burner-668374/ |
+| biofuel.jpg | PHILIPPE SERRAND | https://www.pexels.com/photo/photo-of-a-field-with-rapeseed-flowers-14104792/ |
+| heatpump.jpg | alpha innotec (brand logo retouched out) | https://www.pexels.com/photo/plants-near-air-conditioner-and-building-wall-20046694/ |
 
 The files are in `assets/vana_photos/`. Reuse them when a new script talks about the same topic.
 
