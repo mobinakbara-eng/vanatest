@@ -101,7 +101,7 @@ def sfx(name):
 def place(x, t, peak_db):
     if t is None:
         return
-    x = x / (np.max(np.abs(x)) + 1e-9) * db(peak_db)
+    x = x / (np.max(np.abs(x)) + 1e-9) * db(peak_db + ev.get("sfx_db", 0.0))   # sfx_db: per-video trim (many shot changes -> many whooshes)
     i = max(int(t * SR), 0)
     L = min(len(x), N - i)
     if L > 0:

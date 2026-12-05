@@ -281,7 +281,8 @@ if GATE == "sfx":
     for c in cam["cuts"][1:]:
         if not any(abs((t + 0.05) - c) < 0.1 for t in ev["mg_in"]): say("FAIL", f"shot change at {c:.2f}s has no whoosh -> run vana_events.py")
     for k in keys:
-        if not any(abs(t - k) < 0.06 for t in ev["ticks"]): say("WARN", f"key word at {k:.2f}s has no tick")
+        # vana_events.py thins ticks (>= 0.9 s apart, none next to a whoosh): only a key word with no SFX at all nearby is worth a look
+        if not any(abs(t - k) < 0.9 for t in ev["ticks"] + [m + 0.05 for m in ev["mg_in"]]): say("WARN", f"key word at {k:.2f}s has no SFX within 0.9 s")
     allt = sorted([(t - 0.2, "whoosh") for t in ev["mg_in"]] + [(t, "tick") for t in ev["ticks"]] + [(t, "pop") for t in ev.get("pops", [])])
     for (a, na), (b, nb) in zip(allt, allt[1:]):
         if b - a < 0.08 and na == nb: say("WARN", f"two {na}s {b - a:.2f}s apart at {a:.2f}s (pile-up)")
