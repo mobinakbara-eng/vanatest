@@ -36,20 +36,73 @@ const Word: React.FC<{w: any; t: number; q: number}> = ({w, t, q}) => {
       backgroundImage: `linear-gradient(100deg, #ffffff 0%, #ffffff ${sh - 40}%, #bfe6dc ${sh - 10}%, #ffffff ${sh + 20}%, #ffffff 100%)`, backgroundSize: '300% 100%',
       WebkitBackgroundClip: 'text', color: 'transparent', filter: `blur(${16 * (1 - k)}px) drop-shadow(0 6px 10px rgba(0,0,0,0.45)) drop-shadow(0 0 ${30 * (1 - eo((t - w.t) / 0.8)) + 8}px rgba(11,138,121,0.9))`}}>{w.w}</span>;
   }
-  const glow = w.kind === 'glow';
-  const bg = glow ? DBLUE : TEAL;
+  const ink = w.kind === 'glow' ? DBLUE : TEAL;
+  const fs = Math.min(132, 1380 / Math.max(w.w.length, 3));
   return (
-    <span style={{...keyBase, position: 'relative', margin: '6px 0', padding: '4px 26px 10px'}}>
-      <span style={{position: 'absolute', inset: 0, borderRadius: 16, background: glow ? `linear-gradient(180deg,#0b5e8f,${DBLUE})` : `linear-gradient(180deg,#0b8a79,${TEAL})`,
-        transform: `scaleX(${bw})`, transformOrigin: 'left center',
-        boxShadow: glow ? `0 0 ${36 + 10 * Math.sin(6 * t)}px rgba(80,170,255,0.75), inset 0 0 0 2px rgba(160,215,255,0.6)` : '0 12px 34px rgba(0,0,0,0.35)'}} />
-      <span style={{position: 'relative', fontFamily: 'Gabarito', fontWeight: 900, fontSize: Math.min(132, 1380 / Math.max(w.w.length, 3)), color: CREAM, letterSpacing: -1.5,
-        textShadow: glow ? '0 0 18px rgba(170,220,255,0.8)' : 'none'}}>{w.w}</span>
+    <span style={{...keyBase, position: 'relative', margin: '6px 0', padding: '6px 30px 14px'}}>
+      <Marker id={`mk${Math.round(w.t * 100)}`} p={bw} color={ink} />
+      <span style={{position: 'relative', fontFamily: 'Gabarito', fontWeight: 900, fontSize: fs, color: CREAM, letterSpacing: -1.5}}>{w.w}</span>
     </span>);
+};
+
+// hand-drawn marker swipe: ragged brush ends, slight tilt, dry-brush streaks, drawn left -> right
+const MARK = 'M3,30 C12,22 30,18 52,17 C72,16 88,14 97,9 L99,16 L95,22 L100,30 L96,40 L99,52 L94,62 L98,72 L93,80 C78,86 52,84 30,86 C18,87 9,90 2,94 L5,82 L0,72 L4,60 L1,48 L5,38 Z';
+const Marker: React.FC<{id: string; p: number; color: string}> = ({id, p, color}) => (
+  <svg viewBox="0 0 100 100" preserveAspectRatio="none" style={{position: 'absolute', left: -10, right: -10, top: 0, bottom: 0, width: 'calc(100% + 20px)', height: '100%',
+    overflow: 'visible', transform: 'rotate(-2.2deg)', filter: 'drop-shadow(0 10px 22px rgba(0,0,0,0.28))'}}>
+    <defs>
+      <filter id={`${id}r`} x="-5%" y="-20%" width="110%" height="140%">
+        <feTurbulence type="fractalNoise" baseFrequency="0.035 0.9" numOctaves={2} seed={7} result="n" />
+        <feDisplacementMap in="SourceGraphic" in2="n" scale={5} xChannelSelector="R" yChannelSelector="G" />
+      </filter>
+      <clipPath id={`${id}c`}><rect x={-5} y={-10} width={110 * p} height={120} /></clipPath>
+    </defs>
+    <g clipPath={`url(#${id}c)`} filter={`url(#${id}r)`}>
+      <path d={MARK} fill={color} />
+      <path d="M6,40 C40,36 70,35 96,33" stroke="rgba(255,255,255,0.10)" strokeWidth={3} fill="none" />
+      <path d="M4,66 C35,63 66,64 95,60" stroke="rgba(0,0,0,0.12)" strokeWidth={4} fill="none" />
+      <path d="M10,52 C45,50 70,51 97,48" stroke="rgba(255,255,255,0.06)" strokeWidth={6} fill="none" />
+    </g>
+  </svg>);
+
+// "3–6 Monate": month track 1..6, a marker band sweeps 3 -> 6, the numbers light up one by one
+const Months: React.FC<{ln: any}> = ({ln}) => {
+  const t = useT();
+  if (t < ln.t0 - 0.05 || t > ln.t1 + 0.2) return null;
+  const u = t - ln.t0, q = eo((t - ln.t1 + 0.02) / 0.18);
+  const a = eo(u / 0.35), band = eio((u - 0.25) / 0.7), mon = eo((t - ln.words[1].t + 0.05) / 0.3);
+  const X0 = 140, X1 = 940, step = (X1 - X0) / 5, xs = [0, 1, 2, 3, 4, 5].map(i => X0 + i * step);
+  const bandX0 = xs[2] - 46, bandX1 = bandX0 + (xs[5] + 46 - bandX0) * band;
+  const big = eo((u - 0.02) / 0.35);
+  const num = Math.min(6, 3 + Math.floor(band * 3.999));
+  return <div style={{position: 'absolute', left: 0, width: W, top: ln.y - 60, height: 420, opacity: 1 - q, filter: `blur(${12 * q + 10 * (1 - a)}px)`,
+    transform: `translateY(${-30 * q + 24 * (1 - a)}px)`}}>
+    <div style={{position: 'absolute', left: 0, width: W, top: 0, display: 'flex', justifyContent: 'center', alignItems: 'baseline', gap: 22,
+      opacity: big, transform: `scale(${1.15 - 0.15 * big})`}}>
+      <span style={{fontFamily: 'Ibarra', fontWeight: 700, fontSize: 168, color: '#fff', letterSpacing: -3, textShadow: SH}}>{band <= 0 ? "3" : `3–${num}`}</span>
+      <span style={{fontFamily: 'Gabarito', fontWeight: 700, fontSize: 70, color: '#fff', textShadow: SH, opacity: mon, transform: `translateX(${30 * (1 - mon)}px)`, display: 'inline-block'}}>Monate</span>
+    </div>
+    <svg width={W} height={200} viewBox={`0 0 ${W} 200`} style={{position: 'absolute', left: 0, top: 210, overflow: 'visible'}}>
+      <line x1={X0} y1={70} x2={X0 + (X1 - X0) * a} y2={70} stroke="rgba(255,255,255,0.55)" strokeWidth={4} strokeLinecap="round" />
+      {band > 0 && <g style={{filter: 'drop-shadow(0 8px 16px rgba(0,0,0,0.3))'}}>
+        <svg x={bandX0} y={30} width={Math.max(bandX1 - bandX0, 1)} height={80} viewBox="0 0 100 100" preserveAspectRatio="none" overflow="visible">
+          <path d={MARK} fill={TEAL} transform="rotate(-1.5 50 50)" />
+        </svg></g>}
+      {xs.map((x, i) => {
+        const on = i >= 2 && band * 3.999 >= i - 2, d = eo((u - 0.04 * i) / 0.3);
+        return <g key={i} opacity={d}>
+          <circle cx={x} cy={70} r={on ? 15 : 11} fill={on ? CREAM : 'rgba(255,255,255,0.35)'} stroke={on ? CREAM : 'rgba(255,255,255,0.75)'} strokeWidth={3} />
+          <text x={x} y={150} textAnchor="middle" fontFamily="Gabarito" fontWeight={on ? 800 : 600} fontSize={on ? 46 : 38} fill={on ? '#fff' : 'rgba(255,255,255,0.6)'}
+            style={{textShadow: SH}}>{i + 1}</text>
+        </g>;
+      })}
+    </svg>
+  </div>;
 };
 
 const Line: React.FC<{ln: any}> = ({ln}) => {
   const t = useT();
+  if (ln.special === 'months') return <Months ln={ln} />;
   if (t < ln.t0 - 0.05 || t > ln.t1 + 0.16) return null;
   const q = eo((t - ln.t1 + 0.02) / 0.16);                               // exit: blur up and away
   const ki = ln.words.findIndex((w: any) => w.key);

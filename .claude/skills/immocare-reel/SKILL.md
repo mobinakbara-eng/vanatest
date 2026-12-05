@@ -257,3 +257,7 @@ User rejected AI-generated stickers too. Use real photos from Pexels (free licen
 ## v15 — HD matte + Lottie tiles
 - Person matte: `vana/vana_matte_hd.py` = Robust Video Matting ONNX (rvm_mobilenetv3_fp32.onnx, GitHub release v1.0.0, sha256 88d45312…2828) at full 1080x1920, recurrent state reset at every jump cut, ~0.25 s/frame on 4 CPUs -> WORK/matte_hd.mp4 (compositor uses it when present). Much cleaner hair than rembg 360p.
 - Lottie: `@remotion/lottie@4.0.548` + `lottie-web@5.12.2` (installed with --ignore-scripts). Cream tile 330px, same in/out as photo cards; playbackRate to fit the line; `hold` truncates op. See assets/lottie/README.md.
+
+## v16 — marker highlights + custom number motion
+- Key-word "box"/"glow" pills looked old: replaced by a hand-drawn marker swipe (`Marker` in Caps.tsx: ragged brush path, -2° tilt, turbulence-displaced edges, dry-brush streaks, clip-reveal left→right). Teal or dark blue, cream text.
+- A caption line can be swapped for a custom motion at the caption spot (`special` in vana_v10.py). "3–6 Monate" = month track 1..6, marker band sweeps 3→6, counter "3 → 3–6" in Ibarra + "Monate" on its word.

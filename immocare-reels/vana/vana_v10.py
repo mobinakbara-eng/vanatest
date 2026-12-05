@@ -49,6 +49,7 @@ for li, ln in enumerate(lines):
         if w["key"]: w["kind"] = "serif" if w.get("num") else kinds[li % 5 if li % 5 != 2 else 3]
     ln["align"] = ["center", "left", "center", "right"][li % 4]
     ln["streak"] = li % 3 == 1
+lines[3]["special"] = "months"                                         # "3–6 Monate": custom month-track motion instead of the caption
 
 # ---------------------------------------------------------------- head per frame (world coords)
 masks = np.load(os.path.join(WORK, "out_masks.npy"), mmap_mode="r")
@@ -121,7 +122,7 @@ for ln in lines:
 EMO = [(2, "photos/berlin.jpg", 1), (34, "photos/umbau.jpg", -1), (86, "photos/key.jpg", 1), (126, "photos/saniert.jpg", -1)]   # generated editorial photos (ElevenLabs gpt-image-2.5)
 emoji = [dict(img=e, t=toks[i]["t"] - 0.04, side=sd) for i, e, sd in EMO]
 # brand-recoloured LottieFiles animations on a cream tile: (caption line, animation, side, playback rate, hold-at frame)
-LOT = [(3, "calendar", 1, 1.0, None), (8, "calc", 1, 2.0, None), (14, "pct", 1, 4.6, 100), (28, "grow", -1, 1.6, None)]
+LOT = [(8, "calc", 1, 2.0, None), (14, "pct", 1, 4.6, 100), (28, "grow", -1, 1.6, None)]
 lot = [dict(a=a, t=lines[l]["t0"] + 0.02, d=max(1.0, min(1.6, lines[l]["t1"] - lines[l]["t0"] + 0.25)), side=sd, rate=r, hold=h) for l, a, sd, r, h in LOT]
 json.dump(dict(fps=FPS, frames=N, total=TOTAL, lines=lines, fs=D["fs"], fsA=FS_A, fsB=FS_B, flash=flash, emoji=emoji, lot=lot),
           open(os.path.join(RMX, "public", "caps.json"), "w"), ensure_ascii=False, indent=1)
