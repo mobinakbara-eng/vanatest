@@ -54,7 +54,7 @@ def round_mask(w, h, r):
 
 enc = subprocess.Popen(["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", str(FPS), "-i", "-",
                         "-c:v", "libx264", "-preset", "medium", "-crf", "15", "-pix_fmt", "yuv420p", OUT], stdin=subprocess.PIPE)
-plates, mattes = reader(os.path.join(WORK, "plate.mp4")), reader(os.path.join(WORK, "matte.mp4"), True)
+plates, mattes = reader(os.path.join(WORK, "plate.mp4")), reader(os.path.join(WORK, "matte_hd.mp4" if os.path.exists(os.path.join(WORK, "matte_hd.mp4")) else "matte.mp4"), True)   # HD RVM matte when present
 frozen = None
 for i in range(N):
     t = i / FPS

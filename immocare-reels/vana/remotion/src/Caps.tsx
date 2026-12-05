@@ -1,5 +1,11 @@
 import React from 'react';
-import {AbsoluteFill, Img, staticFile, useCurrentFrame, useVideoConfig} from 'remotion';
+import {AbsoluteFill, Img, Sequence, staticFile, useCurrentFrame, useVideoConfig} from 'remotion';
+import {Lottie} from '@remotion/lottie';
+import lotCalendar from './lot/use_calendar_5.json';
+import lotCalc from './lot/use_calculator_10.json';
+import lotPct from './lot/use_percentage_12.json';
+import lotGrow from './lot/use_growth_chart_4.json';
+const LOTS: Record<string, any> = {calendar: lotCalendar, calc: lotCalc, pct: lotPct, grow: lotGrow};
 import caps from '../public/caps.json';
 import data from '../public/data.json';
 
@@ -139,9 +145,31 @@ const Emo: React.FC<{m: any}> = ({m}) => {
     <Img src={staticFile(m.img)} style={{width: '100%', height: '100%', objectFit: 'cover', transform: `scale(${1.12 - 0.06 * Math.min(u / D, 1)})`}} />
   </div>;
 };
+// brand-recoloured Lottie on a cream tile: same fast in / out as the photo cards, sits behind him
+const Lot: React.FC<{m: any}> = ({m}) => {
+  const t = useT(); const {fps} = useVideoConfig();
+  const u = t - m.t, D = m.d;
+  if (u < -0.02 || u > D + 0.2) return null;
+  const p = eo(u / 0.3), q = eio((u - D) / 0.2);
+  const x = 540 + m.side * 300, y = 520 + 80 * (1 - p) - 20 * u - 240 * q;
+  const S = 330;
+  const base = LOTS[m.a]; const anim = m.hold ? {...base, op: m.hold + 1} : base;
+  return <div style={{position: 'absolute', left: x - S / 2, top: y - S / 2, width: S, height: S, borderRadius: 44, background: '#fbfaf6',
+    boxShadow: '0 26px 48px rgba(23,32,46,0.26), 0 5px 12px rgba(23,32,46,0.14)', opacity: clamp(u / 0.08) * (1 - q),
+    transform: `rotate(${m.side * (2 - 5 * (1 - p)) + m.side * 4 * q}deg) scale(${(0.84 + 0.16 * p) * (1 - 0.1 * q)})`,
+    filter: `blur(${10 * (1 - p) + 16 * q}px)`, overflow: 'hidden'}}>
+    <Sequence from={Math.round(m.t * fps)} layout="none">
+      <div style={{position: 'absolute', inset: 34, transform: `scale(${m.a === 'calc' ? 1.3 : 1})`}}><Lottie animationData={anim} playbackRate={m.rate} style={{width: '100%', height: '100%'}} /></div>
+    </Sequence>
+    {m.a === 'pct' && <div style={{position: 'absolute', inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center',
+      fontFamily: 'Gabarito', fontWeight: 800, fontSize: 64, color: INK, letterSpacing: -1}}>
+      {Math.round(Math.min(Math.max(u, 0) * fps * m.rate, m.hold) / 2.5)}<span style={{fontSize: 40, marginLeft: 2}}>%</span></div>}
+  </div>;
+};
 export const Emoji: React.FC = () => (
   <AbsoluteFill style={{backgroundColor: 'transparent'}}>
     <style>{fontCss}</style>
     {((caps as any).emoji as any[]).map((m, i) => <Emo key={i} m={m} />)}
+    {((caps as any).lot as any[]).map((m, i) => <Lot key={'l' + i} m={m} />)}
   </AbsoluteFill>
 );

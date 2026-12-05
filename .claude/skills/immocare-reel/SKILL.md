@@ -253,3 +253,7 @@ The user rejected emojis twice (Noto = old-fashioned, Fluent 3D = "not our style
 
 ## v14 — real stock photos (Pexels) instead of generated ones
 User rejected AI-generated stickers too. Use real photos from Pexels (free license), always deliver a credit list for the post comment. Card style: almost straight (±2.5°), 4px cream border, radius 26, 380x484. Workflow + credits in `immocare-reels/assets/vana_photos/README.md`.
+
+## v15 — HD matte + Lottie tiles
+- Person matte: `vana/vana_matte_hd.py` = Robust Video Matting ONNX (rvm_mobilenetv3_fp32.onnx, GitHub release v1.0.0, sha256 88d45312…2828) at full 1080x1920, recurrent state reset at every jump cut, ~0.25 s/frame on 4 CPUs -> WORK/matte_hd.mp4 (compositor uses it when present). Much cleaner hair than rembg 360p.
+- Lottie: `@remotion/lottie@4.0.548` + `lottie-web@5.12.2` (installed with --ignore-scripts). Cream tile 330px, same in/out as photo cards; playbackRate to fit the line; `hold` truncates op. See assets/lottie/README.md.

@@ -118,9 +118,12 @@ for ln in lines:
     chin = max((hy[i] + 200 - cy[i]) * z[i] + H / 2 for i in fr) if fr else 900
     ln["y"] = int(min(max(chin + 330, 980), 1420))          # low, around his hands, never on the face
 
-EMO = [(2, "photos/berlin.jpg", 1), (34, "photos/umbau.jpg", -1), (115, "photos/key.jpg", 1), (126, "photos/saniert.jpg", -1)]   # generated editorial photos (ElevenLabs gpt-image-2.5)
+EMO = [(2, "photos/berlin.jpg", 1), (34, "photos/umbau.jpg", -1), (86, "photos/key.jpg", 1), (126, "photos/saniert.jpg", -1)]   # generated editorial photos (ElevenLabs gpt-image-2.5)
 emoji = [dict(img=e, t=toks[i]["t"] - 0.04, side=sd) for i, e, sd in EMO]
-json.dump(dict(fps=FPS, frames=N, total=TOTAL, lines=lines, fs=D["fs"], fsA=FS_A, fsB=FS_B, flash=flash, emoji=emoji),
+# brand-recoloured LottieFiles animations on a cream tile: (caption line, animation, side, playback rate, hold-at frame)
+LOT = [(3, "calendar", 1, 1.0, None), (8, "calc", 1, 2.0, None), (14, "pct", 1, 4.6, 100), (28, "grow", -1, 1.6, None)]
+lot = [dict(a=a, t=lines[l]["t0"] + 0.02, d=max(1.0, min(1.6, lines[l]["t1"] - lines[l]["t0"] + 0.25)), side=sd, rate=r, hold=h) for l, a, sd, r, h in LOT]
+json.dump(dict(fps=FPS, frames=N, total=TOTAL, lines=lines, fs=D["fs"], fsA=FS_A, fsB=FS_B, flash=flash, emoji=emoji, lot=lot),
           open(os.path.join(RMX, "public", "caps.json"), "w"), ensure_ascii=False, indent=1)
 print(len(lines), "lines,", len(shots), "shots, zoom", round(z.min(), 2), "-", round(z.max(), 2))
 for ln in lines[:8]: print(round(ln["t0"], 2), ln["y"], " | ".join(w["w"] + ("*" if w["key"] else "") for w in ln["words"]))
