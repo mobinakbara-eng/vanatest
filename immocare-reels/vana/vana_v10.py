@@ -1,6 +1,7 @@
 """v10 (reference 2 style): shot-based virtual camera (close / medium alternating, fast blurred zoom between, slow push-in)
 + word-by-word kinetic caption lines placed on his chest, never on the face.
-python3 vana_v10.py WORK RMX     (needs WORK/v10_words.json from v10_dump.py, WORK/out_masks.npy)
+python3 vana_v10.py WORK RMX [CONFIG.py]     (CONFIG = vana/videos/<video>.py: LINES, NICE, SPECIAL, EMO, LOT, FLASH_LINES, FRAMES;
+without it the values below for the first video "Leerstand Berlin" are used)   (needs WORK/v10_words.json from v10_dump.py, WORK/out_masks.npy)
 -> WORK/camera10.json, RMX/public/caps.json"""
 import sys, os, json, math
 import numpy as np
@@ -10,7 +11,9 @@ W, H, FPS = 1080, 1920, 30
 D = json.load(open(os.path.join(WORK, "v10_words.json")))
 TOTAL = D["total"]; N = int(round(TOTAL * FPS)); T = np.arange(N) / FPS
 FS = [(f["a"], f["b"]) for f in D["fs"]]
-FS_A, FS_B = FS[0][0], FS[-1][1]
+FS_A, FS_B = (FS[0][0], FS[-1][1]) if FS else (TOTAL + 60, TOTAL + 60)   # no full-screen scene: put it after the end
+CFG = {}
+if len(sys.argv) > 3: exec(compile(open(sys.argv[3]).read(), sys.argv[3], "exec"), CFG)
 toks = [w for ph in D["phrases"] for w in ph]
 
 # ---------------------------------------------------------------- caption lines (hand-made breaks by meaning)
@@ -21,7 +24,8 @@ LINES = [(0, 2, (2,)), (3, 6, (4,)), (7, 9, (9,)), (10, 13, (10, 11, 12)), (14, 
          (83, 86, (86,)), (87, 88, (88,)), (89, 91, (91,)), (92, 94, (94,)), (95, 98, (98,)), (99, 101, (100, 101)),
          (102, 105, ()), (106, 107, (106, 107)), (108, 111, (110, 111)), (112, 112, (112,)), (113, 116, (115,)), (117, 119, (119,)),
          (120, 122, (122,)), (123, 126, (126,)), (127, 130, (130,)), (131, 134, ()), (135, 137, (137,)), (138, 138, (138,))]
-NICE = {"60m²": "60 m²", "240.000": "240.000 €", "60.000": "60.000 €", "VANA": "VANA"}
+NICE = CFG.get("NICE") or {"60m²": "60 m²", "240.000": "240.000 €", "60.000": "60.000 €", "VANA": "VANA"}
+LINES = CFG.get("LINES", LINES)
 
 def join_key(ids):
     ws = [toks[i]["w"] for i in ids]
@@ -49,7 +53,7 @@ for li, ln in enumerate(lines):
         if w["key"]: w["kind"] = "serif" if w.get("num") else kinds[li % 5 if li % 5 != 2 else 3]
     ln["align"] = ["center", "left", "center", "right"][li % 4]
     ln["streak"] = li % 3 == 1
-lines[3]["special"] = "months"                                         # "3–6 Monate": custom month-track motion instead of the caption
+for _li, _sp in CFG.get("SPECIAL", {3: "months"}).items(): lines[_li]["special"] = _sp                                         # "3–6 Monate": custom month-track motion instead of the caption
 
 # ---------------------------------------------------------------- head per frame (world coords)
 masks = np.load(os.path.join(WORK, "out_masks.npy"), mmap_mode="r")
@@ -61,13 +65,13 @@ for i in range(N):
     y0 = rows[0]; hx[i] = np.where(m[y0:y0 + 40].any(0))[0].mean() * W / 360; hy[i] = y0 * H / 644
 
 # ---------------------------------------------------------------- shots
-FRAMES = [("medium", 1.90, 0.14, 0), ("close", 2.40, 0.13, 0), ("medium", 2.00, 0.14, -30), ("close", 2.25, 0.12, 25)]
+FRAMES = CFG.get("FRAMES", [("medium", 1.90, 0.14, 0), ("close", 2.40, 0.13, 0), ("medium", 2.00, 0.14, -30), ("close", 2.25, 0.12, 25)])
 cuts = [0.0]
 for ln in lines:
     t = ln["t0"]
     if FS_A - 0.3 < t < FS_B + 0.3: continue
     if t - cuts[-1] >= 1.7: cuts.append(t)
-cuts.append(FS_A); cuts.append(FS_B)
+if FS: cuts.append(FS_A); cuts.append(FS_B)
 cuts = sorted(set(cuts))
 shots = []
 k = 0
@@ -109,7 +113,7 @@ for i, t in enumerate(T):
         zc, xc, yc = zp + (zc - zp) * p, xp + (xc - xp) * p, yp + (yc - yp) * p
     z[i], cx[i], cy[i] = zc, xc, yc
 cx = np.clip(cx, W / (2 * z), W - W / (2 * z)); cy = np.clip(cy, H / (2 * z), H - H / (2 * z))
-flash = sorted([FS_B] + [lines[i]["t0"] for i in (7, 15, 32)])
+flash = sorted(([FS_B] if FS else []) + [lines[i]["t0"] for i in CFG.get("FLASH_LINES", (7, 15, 32))])
 json.dump(dict(z=z.round(5).tolist(), cx=cx.round(2).tolist(), cy=cy.round(2).tolist(), fs=[FS_A, FS_B], flash=flash,
                cuts=[s["a"] for s in shots]), open(os.path.join(WORK, "camera10.json"), "w"))
 
@@ -119,12 +123,12 @@ for ln in lines:
     chin = max((hy[i] + 200 - cy[i]) * z[i] + H / 2 for i in fr) if fr else 900
     ln["y"] = int(min(max(chin + 330, 980), 1420))          # low, around his hands, never on the face
 
-EMO = [(2, "photos/berlin.jpg", 1), (34, "photos/umbau.jpg", -1), (86, "photos/key.jpg", 1), (126, "photos/saniert.jpg", -1)]   # (token index, photo, side) real Pexels photos, credits in assets/SOURCES.md
+EMO = CFG.get("EMO") or [(2, "photos/berlin.jpg", 1), (34, "photos/umbau.jpg", -1), (86, "photos/key.jpg", 1), (126, "photos/saniert.jpg", -1)]   # (token index, photo, side) real Pexels photos, credits in assets/SOURCES.md
 emoji = [dict(img=e, t=toks[i]["t"] - 0.04, side=sd) for i, e, sd in EMO]
 # brand-recoloured LottieFiles animations on a cream tile: (caption line, animation, side, playback rate, hold-at frame)
-LOT = [(8, "calc", 1, 2.0, None), (14, "pct", 1, 4.6, 100), (28, "grow", -1, 1.6, None)]
+LOT = CFG.get("LOT") if "LOT" in CFG else [(8, "calc", 1, 2.0, None), (14, "pct", 1, 4.6, 100), (28, "grow", -1, 1.6, None)]
 lot = [dict(a=a, t=lines[l]["t0"] + 0.02, d=max(1.0, min(1.6, lines[l]["t1"] - lines[l]["t0"] + 0.25)), side=sd, rate=r, hold=h) for l, a, sd, r, h in LOT]
-json.dump(dict(fps=FPS, frames=N, total=TOTAL, lines=lines, fs=D["fs"], fsA=FS_A, fsB=FS_B, flash=flash, emoji=emoji, lot=lot),
+json.dump(dict(fps=FPS, frames=N, total=TOTAL, lines=lines, fs=D["fs"], fsKind=CFG.get("FS_KIND", "leerstand"), fsT=CFG.get("FS_T", {}), fsA=FS_A, fsB=FS_B, flash=flash, emoji=emoji, lot=lot),
           open(os.path.join(RMX, "public", "caps.json"), "w"), ensure_ascii=False, indent=1)
 print(len(lines), "lines,", len(shots), "shots, zoom", round(z.min(), 2), "-", round(z.max(), 2))
 for ln in lines[:8]: print(round(ln["t0"], 2), ln["y"], " | ".join(w["w"] + ("*" if w["key"] else "") for w in ln["words"]))

@@ -56,7 +56,7 @@ if not os.path.exists(P("words.json")):
     a, _ = librosa.load(P("vocals.wav"), sr=16000)   # pass an array: faster-whisper's own decoder breaks on new PyAV
     m = WhisperModel(os.environ.get("WHISPER_MODEL", "medium"), device="cpu", compute_type="int8")
     segs, info = m.transcribe(a, language=os.environ.get("LANG_CODE", "de"), word_timestamps=True,
-                              initial_prompt="ImmoCare4U, Kurzzeitvermietung, Immobilienverwaltung, Eigentümer, Vermieter, Berlin.")
+                              initial_prompt=os.environ.get("WHISPER_PROMPT", "ImmoCare4U, Kurzzeitvermietung, Immobilienverwaltung, Eigentümer, Vermieter, Berlin."))
     out, lines = [], []
     for s in segs:
         lines.append(f"{s.start:6.2f}-{s.end:6.2f} {s.text.strip()}")

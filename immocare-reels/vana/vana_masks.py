@@ -5,7 +5,8 @@ from PIL import Image
 from rembg import remove, new_session
 WORK = os.path.abspath(sys.argv[1]); SPEED = 1.12; FPS = 30
 SW, SH, MW, MH = 1072, 1920, 360, 644
-pieces = json.load(open(os.path.join(WORK, "vana_pieces.json")))
+_pl = os.path.join(WORK, "vana_pieces_list.json")      # written by vana_edit.py (old vana_real.py wrote a list to vana_pieces.json)
+pieces = json.load(open(_pl if os.path.exists(_pl) else os.path.join(WORK, "vana_pieces.json")))
 sess = new_session("u2net_human_seg")
 out = []
 for p in pieces:
