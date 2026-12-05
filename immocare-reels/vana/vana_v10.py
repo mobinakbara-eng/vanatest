@@ -40,7 +40,7 @@ for li, (a, b, key) in enumerate(LINES):
     while i <= b:
         if key and i == key[0]:
             txt = NICE.get(join_key(key), join_key(key))
-            words.append(dict(w=txt, t=toks[i]["t"], key=True, num=any(c.isdigit() for c in txt))); i = key[-1] + 1
+            words.append(dict(w=txt, t=toks[i]["t"], key=True, num=any(c in "0123456789" for c in txt))); i = key[-1] + 1
         else:
             words.append(dict(w=toks[i]["w"], t=toks[i]["t"], key=False)); i += 1
     lines.append(dict(words=words, t0=words[0]["t"] - 0.06))

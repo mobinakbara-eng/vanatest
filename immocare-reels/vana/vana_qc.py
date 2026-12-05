@@ -310,6 +310,23 @@ if GATE == "grade":
     say("PASS" if np.ptp(L) < 18 else "WARN", f"face brightness changes {np.ptp(L):.0f} L* between shots (> 18 = visible jump: match the takes)")
     say("PASS" if 18 <= np.median(S) <= 50 else "WARN", f"skin saturation {np.median(S):.0f} % (< 18 grey, > 50 orange)")
     say("PASS" if max(clipv) < 3 else "WARN", f"blown highlights max {max(clipv):.1f} % of the frame")
+    # ghosting / smear: sharpness of every frame vs its neighbours; zoom frames (|dz|) may be soft by design, nothing else may
+    Z = np.array(cam["z"]); sharp = []
+    for g in frames(VID, gray=True):
+        sm = cv2.resize(g, (270, 480)); sharp.append(cv2.Laplacian(sm, cv2.CV_32F).var())
+    sharp = np.array(sharp[:n]); bad = []
+    for i in range(len(sharp)):
+        if in_fs(i / FPS, cam) or any(abs(Z[min(k, n - 1)] - Z[max(k - 1, 0)]) > 0.002 for k in range(i - 1, i + 2)): continue
+        if any(-0.12 < i / FPS - fl < 0.26 for fl in cam.get("flash", [])): continue     # white flashes are blurred on purpose
+        ref = np.median(sharp[max(0, i - 15):i + 16])
+        if sharp[i] < 0.5 * ref: bad.append(i)
+    runs_ = []
+    for i in bad:
+        if runs_ and i - runs_[-1][1] <= 2: runs_[-1][1] = i
+        else: runs_.append([i, i])
+    for a_, b_ in runs_: say("FAIL", f"smeared / ghosted frames {a_ / FPS:.2f}-{b_ / FPS:.2f}s (motion blur where the camera does not zoom: jump cut or pan) -> vana_final10.py camera_frame")
+    say("PASS" if not runs_ else "FAIL", "no ghosting outside the zooms")
+    for a_, b_ in runs_[:3]: tiles.append(frame_at(VID, (a_ + b_) / 2 / FPS)); ts = list(ts) + [(a_ + b_) / 2 / FPS]
     sheet("grade", tiles, [f"{t:.1f}s" for t in ts], WORK, cols=7)
     print("LOOK: skin natural (not orange, not grey), background a bit darker than him, white text readable, no colour jump between takes")
     end()

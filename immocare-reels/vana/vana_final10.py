@@ -33,10 +33,12 @@ VIG = np.clip(1 - 0.22 * (((xx - W / 2) / (W * 0.75)) ** 2 + ((yy - H * 0.4) / (
 BG_BACK = (CREAM * np.clip(1.04 - 0.1 * (((xx - W / 2) / W) ** 2 + ((yy - H * 0.55) / H) ** 2), 0.85, 1.05)[..., None]).astype(np.float32)
 RAD = 46
 
+_vw = os.path.join(WORK, "v10_words.json")
+PIECE_START = {int(round(p["o"] * FPS)) for p in json.load(open(_vw))["pieces"]} if os.path.exists(_vw) else set()
 def camera_frame(world, i):
     j = max(i - 1, 0)
-    if FS_A <= i / FPS < FS_B or FS_A <= j / FPS < FS_B: j = i
-    mv = abs(Z[i] - Z[j]) * 1000 + 0.3 * (abs(CX[i] - CX[j]) + abs(CY[i] - CY[j]))   # blur the zooms, not the head tracking
+    if FS_A <= i / FPS < FS_B or FS_A <= j / FPS < FS_B or i in PIECE_START: j = i   # never blur across a jump cut (the head jumps)
+    mv = abs(Z[i] - Z[j]) * 1000                                       # blur the zooms only, not the head tracking (pans smeared into ghosts)
     ns = 1 if mv < 5 else int(min(9, 3 + mv / 12))                    # real motion blur on the fast zooms
     acc = np.zeros((H, W, 3), np.float32)
     for a in np.linspace(0.35, 1, ns):

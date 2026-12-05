@@ -42,11 +42,11 @@ The scripts live in `immocare-reels/vana/`; `pipeline/` is shared with ImmoCare.
 | Step | Script | Writes |
 |---|---|---|
 | prepare | `../pipeline/prepare.py LINK WORK` | source.mp4, orig.wav, vocals.wav, words.json, transcript.txt, faces.json |
-| edit | `vana_real.py` (**per-video config**: RANGES, CUTS, FIX, SPEED 1.12), then `v10_dump.py WORK` | WORK/v10_words.json, vana_real_events.json |
+| edit | `vana_edit.py WORK videos/<video>.py` (**one config file per video**: LANG, RANGES, CUTS, KEEP, INSERT, FIX, KEY, FS, plus the vana_v10 values) | vana_pieces_list.json, v10_words.json, vana_real_events.json |
 | masks | `vana_masks.py WORK` | out_masks.npy (360×644, used for head tracking) |
-| plate | `vana_plate.py WORK RMX` | plate.mp4, matte.mp4, RMX/public/data.json |
+| plate | `vana_edit.py WORK videos/<video>.py --plate RMX` | plate.mp4, matte.mp4 |
 | HD matte | `vana_matte_hd.py WORK rvm.onnx` | matte_hd.mp4 (the compositor prefers it) |
-| camera + captions | `vana_v10.py WORK RMX` (**per-video**: LINES, EMO, LOT, `special`) | camera10.json, RMX/public/caps.json |
+| camera + captions | `vana_v10.py WORK RMX videos/<video>.py` (LINES, NICE, SPECIAL, EMO, LOT, FLASH_LINES, FRAMES from the config) | camera10.json, RMX/public/caps.json |
 | layers | Remotion `caps` + `emoji` compositions (`remotion/src/Caps.tsx`; full-screen scenes `Fs` are **per-video**) | RMX/out/seq_caps, seq_emoji |
 | composite | `vana_final10.py WORK RMX video.mp4` | video.mp4 (no audio) |
 | SFX cues | `vana_events.py WORK RMX` | vana_real_events.json (whoosh, ticks) |
@@ -99,6 +99,23 @@ python3 -W ignore immocare-reels/pipeline/prepare.py "<link>" $WORK
 
 ### 2. Edit (choose the takes)
 
+**Check the language first.** The heating-law video (2026-12-05) was in **English**. Whisper forced to German "translated" it into nonsense ("Ölheizungsgesetz"). Listen to the first sentence, or run Whisper without `language`, and set `LANG` in the config. Captions use the spoken language.
+
+**Transcribe with `large-v3`.** Use `vad_filter=False` and `condition_on_previous_text=False`, and transcribe doubtful windows of 2–4 s on their own. Medium mis-timed whole sentences, and large-v3 over the full file still merges restarts ("Since July 20… since July 29th"). A word that lasts more than 1 s almost always hides a restart or a pause: transcribe that window alone.
+
+Start from `vana/videos/heizung_2026-12.py` as the template:
+- `RANGES`: one per sentence, best take, in loop order.
+- `CUTS`: fillers and stutters.
+- `KEEP`: quiet words that the −40 dB silence trim would eat (the soft "in" of "it's in").
+- `INSERT`: words Whisper dropped, as (range, source second, text), so they still show in the captions.
+- `FIX`: spelling fixes. They match the word with or without punctuation.
+
+The silence trim only removes gaps that stay ≥ 0.10 s after the margins. Removing 0.04 s inside a phrase smears words ("in gas" → "India").
+
+Look at the energy curve (librosa RMS) at every range boundary: a short burst right at the start of a range is usually the tail of the abandoned take ("from…").
+
+The steps below written for the old `vana_real.py` chain apply to the Leerstand video only. New videos use `vana_edit.py`.
+
 - Read `transcript.txt` completely. The user records many takes. Pick the **best take of each sentence**, in script order, and put the closing question first (loop).
 - Copy the current `vana_real.py` and rewrite `RANGES` (source seconds, in final order), `CUTS` (fillers and stumbles) and `FIX` (Whisper spelling: KfW, VANA, Tilgungszuschuss, number formats). Keep `SPEED = 1.12`.
 - Re-transcribe doubtful windows with `initial_prompt="Ähm, äh."` and `vad_filter=False`. Cut any "word" longer than 1 s, because it hides a repeat ("den Kaufpreis, den Kaufpreis").
@@ -120,7 +137,8 @@ python3 -W ignore immocare-reels/pipeline/prepare.py "<link>" $WORK
 - Level spread between pieces must be < 12 dB.
 - Music + SFX bed must sit −20 to −6 dB under the voice (v16: −9).
 - Loudness −14 ± 1 LUFS, true peak ≤ −0.5 dBTP, sibilance ratio < 0.35 (otherwise add a de-esser).
-- **Also listen**: cut 3 × 2 s from the mix and transcribe them with Whisper. The words must match the transcript.
+- **Also listen**: transcribe `voice_final.wav` with large-v3 (whole file, then 3–4 s windows wherever it reads oddly) and compare it with the script. This caught smeared micro-cuts and a hidden "Next, next year" stutter that no number shows.
+- If the bed measures above −6 dB, the cause is usually SFX, not music. With many shot changes, `vana_events.py` sets `sfx_db = -3`, and ticks are thinned (≥ 0.9 s apart, none next to a whoosh).
 
 ### 4. Masks, plate and HD matte (long; run in the background)
 
@@ -183,6 +201,7 @@ Run `python3 $V/vana_final10.py $WORK $RMX $WORK/video.mp4`.
 - Saturation 18–50 %, blown highlights < 3 %.
 - On the sheet: skin natural and warm, white text readable on the background, no dark or flat shots.
 - If the source is dim, lift it in `vana_final10.py` (gamma or curves on the plate), not in the export.
+- **Ghosting:** the gate now measures every frame's sharpness against its neighbours, excluding zooms and flashes. Smeared frames are a FAIL. They came from motion blur triggered by the head jump at jump cuts; `camera_frame` now blurs zooms only and never across a piece start.
 
 ### 8. SFX and final mix
 
@@ -267,3 +286,8 @@ bash immocare-reels/pipeline/export25.sh $WORK/video.mp4 $WORK/mix.wav $WORK/VAN
 - **Matte edges:** the boundary frame of an FS scene has no person by design (the gate uses ceil). The HD matte must reset at every cut, or the hair trails.
 - **Whisper:** it puts some words late and writes brand names wrong (KW→KfW, Wana→VANA, Umbro→Umbau). Fix them in `FIX`.
 - **Remotion layer frames** are named `element-0000.png`, and the compositor expects `RMX/out/seq_<layer>/`.
+- **Number style:** Python's `isdigit()` is true for "₂". Number detection uses ASCII digits only, so "CO₂" gets the marker, not the faded serif.
+- **Full-screen scene:** the old bank/KfW `Fs` scene only renders when `caps.fsKind == 'leerstand'`. A video where he never reads notes uses `FS = []`.
+- **Custom number motion:** `Co2` in Caps.tsx (a price track with years, a marker band and a counter) is a second template next to `Months`. Set it with `SPECIAL = {line: "co2"}`.
+- **Standing, knee-length framing:** use `FRAMES` medium 1.6/1.72 and close 2.05/2.15 (the seated video used 1.9/2.4).
+- **Logos in photos:** remove brand logos (Pexels uploads from manufacturers) with `cv2.inpaint` on a mask of the dark logo pixels, and check the result zoomed in.
