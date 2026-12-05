@@ -237,6 +237,29 @@ bash immocare-reels/pipeline/export25.sh $WORK/video.mp4 $WORK/mix.wav $WORK/VAN
 3. Commit the per-video scripts (vana_real.py, vana_v10.py, Caps.tsx) and any new photos or Lottie files to the repo.
 4. If the user gives new feedback, add it to "Approved style" below.
 
+### 11. Optional: swap the speaker's voice (asked for the heating-law video, 2026-12-05)
+
+Use this when the user wants another voice that sounds like him ("یه وایس دیگه شبیه همین صدا"). Use speech-to-speech so the lip sync stays; the video itself is not re-rendered.
+
+1. **Choose the voice.** Only stock voices from the shared library, never a clone of a real, identifiable person.
+   - Search `GET /v1/shared-voices?gender=male&accent=german&language=en` (for German videos use `language=de`).
+   - Download the `preview_url` files into their own folder and run `file` on them.
+   - Rank the voices against `WORK/voice_cut.wav` by median F0 (his is about 186 Hz) and by the distance between MFCC means.
+   - For the heating-law video, the closest were **Ivano** `ZBjEfck3GpofRpP7YduB` and Klaus `Jvf6TAXwMUVTSR20U0f9`. Ivano was used.
+2. **Add the voice to the account:** `POST /v1/voices/add/<public_owner_id>/<voice_id>` with body `{"new_name": ...}`.
+3. **Convert the speech:**
+   - Convert `voice_cut.wav` (the isolated, cut voice before tempo) to 44.1 kHz 16-bit WAV.
+   - `POST /v1/speech-to-speech/<id>?output_format=mp3_44100_128` with `model_id=eleven_multilingual_sts_v2`, `voice_settings` stability 0.6 and similarity 0.85.
+   - Use 128 kbps: on the PAYG tier, 192 kbps returns 403 and nothing is charged.
+   - Cost is about 17 credits per second.
+4. **Check the result:**
+   - Cross-correlate the envelopes with the input. The drift was ≤ 10 ms, so the lips stay in sync.
+   - Transcribe the result in windows, and compare it with the same windows of the original.
+   - Words he mumbles stay unclear in any voice ("landlords pay"). The captions carry the correct text, so this is acceptable. Trying a second voice does not help.
+5. **Remix:**
+   - Run `VOICE_SWAP=<sts 48 kHz wav> python3 $V/vana_real_audio.py $WORK $WORK/mix_v2.wav`. It applies the same EQ, compression, tempo, music and SFX.
+   - Run the `voice` gate, then export as vN+1 and run the `export` gate.
+
 ## Approved style (v10 → v16, do not change without the user asking)
 
 **Camera**

@@ -64,7 +64,15 @@ for p in ev["pieces"]:
         x[:fd] *= np.linspace(0, 1, fd); x[-fd:] *= np.linspace(1, 0, fd)
     parts.append(x)
 voice_cut = os.path.join(WORK, "voice_cut.wav")
-sf.write(voice_cut, np.concatenate(parts), SR, subtype="FLOAT")
+cut_audio = np.concatenate(parts)
+swap = os.environ.get("VOICE_SWAP")   # speech-to-speech result of voice_cut.wav (same timing, other voice)
+if swap:
+    sw = load(swap, mono=True)
+    sw = np.pad(sw, (0, max(0, len(cut_audio) - len(sw))))[:len(cut_audio)]
+    print("voice swapped from", os.path.basename(swap))
+    voice_cut = os.path.join(WORK, "voice_cut_swap.wav")
+    cut_audio = sw
+sf.write(voice_cut, cut_audio, SR, subtype="FLOAT")
 proc = os.path.join(WORK, "voice_final.wav")
 subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", voice_cut, "-af",
                 "highpass=f=80,equalizer=f=300:t=q:w=1.2:g=-2.5,equalizer=f=3200:t=q:w=1.2:g=2.5,equalizer=f=9000:t=h:w=0.7:g=1.5,"
