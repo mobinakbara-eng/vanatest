@@ -136,6 +136,8 @@ Send via Drive/Dropbox link, never via WhatsApp/Telegram (they compress).
 
 ## VANA real-footage reels (`immocare-reels/vana/`)
 
+> **For a new VANA video use the `vana-reel` skill** (`.claude/skills/vana-reel/SKILL.md`): the full current workflow with a QC gate after every step. The sections below are the history of how the style got there.
+
 VANA brand: cream #f7f6f2, ink #17202e, teal #065d53, dark blue #063c5d, Ibarra Real Nova + Gabarito, logo in
 `assets/brand_vana/`. Scripts are loops: the video starts on the closing question and the end runs into the start.
 - `vana_real.py WORK OUT.mp4 [--preview t,...]`: RANGES (source seconds in loop order), SPEED 1.12 (user wanted a faster tempo),

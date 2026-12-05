@@ -119,7 +119,7 @@ for ln in lines:
     chin = max((hy[i] + 200 - cy[i]) * z[i] + H / 2 for i in fr) if fr else 900
     ln["y"] = int(min(max(chin + 330, 980), 1420))          # low, around his hands, never on the face
 
-EMO = [(2, "photos/berlin.jpg", 1), (34, "photos/umbau.jpg", -1), (86, "photos/key.jpg", 1), (126, "photos/saniert.jpg", -1)]   # generated editorial photos (ElevenLabs gpt-image-2.5)
+EMO = [(2, "photos/berlin.jpg", 1), (34, "photos/umbau.jpg", -1), (86, "photos/key.jpg", 1), (126, "photos/saniert.jpg", -1)]   # (token index, photo, side) real Pexels photos, credits in assets/SOURCES.md
 emoji = [dict(img=e, t=toks[i]["t"] - 0.04, side=sd) for i, e, sd in EMO]
 # brand-recoloured LottieFiles animations on a cream tile: (caption line, animation, side, playback rate, hold-at frame)
 LOT = [(8, "calc", 1, 2.0, None), (14, "pct", 1, 4.6, 100), (28, "grow", -1, 1.6, None)]
