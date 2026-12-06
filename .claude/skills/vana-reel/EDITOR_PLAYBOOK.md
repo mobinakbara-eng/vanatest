@@ -2,6 +2,8 @@
 
 These rules are distilled from editing courses and guides (sources at the end) and turned into rules for our pipeline. Rules marked **[gate]** are checked automatically by `vana_qc.py`. The others you check by eye on the contact sheets.
 
+**Update 2026-12-06:** rules from the deep research `reports/Short form reel editing curriculum.md` (2025–2026 courses and guides) are added below and marked **(R)**. Most numbers come from tool vendors' blogs, not from Instagram, so they are starting presets. Where they conflict with the user's approved style, **the approved style wins**, and the conflict is written next to the rule.
+
 How to use this file:
 - Read it before step 2 (edit) and again before step 5 (camera and captions).
 - When the user gives feedback, add it here as a rule, with the date.
@@ -12,6 +14,10 @@ How to use this file:
 - The first sentence is the question or the claim, not an introduction. If it takes more than 3 s to reach the point, cut it or start later in the sentence.
 - Open with the loop question, so the end runs back into the start (house style).
 - Give the hook its own premium motion. Example: the 40.000 odometer with the window facade in Leerstand v17.
+- **(R) [gate `pacing`]** The spoken hook line has **at most 8 words** and lasts **at most 3 s** (v17: 7 words, 2.9 s). Instagram now reports a **Skip rate**: the share of viewers who leave in the first 3 s.
+- **(R)** Hook families that work: a contrarian claim, a curiosity gap ("Warum stehen …?"), a callout to the viewer ("Wenn du in Berlin mietest …"), the result first, or a pattern interrupt (start mid-movement). Never open with a greeting, a logo or "Also, …".
+- **(R) Beat map** for a 45 s reel: hook 0–3 s → promise / why stay 3–7 s → 2–4 value beats, one idea each, with a mini re-hook in the middle → loop / CTA in the last 2–8 s. The last phrase runs into the first word.
+- **(R)** Length: Instagram says "no ideal length", and absolute watch time counts. Do not cut strong content just to reach 30 s.
 
 ## 2. Pacing and pattern interrupts
 
@@ -26,15 +32,33 @@ How to use this file:
 - Alternate the framing between close and medium about every 1–2 s. `vana_v10.py` does this per line.
 - **Do not over-edit.** Every effect must point at the story: the number, the place, the turn. Constant noise tires viewers. If an effect has no meaning, drop it.
 - New *information* (not just new pixels) at least every 10–15 s. Read the transcript and check that each block adds a fact.
+- **(R) Pacing curve:** densest in 0–3 s, about every 2 s up to 10 s, then 2–5 s driven by new information, and calmer on the CTA. Vary the shot lengths: equal lengths feel robotic (OpusClip, 13.5M clips).
+- **(R) Conflict, flagged:** a 2026 test (reported second-hand) found that *faster* cutting lowered engagement, and Mario Joos says pacing is "the speed of new information, not cut speed". Our approved style has one event every 0.4 s and was approved, so keep it. But if a new video feels hectic, remove decoration events (ticks, extra cards) before removing information.
 
 ## 3. Cutting a talking head
 
 - Make jump cuts invisible with **punch-ins**: the next piece starts at a different zoom. The shot camera does this, so never cut twice at the same zoom.
+- **(R) [gate `pacing`]** Punch-in size: **aim for ×1.15–1.25** between shots. Below ×1.05 it reads as a mistake, and above ×1.35 the picture goes soft. v17: ×1.06–1.25.
+  - The punch-in lands exactly on the stressed word: 2 frames late reads as a glitch.
+  - Research says 3–4 punch-ins per 40 s on a fixed single camera. Our shot camera changes framing per line (approved), so this limit does not apply. It does apply to *extra* zoom pops on top of that.
+  - With 4K source, up to ×2 stays sharp. Our source is 1072 px wide, so the limit is z ≈ 2.4–2.65 (gate `camera`).
 - **J/L cuts:**
   - When the next shot or graphic belongs to the next sentence, let its sound lead by 2–4 frames (J cut).
   - Graphics already enter about 0.04 s before their word, which is the visual version of the same rule.
   - Whooshes sit at the cut − 0.05 s.
 - Cut every pause, breath, "ähm" and restart. Use the silence trim (−40 dB, at least 0.10 s left after the margins) and the micro-cut rule: no cut inside a silence shorter than 0.22 s.
+- **(R) Silence padding** (`PAD_BEFORE`, `PAD_AFTER` in `vana_real.py`):
+  - Research preset: **0.05–0.10 s before** a word (2–3 frames) and **0.15–0.25 s after** (5–8 frames), because trailing s, t and ch fade over 50–150 ms.
+  - Approved v16/v17 use 0.06 / 0.06 (tighter, more energy).
+  - If the Whisper listen check or the user hears clipped endings, raise `PAD_AFTER` to 0.15.
+  - If it "sounds like a machine gun", raise the minimum silence that gets cut.
+  - The silence threshold works best at 6–10 dB above the room tone, not at a fixed −40 dB.
+- **(R) J cut:** let the sound of the next shot lead by 6–12 frames at 30 fps (tune by ear). In a single-speaker reel this matters mainly for B-roll and full-screen scenes: his voice runs on (L cut) while the picture changes.
+- **(R) B-roll and photo cards:**
+  - 2–5 s per clip, and cut before it freezes.
+  - Use them to cover jump cuts and concrete nouns.
+  - No fixed A/B-roll ratio exists for Reels.
+  - Stock must match his footage: frame rate first, then exposure, then colour; add a little shared grain.
 - Where he looks at his notes, or a take is weak but the words are needed, cover it with a full-screen scene or B-roll. Never show the bad take.
 
 ## 4. Numbers and text (finance and real estate)
@@ -45,6 +69,24 @@ How to use this file:
 - The video must work **with the sound off**: the captions carry the whole argument.
 - Use comparisons as graphics: before/after, Miete vs. Einkauf, with a strike-through on the wrong answer (`strike`).
 - Finance content: offer the user a short **disclaimer line** for the post or the end ("Keine Anlage- oder Steuerberatung"). This is their decision; ask once per new topic.
+- **(R) [gate `pacing`] Number timing:**
+  - A counter rolls **0.6–1.2 s** with a fast start and a slow landing, for example cubic-bezier(0.16, 1, 0.3, 1).
+  - The final value then **holds ≥ 1.5 s**. The gate warns below 1.4 s for the whole number motion (v17 Months: 1.42 s).
+  - Use tabular digits so the numbers do not jitter.
+  - Build chart bars in 0.5–1 s with a 3–5 frame stagger, and show the top 3–5 items only.
+- **(R) [gate `pacing`]** Every caption line stays **≥ 0.5 s** on screen (aim for 0.67 s = 20 frames). Captions are 2–5 words, with contrast ≥ 4.5:1.
+- **(R) Easing values** (Remotion, 30 fps):
+  - word entrance 6–9 frames, decelerate (0.05, 0.7, 0.1, 1);
+  - exit 4–6 frames, accelerate (0.3, 0, 0.8, 0.15);
+  - title moves 12–15 frames.
+  - A Remotion spring with damping 10 bounces. Use damping ≥ 200 for no bounce, which is our style.
+- **(R) [gate `layers`] Safe zone:**
+  - Meta says keep the top 14 %, bottom 35 % and sides 6 % clear, which leaves a ≈ 950 × 980 px box.
+  - Critical text goes above y ≈ 1450, with ≥ 60 px from the side edges.
+  - Our captions sit at y 980–1420, which is correct.
+- **(R) Compliance (Germany), binding, not style. [gate `pacing` prints a reminder]**
+  - Paid or partner content needs a clear **"Werbung"** label from frame 1, and conflicts of interest are disclosed openly (BaFin 2025).
+  - A reel advertising a specific property must show the **GEG §87 energy data**: certificate type, energy value, heating source, year of construction and efficiency class. Whether Instagram counts as a "commercial medium" under §87 is still open, and §87 is being amended, so ask the user per listing reel.
 
 ## 5. Sound design (layers, not single effects)
 
@@ -58,10 +100,40 @@ How to use this file:
   - low (sub hit) for weight on the main reveal only.
 - Music runs under the whole video at −17 dB with ducking. Calm explaining parts can go 2 dB lower and energetic parts 1–2 dB higher.
 - **[gate `voice`]** The music and SFX bed sits −20 to −6 dB under the voice. With many whooshes (over 0.35/s), lower them by 3 dB (`sfx_db`).
+- **(R) Loudness:** **−14 LUFS, true peak ≤ −1 dBTP** (gate). Instagram normalises loudness on the phone, so louder gains nothing. The balance between voice, music and SFX matters more than the absolute figure.
+  - Conflict, flagged: OpusClip says −12 to −10 LUFS, but gives no evidence. Stay at −14.
+- **(R) Ducking:**
+  - Music *rests* 8–10 dB under the voice, plus a further 6–12 dB duck while he speaks. The sources say 6–12 vs 14–25 dB, because they measure different things.
+  - Duck release is 300–500 ms for jump-cut speech.
+  - Our −17 dB plus ducking is inside this range.
+- **(R) Voice chain:**
+  - high-pass at 80–100 Hz (gate `voice`: low-rumble ratio);
+  - cut 300–600 Hz if it sounds boxy;
+  - +2–3 dB at 2–5 kHz for presence;
+  - compression 3:1–4:1 with light gain reduction;
+  - de-esser at 5–8 kHz (gate: sibilance ratio).
+- **(R) SFX:**
+  - 12–18 dB under the voice.
+  - Align each SFX by its peak, not by the start of the file: the impact peak lands on the frame.
+  - One SFX per real reveal, not one per word. That is the 2026 direction of fewer, better events.
+- **(R) Music:** 90–115 BPM for explainers. Choose the music to the energy of the hook, and keep it the same through the video.
 
 ## 6. Look
 
 - Natural warm skin, a slight push-in inside each shot, and motion blur only on zooms (**[gate `grade`]**: ghosting check).
+- **(R) [gate `grade`]** Face brightness matches across every cut: a jump over 8 L* is a WARN (about ±5 IRE, half a stop).
+- **(R) Skin and correction:**
+  - Lighter skin sits at 60–70 IRE, and skin lies on the vectorscope skin line within a couple of degrees.
+  - Correction order: technical transform → white balance on neutral areas → exposure and contrast matched to the hero shot → saturation → skin → look.
+  - Fix skin with the broadest tool that works.
+- **(R) iPhone HDR footage** (Dolby Vision / HLG): convert it to Rec.709 **once**, at the start, with tone mapping. Washed out means HLG was read as SDR; neon skin means no gamut compression. Deliver SDR, because graphics and captions look wrong in HDR.
+- **(R) 2026 look:**
+  - Natural skin, slight midtone contrast, no crushed blacks (the re-encode makes them band).
+  - Heavy teal-orange looks dated.
+  - Check the grade on a phone-sized view (the contact sheet).
+- **(R) 2026 design direction:**
+  - "Imperfect editorial": a serif for numbers (our Ibarra Real Nova fits), one brand accent per line, subtle grain, and a calm settle with no bounce.
+  - Dated: the yellow Hormozi highlight, per-word shake, neon pills and emoji captions. This confirms the user's own verdict on pills and emojis.
 - Use brand colours only: cream, ink, teal and dark blue. A graphic's accent colour carries meaning: teal = positive or key, dark blue = cost.
 - Graphics come in fast (0.3 s), never sit still, and leave fast. A single graphic lasts at most 1.8 s, except a building card whose rows keep arriving.
 
@@ -70,8 +142,22 @@ How to use this file:
 - Before cutting, write the story in one sentence and mark the 3 beats: hook → problem/numbers → turn → call to action.
 - Watch the result once **muted** (are the captions enough?) and once **eyes closed** (is the sound enough?). Here that means the contact sheet plus the Whisper listen-check.
 - Keep a reference library: when the user sends reels they like, measure them (cuts per second, caption style, number of SFX, colours) and add the numbers here.
+- **(R) Iterate with data:**
+  - After posting, read the reel's **retention curve** and **Skip rate**.
+    - A cliff in 0–3 s means the hook or frame 1 failed.
+    - A steady slide means the value beats are too slow.
+    - A dip in the middle needs a re-hook.
+    - A bump at the end means the loop worked.
+  - Targets for a 45 s reel: Skip rate ≤ 30–35 %, a flat middle, and average watch ≥ 50 %, measured against the account's own median.
+- **(R) Trial Reels** (shown to non-followers only, insights after about 24 h): test new hooks by changing **one variable**.
+  - Record a new spoken first line and a new frame 1. Do not upload the same file re-trimmed, which risks duplicate detection.
+  - Compare Skip rate, average watch time and sends per reach.
+  - We can render 2–3 hook variants from one edit by swapping the first piece and its graphic.
+- **(R) Upload bitrate:** Instagram re-encodes everything, and research says 6–10 Mbit/s for 1080p. The user's 25 MB limit gives about 4.3 Mbit/s for 45 s. That is acceptable, and the limit wins (gate `export` prints the value).
 
 ## Sources
+
+- **(R) Full report with every source link and the table of conflicts:** `reports/Short form reel editing curriculum.md`. Notes are in `research_notes/Short form reel editing curriculum/`.
 
 - Hooks in the first 3 seconds:
   - https://www.capcut.com/create/short-form-video-hooks-first-3-second-patterns

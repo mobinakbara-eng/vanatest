@@ -22,6 +22,10 @@ CUTS = [(54.40, 54.68), (55.50, 56.04), (84.80, 86.10), (128.0, 128.37), (133.90
 def dur(p): return (p["e"] - p["s"]) / SPEED
 FIX = {"KW": "KfW", "Wana.": "VANA.", "Wana": "VANA", "Umbro": "Umbau", "Tilgungszuschlag.": "Tilgungszuschuss.", "Tilgungszuschlag": "Tilgungszuschuss", "1150": "1.150", "%": "Prozent"}
 
+# silence padding (EDITOR_PLAYBOOK 3): air kept before a word / after a word when a silence is cut.
+# research preset 0.05-0.10 s before, 0.15-0.25 s after; approved v16/v17 use 0.06 / 0.06 (tight).
+# raise PAD_AFTER to 0.15 if trailing s / t / ch sound clipped in the listen check.
+PAD_BEFORE, PAD_AFTER = 0.06, 0.06
 def energy_silences(thr=None, min_len=0.22):
     import librosa
     y, sr = librosa.load(os.path.join(WORK, "vocals.wav"), sr=16000)
@@ -31,7 +35,7 @@ def energy_silences(thr=None, min_len=0.22):
     for i, s in enumerate(sil):
         if s and st is None: st = i
         if (not s or i == len(sil) - 1) and st is not None:
-            if (i - st) * 0.01 >= min_len: spans.append((st * 0.01 + 0.06, i * 0.01 - 0.06))
+            if (i - st) * 0.01 >= min_len: spans.append((st * 0.01 + PAD_AFTER, i * 0.01 - PAD_BEFORE))
             st = None
     return spans
 

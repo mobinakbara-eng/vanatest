@@ -9,6 +9,7 @@ python3 vana_qc.py camera  WORK                 after vana_v10.py (framing, head
 python3 vana_qc.py layers  WORK RMX             after the Remotion caps + emoji renders (text on face, cut-off numbers, safe zone)
 python3 vana_qc.py sfx     WORK RMX             after vana_events.py + audio (SFX on the right moments)
 python3 vana_qc.py grade   WORK VIDEO.mp4       after vana_final10.py (light / colour / skin)
+python3 vana_qc.py pacing  WORK RMX             after the layers (visual change every 2 s, hook, numbers on screen, punch-ins, holds)
 python3 vana_qc.py export  MIX.wav FILE...      after export25.sh (size < 25 MB, 4K + 1080p, duration, audio)
 Every gate prints PASS / WARN / FAIL lines and ends with RESULT; sheets go to WORK/qc/<gate>.jpg."""
 import sys, os, json, subprocess, re
@@ -156,6 +157,8 @@ if GATE == "voice":
         hi = v.copy(); X = np.abs(np.fft.rfft(hi[: sr * 20])); f = np.fft.rfftfreq(min(len(hi), sr * 20), 1 / sr)
         sib = X[(f > 5000) & (f < 9000)].mean() / (X[(f > 200) & (f < 3000)].mean() + 1e-9)
         say("PASS" if sib < 0.35 else "WARN", f"sibilance ratio {sib:.2f} (high = harsh 's', add a de-esser)")
+        rum = X[(f > 20) & (f < 80)].mean() / (X[(f > 200) & (f < 3000)].mean() + 1e-9)
+        say("PASS" if rum < 0.5 else "WARN", f"low rumble ratio {rum:.2f} (< 0.5; high = add a high-pass at 80-100 Hz)")
         mx = load_mono(MIX); n = min(len(mx), len(v))
         mus = mx[:n] - v[:n] * (np.dot(mx[:n], v[:n]) / (np.dot(v[:n], v[:n]) + 1e-9))
         mr = 20 * np.log10(np.sqrt(np.mean(mus ** 2)) + 1e-9) - 20 * np.log10(np.sqrt(np.mean(v[np.abs(v) > 0.01] ** 2)) + 1e-9)
@@ -228,7 +231,7 @@ if GATE == "layers":
     caps = json.load(open(os.path.join(RMX, "public", "caps.json"))); hx, hy = heads(WORK, n)
     png = lambda L, i: cv2.imread(os.path.join(RMX, "out", f"seq_{L}", f"element-{i:04d}.png"), cv2.IMREAD_UNCHANGED)
     if png("caps", 0) is None: say("FAIL", "no caps PNG sequence: render it first"); end()
-    face_hits, edge, safe, emo_edge = [], [], [], []
+    face_hits, edge, safe, emo_edge, side = [], [], [], [], []
     for i in range(0, n, 2):
         t = i / FPS; c = png("caps", i)
         if c is None: say("FAIL", f"missing caps frame {i}"); break
@@ -243,6 +246,7 @@ if GATE == "layers":
                 sub = a[max(y0, 0):max(y1, 0), max(x0, 0):max(x1, 0)]
                 if sub.size and sub.mean() > 0.004: face_hits.append(t)
                 if by1 > 1660 or (bx1 > 1010 and by1 > 1150): safe.append(t)   # IG caption bar / like-comment-share column
+                if bx0 < 60 or bx1 > W - 60: side.append(t)                       # research: >= 60 px edge clearance (Meta 6 %)
         e = png("emoji", i) if os.path.isdir(os.path.join(RMX, "out", "seq_emoji")) else None
         if e is not None and (e[..., 3] > 40).any():
             ys, xs = np.where(e[..., 3] > 40)
@@ -257,6 +261,7 @@ if GATE == "layers":
     for a, b in spans(edge): say("FAIL", f"text / number cut by the frame edge {a:.2f}-{b:.2f}s -> smaller fontSize or shorter line")
     for a, b in [r for r in spans(safe) if r[1] - r[0] >= 0.2]: say("WARN", f"text in the Instagram UI zone (bottom caption / right buttons) {a:.2f}-{b:.2f}s")
     for a, b in spans(emo_edge): say("WARN", f"photo / Lottie card touches the frame edge {a:.2f}-{b:.2f}s")
+    for a, b in [r for r in spans(side) if r[1] - r[0] >= 0.2]: say("WARN", f"caption closer than 60 px to the side edge {a:.2f}-{b:.2f}s (safe zone: sides 6 %)")
     say("PASS" if not face_hits else "FAIL", "captions never on the face")
     say("PASS" if not edge else "FAIL", "every word and number fully inside the frame")
     pl = os.path.join(WORK, "plate.mp4"); tiles, labels = [], []
@@ -310,6 +315,19 @@ if GATE == "grade":
     say("PASS" if np.ptp(L) < 18 else "WARN", f"face brightness changes {np.ptp(L):.0f} L* between shots (> 18 = visible jump: match the takes)")
     say("PASS" if 18 <= np.median(S) <= 50 else "WARN", f"skin saturation {np.median(S):.0f} % (< 18 grey, > 50 orange)")
     say("PASS" if max(clipv) < 3 else "WARN", f"blown highlights max {max(clipv):.1f} % of the frame")
+    # exposure match across cuts (research: same setup within +-3-5 IRE, ~ half a stop)
+    def faceL(t):
+        i = min(int(t * FPS), n - 1)
+        if in_fs(t, cam): return None
+        x0, y0, x1, y1 = map(int, face_box_screen(hx[i], hy[i], cam, i)); yy0, yy1 = y0 + (y1 - y0) // 4, y0 + 3 * (y1 - y0) // 4
+        fc = frame_at(VID, t)[max(yy0, 0):max(yy1, 1), max(x0 + 40, 0):max(x1 - 40, 1)]
+        return None if fc.size < 300 else cv2.cvtColor(fc, cv2.COLOR_BGR2LAB)[..., 0].mean() * 100 / 255
+    jumps = []
+    for c in cam["cuts"][1:]:
+        a_, b_ = faceL(c - 0.3), faceL(c + 0.3)
+        if a_ is not None and b_ is not None and abs(a_ - b_) > 8: jumps.append((c, b_ - a_))
+    for c, d in jumps: say("WARN", f"face brightness jumps {d:+.0f} L* across the cut at {c:.2f}s (> 8 = visible; match the takes)")
+    if not jumps: say("PASS", "face brightness matches across every cut (<= 8 L*)")
     # ghosting / smear: sharpness of every frame vs its neighbours; zoom frames (|dz|) may be soft by design, nothing else may
     Z = np.array(cam["z"]); sharp = []
     for g in frames(VID, gray=True):
@@ -362,6 +380,31 @@ if GATE == "pacing":
     miss = [x for x in spoken if x.strip(".,").replace(" ", "") not in flat]
     say("PASS" if not miss else "WARN", "every spoken number on screen" if not miss else f"numbers spoken but not on screen: {miss}")
     say("INFO", f"{len(ev) - 1} visual events in {total:.1f} s = one every {total / max(len(ev) - 1, 1):.2f} s")
+    # punch-in size between shots: +15-25 % reads as intentional, < 8 % looks like a mistake, > 35 % gets soft (research report)
+    Z = cam["z"]; nz = len(Z); bad_p = []
+    for c in cam.get("cuts", [])[1:]:
+        c = c / 30 if c > 400 else c
+        if any(f["a"] - 0.1 <= c <= f["b"] + 0.1 for f in D.get("fs", [])): continue
+        za, zb = Z[max(int(c * FPS) - 3, 0)], Z[min(int(c * FPS) + 8, nz - 1)]
+        r = max(za, zb) / max(min(za, zb), 1e-6)
+        if not 1.05 <= r <= 1.35: bad_p.append((c, r))
+    for c, r in bad_p: say("WARN", f"shot change at {c:.2f}s changes zoom only x{r:.2f} (aim x1.15-1.25; < 1.05 reads as a mistake, > 1.35 soft; approved v17 smallest x1.06)")
+    if not bad_p: say("PASS", "every shot change is a clear punch-in / punch-out (x1.05-1.35)")
+    # caption hold: a caption line must stay readable (research: >= 20 frames; approved v17 shortest 0.54 s)
+    short = [(ln["t0"], ln["t1"] - ln["t0"]) for ln in caps["lines"] if ln.get("special") not in ("skip",) and ln["t1"] - ln["t0"] < 0.5]
+    for t0, d in short: say("WARN", f"caption line at {t0:.2f}s only {d:.2f}s on screen (min 0.5 s, aim 0.67 s = 20 frames)")
+    if not short: say("PASS", "every caption line >= 0.5 s on screen")
+    # number motion: the final value needs a hold to be read / screenshotted (research: roll 0.6-1.2 s + hold >= 1.5 s)
+    for ln in caps["lines"]:
+        if ln.get("special") in ("months", "count40k", "co2", "odo"):
+            d = ln["t1"] - ln["t0"]
+            say("PASS" if d >= 1.4 else "WARN", f"number motion '{ln['special']}' at {ln['t0']:.2f}s lasts {d:.2f}s (>= 1.4 s; aim roll <= 1.2 s then hold 1.5 s)")
+    # hook: first spoken sentence <= 8 words (research: hook < 8 words, lands within 1.5 s)
+    toks_ = [w for ph in D["phrases"] for w in ph]
+    p0 = D["pieces"][0]; hook = [w for w in toks_ if w["t"] < p0["o"] + p0["d"]]           # first take piece = the spoken hook line
+    say("PASS" if len(hook) <= 8 and p0["d"] <= 3.0 else "WARN", f"hook line '{' '.join(w['w'] for w in hook)}' = {len(hook)} words in {p0['d']:.1f}s (rule <= 8 words, within 3 s)")
+    say("INFO", f"speech rate {len(toks_) / total:.2f} words/s (scripts 2.5-3 w/s; ours x1.12 speed-up, approved v17 3.1)")
+    say("INFO", "COMPLIANCE: paid / partner content needs a visible 'Werbung' label from frame 1; listing reels need GEG §87 energy data (type, value, source, year, class); finance tips: offer 'Keine Anlage- oder Steuerberatung'")
     end()
 
 if GATE == "export":
@@ -374,6 +417,7 @@ if GATE == "export":
         say("PASS" if a else "FAIL", f"{os.path.basename(fp)}: audio stream {'present' if a else 'MISSING'}")
         say("PASS" if abs(d - md) < 0.15 else "FAIL", f"{os.path.basename(fp)}: {d:.2f}s vs mix {md:.2f}s")
         say("PASS" if abs(fps - 30) < 0.01 else "WARN", f"{os.path.basename(fp)}: {fps:.2f} fps, {res_}, {v['codec_name']} {v.get('pix_fmt')}")
+        say("INFO", f"{os.path.basename(fp)}: {sz * 8 / d:.1f} Mbit/s (research: IG re-encodes, 6-10 for 1080p is ideal; the 25 MB limit wins)")
     say("PASS" if {"2160x3840", "1080x1920"} <= seen else "FAIL", f"both 4K and 1080p delivered ({', '.join(sorted(seen))})")
     end()
 

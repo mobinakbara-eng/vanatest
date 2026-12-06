@@ -179,8 +179,14 @@ Then run `python3 $V/vana_v10.py $WORK $RMX`.
 - Checks:
   - something on screen changes at least every 2 s (over 3 s is a FAIL);
   - the first key word or graphic appears by 1.0 s;
-  - every spoken number is on screen (numbers inside a full-screen scene count).
-- Approved Leerstand v17: one visual event every 0.39 s, and the longest gap is 1.7 s.
+  - every spoken number is on screen (numbers inside a full-screen scene count);
+  - the hook line has at most 8 words in at most 3 s;
+  - every shot change is a clear punch-in (×1.05–1.35; aim for ×1.15–1.25);
+  - every caption line stays at least 0.5 s;
+  - number motions last at least 1.4 s, so the final value can be read.
+- It also prints the speech rate and the **compliance reminder**. Before delivery, ask the user about the "Werbung" label if the post is paid or with a partner, and about the GEG §87 energy data if it is a listing reel.
+- Approved Leerstand v17 passes every check: one visual event every 0.39 s, and the longest gap is 1.7 s.
+- The `layers`, `voice`, `grade` and `export` gates gained research checks on 2026-12-06: 60 px side margin, low rumble, brightness jump across a cut, and bitrate (INFO only). See EDITOR_PLAYBOOK.md, rules marked (R).
 
 ### 6. Render the motion layers
 
