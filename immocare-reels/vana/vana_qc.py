@@ -365,6 +365,8 @@ if GATE == "pacing":
         ev.append(ln["t0"]); ev += [w["t"] for w in ln["words"] if w.get("key")]
         ev += [r["t"] for r in ln.get("rows", [])]
     ev += [m["t"] for m in caps.get("emoji", [])] + [m["t"] for m in caps.get("lot", [])]
+    dj = os.path.join(RMX, "public", "data.json")                          # beats inside the full-screen scene (word-timed elements)
+    if os.path.exists(dj): ev += [v for f in json.load(open(dj)).get("fs", []) for v in f.values() if isinstance(v, (int, float))]
     ev = sorted(set(round(e, 2) for e in ev if 0 <= e <= total)) + [total]
     gaps = [(b - a, a) for a, b in zip([0.0] + ev, ev)]
     big = [(g, a) for g, a in gaps if g > 2.0]
