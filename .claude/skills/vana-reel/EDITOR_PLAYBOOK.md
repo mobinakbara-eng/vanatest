@@ -228,6 +228,73 @@ How to use this file:
   - ElevenLabs SFX: commercial use only where the plan permits it.
   - Ask the user to check the plan before treating the generated music as cleared for VANA and ImmoCare posts. Pixabay and Freesound CC0 / CC BY are safe alternatives; CC BY-NC is not.
 
+## 9. Night school 2026-12-07, round 2 (notes in `research_notes/Night school round 2/`)
+
+**Legal checklist per video** (`german_law_company_reels.md`; research, not legal advice; the user decides):
+- **⚠ §17 PAngV (credit advertising):**
+  - Any concrete interest rate or cost figure for a consumer or real-estate loan triggers the full mandatory data and a "repräsentatives Beispiel".
+  - The effective annual rate must be at least as prominent as any other rate.
+  - The swipe relief does not apply to real-estate loans.
+  - Explainers without rates do not trigger it.
+  - **Leerstand shows "4–4,5 % Zinsen pro Jahr" for a Bankkredit.** Ask the user whether this counts as advertising for VANA's financing. Options: remove the figure, label it "Marktbeispiel, kein Angebot", or add the full example.
+- **Werbung label:** not needed on the company's own clearly branded account (OLG Hamburg, 21 May 2026, 15 U 99/24, not a blanket exemption). Always needed on partner, collab or influencer posts involving money or benefits.
+- **Impressum:** a bio link labelled "Impressum" pointing directly to the page (§5 DDG).
+- **Music:** a business account gets Meta's Sound Collection only. Chart or GEMA music risks warning letters (one reported claim was €2,500).
+- **Stock:** Pexels allows commercial use without credit. Never imply that the people shown endorse VANA, so stock faces are never presented as "clients".
+- **People on camera:** employees give written consent, which survives the end of employment. Tenants and passers-by: avoid identifiable faces and house numbers in buildings.
+- **GEG renamed GModG** (29 Jul 2026), §87 unchanged.
+  - From 1 Jan 2027, property ads also need the energy certificate's issue date. Fines up to €10,000.
+  - It is unclear whether Instagram counts as "commercial media" here, but it very likely does.
+- **EmpCo greenwashing rules** (from 27 Sep 2026): no generic "klimafreundlich", "umweltfreundlich" or "nachhaltig" without specific proof. Use concrete statements ("spart X kWh", "Effizienzhaus 55").
+- **EU AI Act Art. 50:** realistic AI images or video of places and people (e.g. an AI-rendered renovated flat) need a deepfake label since 2 Aug 2026 (fines up to €15M or 3 % of turnover).
+  - Instagram takes unlabelled realistic AI out of recommendations (2 Dec 2026).
+  - This confirms the rule: real photos only.
+- **Licences:** brokering loans needs §34c or §34i GewO. Not an editing issue, but never put "wir vermitteln Kredite" in captions unless VANA holds the licence.
+
+**Instagram 2026** (`instagram_2026.md`):
+- **Recommendation eligibility** (to reach non-followers), from Meta: no watermarks (e.g. a CapCut end card), no borders, not muted, not low-resolution, not mostly text, original. Our exports meet this; never upload a re-edit that carries another tool's watermark.
+- **Hashtags:** at most **5 per post** (since 18 Dec 2025). They describe the post and do not boost reach.
+- **Keywords in the caption**, not in the comments. Posts from professional accounts can appear in Google search (since July 2025), so write the caption's first line as a searchable phrase, e.g. "KfW 261 Sanierung Berlin: …".
+- **Profile grid** crops to 3:4: the cover title must sit in the middle 1080×1440 of the 9:16 frame. Covers can be edited after posting.
+- **Cadence:** no magic number. 3–5 per week, Tue–Thu, sustainable. Scheduling does not hurt reach.
+- **Insights:** retention graph and skip rate. The Edits app (June 2026) has Compare Reels and Audience Insights. Read the graph for each reel and write what was learned into section 7.
+
+**Data on screen** (`animated_dataviz.md`):
+- **Reads in under 2 s:** a big number with count-up, before/after on a shared baseline, 3–5 bars with values written on them, one line drawn left to right, or a two-slice donut.
+- **Needs 3–4 s:** a waterfall or calculation card (our Ledger).
+- **Fails:** multi-segment stacks, many-slice donuts, multi-line charts, bar races.
+- **Build order:** context, then marks grow (0.4–0.7 s, stagger 3–5 frames), then labels, then highlight the key value (6–8 frames, the rest goes grey), then hold ≥ 0.8–1.2 s.
+- **Never change the data and the scale at once.** Data marks do not overshoot. A counter lands on the same frame as its bar.
+- **One accent colour** for the key value (teal), grey for the rest. Direct labels, no legends. The headline states the finding.
+- **Honest charts:** bars start at 0, and before and after stay visible together. A waterfall must add up: our Ledger rows must sum correctly, so check the maths before rendering.
+- **German money:** "240.000 €" with a dot for thousands and a space before €. This is our house format; keep it consistent.
+
+**Colour and encoding in code** (`colour_grading_code.md`):
+- **HDR phone source:** detect with ffprobe (`color_transfer` = `arib-std-b67` for HLG, `smpte2084` for PQ).
+  - Tone-map first, before any scale or grade: libplacebo `tonemapping=bt.2390` with `apply_dolbyvision=true`, or the zscale chain with `primaries=bt709` (neon output = primaries missing).
+  - **Never use a LUT for HLG→709.** Add an HDR check to `prepare.py` (TODO).
+- **Skin line** is 123° on the vectorscope. OpenCV skin masks: YCrCb [0,133,77]–[235,173,127].
+- **Cullen Kelly's method:** warm with gain, cool with offset, saturation on S only, and almost never a skin key.
+- **Grain** at about 4 Mbit/s costs bits. Use luma-only temporal grain after the final scale, or none (we use none). Banding: render the gradient in float and dither.
+- **Denoise and sharpen:** hqdn3d about 1.5/1.5/3/3, then lanczos, then cas 0.3–0.45. Defaults look waxy.
+- **25 MB cap:**
+  - Video kbps ≈ 200,000 × 0.97 / s − audio kbps. A 60 s reel gets about 3.1 Mbit/s; a 30 s reel about 6.3 Mbit/s.
+  - `export25.sh` is already two-pass `-preset slow`. Adding `-tune film` is a candidate to test.
+  - For reels over about 15 s, 4K under 25 MB has fewer bits per pixel than 1080p, so **the 1080p file is likely the better upload**. Tell the user.
+
+**AI tools and recording** (`ai_tools_and_recording.md`):
+- **Production-grade:** German transcription (proofread names and numbers) and AI voice cleanup.
+  - ElevenLabs struggles with bangs and snaps; Adobe Enhance v2 adds bass.
+- **Situational:** upscaling (keep face settings conservative) and eye-contact correction (uncanny at side angles).
+- **High-risk:** realistic generated B-roll (labelling, trust). Sora 2 was shut down in Sept 2026.
+- **Recording brief for the client** (send when useful):
+  - 4K at 25 or 30 fps, HDR off, exposure and focus locked, 1× lens.
+  - Window light at 30–45° with fill at about half; no mixing of daylight and warm lamps.
+  - Lav mic 15–30 cm below the mouth, in a soft room.
+  - Prompter right next to the lens.
+  - Keep head and hands inside the centre 900×1400 of the frame.
+  - Send via AirDrop or Drive original quality, never WhatsApp video.
+
 ## Sources
 
 - **(R) Full report with every source link and the table of conflicts:** `reports/Short form reel editing curriculum.md`. Notes are in `research_notes/Short form reel editing curriculum/`.
