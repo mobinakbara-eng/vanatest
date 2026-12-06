@@ -155,6 +155,79 @@ How to use this file:
   - We can render 2–3 hook variants from one edit by swapping the first piece and its graphic.
 - **(R) Upload bitrate:** Instagram re-encodes everything, and research says 6–10 Mbit/s for 1080p. The user's 25 MB limit gives about 4.3 Mbit/s for 45 s. That is acceptable, and the limit wins (gate `export` prints the value).
 
+## 8. Night school 2026-12-07, round 1 (notes in `research_notes/Night school round 1/`)
+
+**Motion curves** (`motion_design_principles.md`, `remotion_advanced_motion.md`):
+- After Effects influence → cubic-bezier for keys that start and end at rest: (out-influence, 0, 1 − in-influence, 1).
+  - The AE default Easy Ease is ≈ (0.33, 0, 0.67, 1).
+  - Trained eyes spot that default, so do not use it unshaped.
+- House curves:
+
+  | Name | Curve | Use |
+  |---|---|---|
+  | smooth | (0.45, 0, 0.2, 1) | default moves |
+  | snappy | (0.75, 0, 0.1, 1) | key word, card in |
+  | slam | (0.9, 0, 0.05, 1) | big number landing |
+  | exit | (0.6, 0, 1, 0.4) | everything leaving, 0.6–0.75 × the entry time |
+
+  These are derived from AE influence values; the sources only give influences.
+- **Durations at 30 fps:**
+  - entrances 8–18 frames, wipes 10–18 frames, smear frames 1–2;
+  - stagger 2–5 frames per item, capped so the whole group arrives within about 0.5 s.
+- **Overshoot** (when we want life, e.g. a badge pop): +10–30 % of the travel, then 2 damped swings, each about half the previous.
+  - School of Motion "Predki" pop: 0 → 130 % → 85 % (6 frames later) → 100 %.
+  - The house style for captions stays no-bounce; overshoot is only for one hero element per video.
+- **What moves first:** the container, then the hero number or word, then the label, then decoration.
+- **Motion blur only where something really moves fast** (camera zooms, whip exits). Not by default, because it hides the contact frame.
+- **Remotion specifics** (4.0.548):
+  - Spring presets: smooth `{damping:200}` (≈ 23 frames to rest), snappy `{damping:20, stiffness:200}`, heavy `{damping:15, stiffness:80, mass:2}`.
+  - To land a spring exactly on a beat, use `durationInFrames` plus `durationRestThreshold: 0.001`.
+  - `@remotion/paths` `evolvePath` for chart lines, plus `getPointAtLength` for the dot that rides the line tip.
+  - `<TransitionSeries.Overlay>` puts an effect over a jump cut without shortening the timeline.
+  - `random(seed)`, never `Math.random()`.
+  - `fitText` with `validateFontIsLoaded: true` for auto-sizing long numbers.
+  - `filter: blur()` and text-shadow are expensive without a GPU. Our word blur-in is fine at 1080, but avoid stacking several blur filters per word.
+  - Remotion's official counter: `Easing.out(Easing.exp)` over 75 % of the slot, tabular-nums. v18 switched our counters to expo-out.
+
+**Script and structure** (`scripting_storytelling.md`):
+- **But/therefore test** (Parker & Stone): if two takes only join with "und dann", cut one or reorder them so they join with "aber" or "deshalb".
+- **German word budget:** median German speaking rate is about 130 wpm, so about 95–100 words for 45 s before our ×1.12 speed-up.
+  - Sentences ≤ 20 words, about 10–15 on average, active verbs.
+- **Open loops:** plant the first one in 0–3 s. Use 2–3 loops in a 30 s reel and 3–4 in a 60 s reel. Close them in reverse order, the hook loop last, in the final ~20 %.
+- **Lists:** put the second-best point first and the best point last. Flag one item ("Nummer 3 kennt fast keiner") to create a second loop.
+- **One CTA per reel.**
+  - A comment question must be answerable in 1–3 words.
+  - A "send this to …" line drives reach to non-followers (Mosseri: sends → non-follower reach).
+  - No outro after the CTA.
+- **Restructure in the edit:**
+  - cold open on the strongest number or line;
+  - setup under 3 s before the first claim;
+  - a pattern break around the middle;
+  - check the word budget.
+
+**What works for finance / real estate** (`finance_realestate_creator_patterns.md`; vendor samples, indicative only):
+- **Face on camera:** about 1.6–1.8× the engagement of faceless reels.
+- **Hook:** a bold claim or curiosity gap within 2–5 s is the strongest predictor. Mortgage creators lead with **negation + a concrete euro figure** ("Ich würde keine 20 % Eigenkapital …").
+- **Advice and lending content can win with calm, low-cut takes.** One creator's single-take reels beat his cut-heavy ones about 4:1. Fast cuts suit property tours.
+  - For VANA this argues for keeping the cut density but making sure every effect carries meaning. The approved style stays; consider testing one calmer variant as a Trial Reel.
+- **Captions on:** in one case the only captioned reel got about 47× that creator's usual engagement. Our captions are always on.
+- **Story reels** (a client case) got about 3× the views of tip reels for one broker. Suggest client-case scripts to the user.
+- **Lead CTA:** a specific comment keyword ("Schreib KFW") gives 2–3× the engagement of a generic CTA. Show it as on-screen text in the last 2–3 s, and only promise a resource that really exists (DM automation).
+- **Disclaimer:** Verbraucherzentrale Hamburg publicly warns about real-estate and finance influencers. Keep a short in-video "Beispielrechnung, keine Beratung" line on calculation cards.
+
+**Sound and music** (`sound_music_pro.md`):
+- **SFX layers by frequency band:** transient 4–12 kHz, character 0.5–4 kHz, air above 10 kHz. The whoosh peaks just before the impact. Use SFX only on cuts that matter.
+- **Music:**
+  - Put strong moments on strong beats, but do not cut on every beat.
+  - Make the music's real ending land on the last frame (back-time the track).
+  - Loop on a downbeat with a short crossfade.
+- **Voice chain** (our chain already matches): HPF 60–100 Hz, de-esser 4–12 kHz *before* the compressor, 2:1–4:1, duck 6–12 dB with attack 30–80 ms and release 250–700 ms. v18 uses −7 dB, 50 ms and 350 ms.
+- **⚠ LICENSING, the user decides:**
+  - GEMA: the general Instagram music library is **not** licensed for commercial use by companies. Only Meta's Sound Collection (about 14k royalty-free tracks, Meta platforms only) is.
+  - Eleven Music terms: Free through Pro plans are individual use only; entities need Scale (under 10 employees) or Business. The account is pay-as-you-go, and whether that counts for a company is unclear.
+  - ElevenLabs SFX: commercial use only where the plan permits it.
+  - Ask the user to check the plan before treating the generated music as cleared for VANA and ImmoCare posts. Pixabay and Freesound CC0 / CC BY are safe alternatives; CC BY-NC is not.
+
 ## Sources
 
 - **(R) Full report with every source link and the table of conflicts:** `reports/Short form reel editing curriculum.md`. Notes are in `research_notes/Short form reel editing curriculum/`.
