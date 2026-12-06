@@ -332,6 +332,38 @@ if GATE == "grade":
     end()
 
 # =====================================================================================================================
+if GATE == "pacing":
+    # editor rules (EDITOR_PLAYBOOK.md): something on screen changes at least every ~2 s, the hook shows a graphic in the first second,
+    # every spoken number is on screen
+    WORK, RMX = sys.argv[2], sys.argv[3]
+    cam = json.load(open(os.path.join(WORK, "camera10.json"))); caps = json.load(open(os.path.join(RMX, "public", "caps.json")))
+    D = json.load(open(os.path.join(WORK, "v10_words.json"))); total = D["total"]
+    ev = []
+    ev += [c / 30 if c > 400 else c for c in cam.get("cuts", [])]
+    ev += [x for x in (cam.get("fs") or [])] + list(cam.get("flash", []))
+    ev += [p["o"] for p in D["pieces"]]
+    for ln in caps["lines"]:
+        if ln.get("special") == "skip": continue
+        ev.append(ln["t0"]); ev += [w["t"] for w in ln["words"] if w.get("key")]
+        ev += [r["t"] for r in ln.get("rows", [])]
+    ev += [m["t"] for m in caps.get("emoji", [])] + [m["t"] for m in caps.get("lot", [])]
+    ev = sorted(set(round(e, 2) for e in ev if 0 <= e <= total)) + [total]
+    gaps = [(b - a, a) for a, b in zip([0.0] + ev, ev)]
+    big = [(g, a) for g, a in gaps if g > 2.0]
+    for g, a in big:
+        say("FAIL" if g > 3.0 else "WARN", f"{g:.1f} s without any visual change from {a:.2f}s (add a punch-in, graphic or B-roll)")
+    if not big: say("PASS", f"longest stretch without visual change {max(g for g, a in gaps):.1f} s (rule: <= 2 s)")
+    first_gfx = min([w["t"] for ln in caps["lines"] for w in ln["words"] if w.get("key")] + [m["t"] for m in caps.get("emoji", [])] + [99])
+    say("PASS" if first_gfx <= 1.0 else "WARN", f"hook: first graphic / key word at {first_gfx:.2f}s (rule: <= 1.0 s)")
+    shown = " ".join(w["w"] for ln in caps["lines"] for w in ln["words"]) + " " + " ".join(r["v"] for ln in caps["lines"] for r in ln.get("rows", []))
+    fsw = [(f["a"], f["b"]) for f in D.get("fs", [])]                      # numbers inside a full-screen scene are drawn by that scene
+    spoken = [w["w"] for ph in D["phrases"] for w in ph if any(c in "0123456789" for c in w["w"]) and not any(a <= w["t"] < b for a, b in fsw)]
+    flat = shown.replace(" ", "")
+    miss = [x for x in spoken if x.strip(".,").replace(" ", "") not in flat]
+    say("PASS" if not miss else "WARN", "every spoken number on screen" if not miss else f"numbers spoken but not on screen: {miss}")
+    say("INFO", f"{len(ev) - 1} visual events in {total:.1f} s = one every {total / max(len(ev) - 1, 1):.2f} s")
+    end()
+
 if GATE == "export":
     MIX, files = sys.argv[2], sys.argv[3:]; md = float(probe(MIX)["format"]["duration"]); seen = set()
     for fp in files:

@@ -13,6 +13,8 @@ The user writes in **Persian**, so always reply in Persian. The videos are in **
 - Never send a video while a gate shows FAIL.
 - The gates were calibrated so that the approved v16 passes. If a new video fails, the video is the problem, not the threshold.
 
+**Think like an experienced editor:** read `EDITOR_PLAYBOOK.md` (in this folder) before step 2 and again before step 5. It holds the hook, pacing, J/L cut, numbers-on-screen and sound-design rules, and the `pacing` gate checks the measurable ones.
+
 Other places to look:
 - `immocare-reels/assets/SOURCES.md`: where to find photos, Lottie animations and other motion, what was approved and what was rejected. Read it before searching, so you do not search from scratch.
 - The ImmoCare4U (orange, Poppins) reels use the separate skill `immocare-reel`.
@@ -172,6 +174,13 @@ Then run `python3 $V/vana_v10.py $WORK $RMX`.
 - The head top must sit at 5–30 % of the frame height (never cut off), and zoom must stay ≤ 2.65 (sharpness).
 - The head cut by the frame edge is a FAIL; head off-centre is a WARN.
 - On the sheet: shots alternate close and medium (the gate does not check this, so you must).
+
+**▶ Gate `pacing`:** `python3 $V/vana_qc.py pacing $WORK $RMX`
+- Checks:
+  - something on screen changes at least every 2 s (over 3 s is a FAIL);
+  - the first key word or graphic appears by 1.0 s;
+  - every spoken number is on screen (numbers inside a full-screen scene count).
+- Approved Leerstand v17: one visual event every 0.39 s, and the longest gap is 1.7 s.
 
 ### 6. Render the motion layers
 
