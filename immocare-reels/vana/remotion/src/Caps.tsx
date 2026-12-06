@@ -22,7 +22,7 @@ const eio = (p: number) => { const x = clamp(p); return x < 0.5 ? 4 * x * x * x 
 const useT = () => { const f = useCurrentFrame(); const {fps} = useVideoConfig(); return f / fps; };
 const SH = '0 2px 4px rgba(0,0,0,0.55), 0 8px 28px rgba(0,0,0,0.45)';
 
-const Word: React.FC<{w: any; t: number; q: number}> = ({w, t, q}) => {
+const Word: React.FC<{w: any; t: number; q: number; strike?: boolean}> = ({w, t, q, strike}) => {
   const p = eo((t - w.t + 0.04) / 0.26);
   if (p <= 0) return <span style={{display: 'inline-block', opacity: 0}}>{w.w}</span>;
   const base: React.CSSProperties = {display: 'inline-block', opacity: p, transform: `translateX(${34 * (1 - p)}px) scale(${1.12 - 0.12 * p})`,
@@ -41,7 +41,11 @@ const Word: React.FC<{w: any; t: number; q: number}> = ({w, t, q}) => {
   return (
     <span style={{...keyBase, position: 'relative', margin: '6px 0', padding: '6px 30px 14px'}}>
       <Marker id={`mk${Math.round(w.t * 100)}`} p={bw} color={ink} />
-      <span style={{position: 'relative', fontFamily: 'Gabarito', fontWeight: 900, fontSize: fs, color: CREAM, letterSpacing: -1.5}}>{w.w}</span>
+      <span style={{position: 'relative', fontFamily: 'Gabarito', fontWeight: 900, fontSize: fs, color: CREAM, letterSpacing: -1.5, opacity: strike ? 1 - 0.35 * eio((t - w.t - 0.35) / 0.3) : 1}}>{w.w}</span>
+      {strike && <svg viewBox="0 0 100 20" preserveAspectRatio="none" style={{position: 'absolute', left: 10, right: 10, top: '42%', width: 'calc(100% - 20px)', height: 26, overflow: 'visible'}}>
+        <path d="M0 12 C30 8, 60 14, 100 7" stroke={CREAM} strokeWidth={5} vectorEffect="non-scaling-stroke" fill="none" strokeLinecap="round"
+          pathLength={1} strokeDasharray="1 1" strokeDashoffset={1 - eio((t - w.t - 0.3) / 0.28)} style={{filter: 'drop-shadow(0 3px 6px rgba(0,0,0,0.4))'}} />
+      </svg>}
     </span>);
 };
 
@@ -140,10 +144,95 @@ const Co2: React.FC<{ln: any}> = ({ln}) => {
   </div>;
 };
 
+
+// rolling odometer digits (each column spins continuously: lower digits spin faster, like a real counter)
+const Odo: React.FC<{v: number; fmt: string; size: number; color?: string}> = ({v, fmt, size, color = '#fff'}) => {
+  const digits = fmt.replace(/[^0-9]/g, '').length; let k = digits; const H = Math.round(size * 1.12);
+  const box: React.CSSProperties = {display: 'inline-block', position: 'relative', height: H, lineHeight: `${H}px`, overflow: 'hidden', verticalAlign: 'top'};
+  return <span style={{display: 'inline-flex', alignItems: 'flex-start', fontFamily: 'Ibarra', fontWeight: 700, fontSize: size, color, letterSpacing: 0, height: H, whiteSpace: 'nowrap'}}>
+    {fmt.split('').map((ch, i) => {
+      if (!/[0-9]/.test(ch)) return <span key={i} style={{...box, width: ch === ' ' ? '0.25em' : ch === '.' ? '0.26em' : undefined}}>{ch === ' ' ? ' ' : ch}</span>;
+      k -= 1; const P = Math.pow(10, k), base = Math.floor(v / P) % 10, rem = (v % P) / P, fr = k === 0 ? v % 1 : Math.max(0, rem * 10 - 9), pos = base + fr;
+      const bl = Math.min(5, Math.sin(Math.PI * fr) * (k < digits - 2 ? 5 : 2));
+      const lead = k > 0 && Math.floor(v / P) === 0 && fr === 0;
+      return <span key={i} style={{...box, width: '0.58em', opacity: lead ? 0 : 1}}>
+        {[0, 1].map(o => <span key={o} style={{position: 'absolute', left: 0, right: 0, textAlign: 'center', top: Math.round((o - fr) * H), height: H, lineHeight: `${H}px`,
+          filter: bl > 0.3 ? `blur(${bl}px)` : undefined}}>{(Math.floor(pos) + o) % 10}</span>)}
+      </span>;
+    })}</span>;
+};
+
+// "über 40.000 Wohnungen leer": odometer 0 -> 40.000, a facade of lit windows that switch off on "leer"
+const Count40k: React.FC<{ln: any}> = ({ln}) => {
+  const t = useT();
+  if (t < ln.t0 - 0.05 || t > ln.t1 + 0.2) return null;
+  const u = t - ln.t0, q = eo((t - ln.t1 + 0.02) / 0.18), a = eo(u / 0.3);
+  const wN = ln.words.find((w: any) => w.key) || ln.words[1];
+  const wLeer = ln.words[ln.words.length - 1];
+  const cnt = eio((t - wN.t + 0.05) / 0.75), v = Math.round(40000 * cnt);
+  const off = eo((t - wLeer.t + 0.05) / 0.55);
+  const lab = eo((t - ln.words[2]?.t + 0.05) / 0.3);
+  const C = 14, R = 3, gw = 860, cw = gw / C;
+  const rnd = (i: number) => { const x = Math.sin(i * 12.9898) * 43758.5453; return x - Math.floor(x); };
+  return <div style={{position: 'absolute', left: 0, width: W, top: ln.y - 70, height: 460, opacity: 1 - q, filter: `blur(${12 * q + 10 * (1 - a)}px)`,
+    transform: `translateY(${-30 * q + 24 * (1 - a)}px)`}}>
+    <div style={{position: 'absolute', left: 0, width: W, top: 0, display: 'flex', justifyContent: 'center', alignItems: 'baseline', gap: 20, textShadow: SH}}>
+      <span style={{fontFamily: 'Gabarito', fontWeight: 700, fontSize: 56, color: '#fff', opacity: a}}>über</span>
+      <span style={{filter: 'drop-shadow(0 6px 12px rgba(0,0,0,0.45))'}}><Odo v={v} fmt="40.000" size={176} /></span>
+    </div>
+    <svg width={W} height={170} viewBox={`0 0 ${W} 170`} style={{position: 'absolute', left: 0, top: 205, overflow: 'visible', filter: 'drop-shadow(0 6px 14px rgba(0,0,0,0.35))'}}>
+      {Array.from({length: C * R}, (_, i) => {
+        const c = i % C, r = Math.floor(i / C), x = (W - gw) / 2 + c * cw + 6, y = r * 50 + 6;
+        const app = eo((u - 0.15 - 0.012 * i) / 0.25), dark = off > rnd(i) * 0.85 + 0.05 ? 1 : 0;
+        return <rect key={i} x={x} y={y} width={cw - 12} height={38} rx={6} opacity={app}
+          fill={dark ? 'rgba(23,32,46,0.55)' : '#f3e7c4'} stroke={dark ? 'rgba(255,255,255,0.45)' : 'none'} strokeWidth={2} />;
+      })}
+    </svg>
+    <div style={{position: 'absolute', left: 0, width: W, top: 380, display: 'flex', justifyContent: 'center', alignItems: 'center', gap: 6, opacity: lab,
+      transform: `translateY(${20 * (1 - lab)}px)`}}>
+      <span style={{fontFamily: 'Gabarito', fontWeight: 600, fontSize: 64, color: '#fff', textShadow: SH, marginRight: 8}}>Wohnungen</span>
+      <span style={{position: 'relative', padding: '2px 26px 10px', opacity: eo((t - wLeer.t + 0.02) / 0.25)}}>
+        <Marker id="mk40k" p={eio((t - wLeer.t + 0.1) / 0.26)} color={TEAL} />
+        <span style={{position: 'relative', fontFamily: 'Gabarito', fontWeight: 900, fontSize: 84, color: CREAM}}>leer</span>
+      </span>
+    </div>
+  </div>;
+};
+
+// live calculation card: rows arrive on their spoken word, the Tilgung row gets the marker swipe
+const Ledger: React.FC<{ln: any}> = ({ln}) => {
+  const t = useT();
+  if (t < ln.t0 - 0.05 || t > ln.t1 + 0.25) return null;
+  const u = t - ln.t0, q = eo((t - ln.t1 + 0.02) / 0.22), a = eo(u / 0.35);
+  const rows = ln.rows as any[], RH = 84, top = Math.min(ln.y - 30, 1920 - 290 - (rows.length * RH + 78));
+    return <div style={{position: 'absolute', left: 110, width: 860, top, padding: '26px 40px 22px', borderRadius: 34, background: 'rgba(247,246,242,0.96)',
+    boxShadow: '0 34px 70px rgba(23,32,46,0.38), 0 8px 18px rgba(23,32,46,0.2)', opacity: a * (1 - q),
+    transform: `translateY(${40 * (1 - a) - 40 * q}px) scale(${0.94 + 0.06 * a}) rotate(${-1.2 + 1.2 * a}deg)`, filter: `blur(${10 * (1 - a) + 14 * q}px)`,
+    height: 78 + rows.reduce((acc, r) => acc + eo((t - r.t + 0.08) / 0.3), 0) * RH, overflow: 'hidden'}}>
+    <div style={{position: 'absolute', left: 40, top: 22, fontFamily: 'Gabarito', fontWeight: 800, fontSize: 28, letterSpacing: 5, color: TEAL}}>VANA RECHNUNG</div>
+    {rows.map((r, i) => {
+      const p = eo((t - r.t + 0.08) / 0.3);
+      if (p <= 0) return null;
+      const col = r.tone === 'p' ? TEAL : r.tone === 'm' ? DBLUE : INK;
+      return <div key={i} style={{position: 'absolute', left: 40, right: 40, top: 62 + i * RH, height: RH, display: 'flex', alignItems: 'center', justifyContent: 'space-between',
+        borderTop: i ? '2px solid rgba(23,32,46,0.08)' : 'none', opacity: p, transform: `translateX(${40 * (1 - p)}px)`, filter: `blur(${8 * (1 - p)}px)`}}>
+        <span style={{fontFamily: 'Gabarito', fontWeight: 600, fontSize: 44, color: 'rgba(23,32,46,0.75)'}}>{r.l}</span>
+        <span style={{position: 'relative', padding: r.tone === 'k' ? '0 22px 6px' : 0}}>
+          {r.tone === 'k' && <Marker id={`ld${i}`} p={eio((t - r.t - 0.05) / 0.3)} color={TEAL} />}
+          <span style={{position: 'relative', fontFamily: 'Ibarra', fontWeight: 700, fontSize: 64, letterSpacing: -1, color: r.tone === 'k' ? CREAM : col}}>{r.v}</span>
+        </span>
+      </div>;
+    })}
+  </div>;
+};
+
 const Line: React.FC<{ln: any}> = ({ln}) => {
   const t = useT();
   if (ln.special === 'months') return <Months ln={ln} />;
   if (ln.special === 'co2') return <Co2 ln={ln} />;
+  if (ln.special === 'count40k') return <Count40k ln={ln} />;
+  if (ln.special === 'ledger') return <Ledger ln={ln} />;
+  if (ln.special === 'skip') return null;
   if (t < ln.t0 - 0.05 || t > ln.t1 + 0.16) return null;
   const q = eo((t - ln.t1 + 0.02) / 0.16);                               // exit: blur up and away
   const ki = ln.words.findIndex((w: any) => w.key);
@@ -155,7 +244,7 @@ const Line: React.FC<{ln: any}> = ({ln}) => {
     <div style={{position: 'absolute', left: 80, right: 80, top: ln.y, display: 'flex', flexDirection: 'column', alignItems: al, gap: 0,
       transform: `translateY(${-30 * q}px) scale(${push + 0.06 * q})`, transformOrigin: `${al === 'center' ? 50 : al === 'flex-start' ? 0 : 100}% 0%`,
       opacity: 1 - q, filter: q > 0 ? `blur(${14 * q}px)` : undefined}}>
-      {rows.map((r, i) => <div key={i} style={{display: 'flex', alignItems: 'baseline', lineHeight: 1.05}}>{r.map((w, j) => <Word key={j} w={w} t={t} q={q} />)}</div>)}
+      {rows.map((r, i) => <div key={i} style={{display: 'flex', alignItems: 'baseline', lineHeight: 1.05}}>{r.map((w, j) => <Word key={j} w={w} t={t} q={q} strike={ln.special === 'strike' && w.key} />)}</div>)}
       {ln.streak && sp > 0 && sp < 1 && <div style={{position: 'relative', height: 6, width: 560, marginTop: 8}}>
         <div style={{position: 'absolute', left: 0, top: 0, height: 4, width: 560 * sp, background: 'linear-gradient(90deg, rgba(255,255,255,0), rgba(255,255,255,0.95))',
           boxShadow: '0 0 16px rgba(255,255,255,0.9)', opacity: 1 - eo((sp - 0.6) / 0.4), borderRadius: 3}} />
@@ -211,7 +300,7 @@ const Fs: React.FC = () => {
     <In t0={kfw.a + 0.15} t1={kfw.tb - 0.1} y={930} from={60}><div style={BIG(190, DBLUE)}>KfW 261</div></In>
     <In t0={kfw.a + 0.3} t1={kfw.tb - 0.1} y={1140}><div style={SMALL}>Förderkredit</div></In>
     <In t0={kfw.tb - 0.05} t1={kfw.b - 0.2} y={900}><div style={{...SMALL, fontSize: 58}}>bis zu</div></In>
-    <In t0={kfw.tb} t1={kfw.b - 0.2} y={990}><div style={BIG(158, TEAL)}>{n} €</div></In>
+    <In t0={kfw.tb} t1={kfw.b - 0.2} y={985}><Odo v={150000 * eio((t - kfw.tb + 0.05) / 0.7)} fmt="150.000 €" size={150} color={TEAL} /></In>
     <In t0={kfw.tw - 0.08} t1={kfw.b - 0.2} y={1170}><div style={{...SMALL, color: '#fff', background: TEAL, padding: '10px 34px', borderRadius: 14}}>pro Wohnung</div></In>
   </>;
 };

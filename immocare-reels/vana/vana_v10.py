@@ -55,6 +55,12 @@ for li, ln in enumerate(lines):
     ln["streak"] = li % 3 == 1
 for _li, _sp in CFG.get("SPECIAL", {3: "months"}).items(): lines[_li]["special"] = _sp                                         # "3–6 Monate": custom month-track motion instead of the caption
 
+if "LEDGER" in CFG:                                                     # live calculation card instead of several number captions
+    _L = CFG["LEDGER"]; _a, _b = _L["first"], _L["last"]
+    lines[_a]["special"] = "ledger"; lines[_a]["t1"] = lines[_b]["t1"]
+    lines[_a]["rows"] = [dict(t=toks[i]["t"], l=l, v=v, tone=tn) for i, l, v, tn in _L["rows"]]
+    for _k in range(_a + 1, _b + 1): lines[_k]["special"] = "skip"
+
 # ---------------------------------------------------------------- head per frame (world coords)
 masks = np.load(os.path.join(WORK, "out_masks.npy"), mmap_mode="r")
 hx = np.zeros(N); hy = np.zeros(N)
