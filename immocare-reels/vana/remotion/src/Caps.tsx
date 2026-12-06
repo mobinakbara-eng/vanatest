@@ -18,6 +18,8 @@ const fontCss = `
 @font-face { font-family: 'Ibarra'; src: url('${staticFile('IbarraRealNova.ttf')}'); font-weight: 400 700; }`;
 const clamp = (v: number) => Math.min(Math.max(v, 0), 1);
 const eo = (p: number) => 1 - Math.pow(1 - clamp(p), 3);           // smooth ease-out, no bounce
+// counters (EDITOR_PLAYBOOK 4 (R)): fast start, long slow landing on the final value (~ cubic-bezier(0.16, 1, 0.3, 1))
+const exo = (p: number) => { const x = clamp(p); return x >= 1 ? 1 : 1 - Math.pow(2, -10 * x); };
 const eio = (p: number) => { const x = clamp(p); return x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2; };
 const useT = () => { const f = useCurrentFrame(); const {fps} = useVideoConfig(); return f / fps; };
 const SH = '0 2px 4px rgba(0,0,0,0.55), 0 8px 28px rgba(0,0,0,0.45)';
@@ -74,7 +76,7 @@ const Months: React.FC<{ln: any}> = ({ln}) => {
   const t = useT();
   if (t < ln.t0 - 0.05 || t > ln.t1 + 0.2) return null;
   const u = t - ln.t0, q = eo((t - ln.t1 + 0.02) / 0.18);
-  const a = eo(u / 0.35), band = eio((u - 0.25) / 0.7), mon = eo((t - ln.words[1].t + 0.05) / 0.3);
+  const a = eo(u / 0.35), band = exo((u - 0.25) / 0.8), mon = eo((t - ln.words[1].t + 0.05) / 0.3);
   const X0 = 140, X1 = 940, step = (X1 - X0) / 5, xs = [0, 1, 2, 3, 4, 5].map(i => X0 + i * step);
   const bandX0 = xs[2] - 46, bandX1 = bandX0 + (xs[5] + 46 - bandX0) * band;
   const big = eo((u - 0.02) / 0.35);
@@ -169,7 +171,7 @@ const Count40k: React.FC<{ln: any}> = ({ln}) => {
   const u = t - ln.t0, q = eo((t - ln.t1 + 0.02) / 0.18), a = eo(u / 0.3);
   const wN = ln.words.find((w: any) => w.key) || ln.words[1];
   const wLeer = ln.words[ln.words.length - 1];
-  const cnt = eio((t - wN.t + 0.05) / 0.75), v = Math.round(40000 * cnt);
+  const cnt = exo((t - wN.t + 0.05) / 0.9), v = Math.round(40000 * cnt);
   const off = eo((t - wLeer.t + 0.05) / 0.55);
   const lab = eo((t - ln.words[2]?.t + 0.05) / 0.3);
   const C = 14, R = 3, gw = 860, cw = gw / C;
@@ -205,7 +207,7 @@ const Ledger: React.FC<{ln: any}> = ({ln}) => {
   if (t < ln.t0 - 0.05 || t > ln.t1 + 0.25) return null;
   const u = t - ln.t0, q = eo((t - ln.t1 + 0.02) / 0.22), a = eo(u / 0.35);
   const rows = ln.rows as any[], RH = 84, top = Math.min(ln.y - 30, 1920 - 290 - (rows.length * RH + 78));
-    return <div style={{position: 'absolute', left: 110, width: 860, top, padding: '26px 40px 22px', borderRadius: 34, background: 'rgba(247,246,242,0.96)',
+    return <div style={{position: 'absolute', left: 80, width: 830, top, padding: '26px 40px 22px', borderRadius: 34, background: 'rgba(247,246,242,0.96)',
     boxShadow: '0 34px 70px rgba(23,32,46,0.38), 0 8px 18px rgba(23,32,46,0.2)', opacity: a * (1 - q),
     transform: `translateY(${40 * (1 - a) - 40 * q}px) scale(${0.94 + 0.06 * a}) rotate(${-1.2 + 1.2 * a}deg)`, filter: `blur(${10 * (1 - a) + 14 * q}px)`,
     height: 78 + rows.reduce((acc, r) => acc + eo((t - r.t + 0.08) / 0.3), 0) * RH, overflow: 'hidden'}}>
@@ -300,7 +302,7 @@ const Fs: React.FC = () => {
     <In t0={kfw.a + 0.15} t1={kfw.tb - 0.1} y={930} from={60}><div style={BIG(190, DBLUE)}>KfW 261</div></In>
     <In t0={kfw.a + 0.3} t1={kfw.tb - 0.1} y={1140}><div style={SMALL}>Förderkredit</div></In>
     <In t0={kfw.tb - 0.05} t1={kfw.b - 0.2} y={900}><div style={{...SMALL, fontSize: 58}}>bis zu</div></In>
-    <In t0={kfw.tb} t1={kfw.b - 0.2} y={985}><Odo v={150000 * eio((t - kfw.tb + 0.05) / 0.7)} fmt="150.000 €" size={150} color={TEAL} /></In>
+    <In t0={kfw.tb} t1={kfw.b - 0.2} y={985}><Odo v={150000 * exo((t - kfw.tb + 0.05) / 0.9)} fmt="150.000 €" size={150} color={TEAL} /></In>
     <In t0={kfw.tw - 0.08} t1={kfw.b - 0.2} y={1170}><div style={{...SMALL, color: '#fff', background: TEAL, padding: '10px 34px', borderRadius: 14}}>pro Wohnung</div></In>
   </>;
 };

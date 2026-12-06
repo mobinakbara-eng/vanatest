@@ -25,7 +25,7 @@ FIX = {"KW": "KfW", "Wana.": "VANA.", "Wana": "VANA", "Umbro": "Umbau", "Tilgung
 # silence padding (EDITOR_PLAYBOOK 3): air kept before a word / after a word when a silence is cut.
 # research preset 0.05-0.10 s before, 0.15-0.25 s after; approved v16/v17 use 0.06 / 0.06 (tight).
 # raise PAD_AFTER to 0.15 if trailing s / t / ch sound clipped in the listen check.
-PAD_BEFORE, PAD_AFTER = 0.06, 0.06
+PAD_BEFORE, PAD_AFTER = 0.06, float(os.environ.get("VANA_PAD_AFTER", 0.06))
 def energy_silences(thr=None, min_len=0.22):
     import librosa
     y, sr = librosa.load(os.path.join(WORK, "vocals.wav"), sr=16000)
@@ -35,7 +35,8 @@ def energy_silences(thr=None, min_len=0.22):
     for i, s in enumerate(sil):
         if s and st is None: st = i
         if (not s or i == len(sil) - 1) and st is not None:
-            if (i - st) * 0.01 >= min_len: spans.append((st * 0.01 + PAD_AFTER, i * 0.01 - PAD_BEFORE))
+            a_, b_ = st * 0.01 + PAD_AFTER, i * 0.01 - PAD_BEFORE
+            if (i - st) * 0.01 >= min_len and b_ - a_ >= 0.04: spans.append((a_, b_))   # padding may eat a short silence: keep it then
             st = None
     return spans
 
@@ -73,7 +74,11 @@ def build_pieces():
                     if p < x0: new.append([p, x0])
                     if q > x1: new.append([x1, q])
             iv = new
+        mg = []                                                  # a sliver < 0.15 s split off by a short gap is part of a word ('Da|von'): keep the gap
         for p, q in iv:
+            if mg and p - mg[-1][1] < 0.15 and (mg[-1][1] - mg[-1][0] < 0.15 or q - p < 0.15): mg[-1][1] = q
+            else: mg.append([p, q])
+        for p, q in mg:
             if q - p > 0.08:
                 pieces.append(dict(s=p, e=q, r=ri))
     t = 0

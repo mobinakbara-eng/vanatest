@@ -57,10 +57,34 @@ def round_mask(w, h, r):
 enc = subprocess.Popen(["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", str(FPS), "-i", "-",
                         "-c:v", "libx264", "-preset", "medium", "-crf", "15", "-pix_fmt", "yuv420p", OUT], stdin=subprocess.PIPE)
 plates, mattes = reader(os.path.join(WORK, "plate.mp4")), reader(os.path.join(WORK, "matte_hd.mp4" if os.path.exists(os.path.join(WORK, "matte_hd.mp4")) else "matte.mp4"), True)   # HD RVM matte when present
+# exposure match between takes (EDITOR_PLAYBOOK 6 (R): same setup within ~half a stop): one gain per source range,
+# measured on the upper person area, ranges more than 4 % off the median pulled back (max +-12 %)
+D10 = json.load(open(os.path.join(WORK, "v10_words.json"))); RG = np.ones(N, np.float32)
+def _grab(path, i):
+    c = cv2.VideoCapture(path); c.set(cv2.CAP_PROP_POS_FRAMES, i); ok, f = c.read(); c.release(); return f if ok else None
+_mp = os.path.join(WORK, "matte_hd.mp4" if os.path.exists(os.path.join(WORK, "matte_hd.mp4")) else "matte.mp4"); lum = {}
+for pc in D10["pieces"]:
+    for i in (int((pc["o"] + 0.3 * pc["d"]) * FPS), int((pc["o"] + 0.7 * pc["d"]) * FPS)):
+        if i >= N or FS_A <= i / FPS < FS_B: continue
+        f, m = _grab(os.path.join(WORK, "plate.mp4"), i), _grab(_mp, i)
+        if f is None or m is None: continue
+        mk = m[..., 0] > 150; ys = np.where(mk.any(1))[0]
+        if len(ys) < 50: continue
+        mk[ys[0] + int(0.4 * (ys[-1] - ys[0])):] = False
+        lum.setdefault(pc["r"], []).append(float(cv2.cvtColor(f, cv2.COLOR_BGR2GRAY)[mk].mean()))
+if lum:
+    medL = np.median([np.median(v) for v in lum.values()])
+    for pc in D10["pieces"]:
+        if pc["r"] in lum:
+            g = medL / np.median(lum[pc["r"]])
+            if abs(g - 1) > 0.04:
+                RG[int(pc["o"] * FPS):int((pc["o"] + pc["d"]) * FPS) + 1] = float(np.clip(1 + (g - 1) * 0.8, 0.88, 1.12))
+    print("exposure match gains per range:", {r: round(float(medL / np.median(v)), 3) for r, v in sorted(lum.items())})
 frozen = None
 for i in range(N):
     t = i / FPS
     pl = next(plates).astype(np.float32); mt = next(mattes).astype(np.float32)[..., None] / 255
+    if RG[i] != 1: pl = np.clip(pl * RG[i], 0, 255)
     if t < FS_A or t >= FS_B:
         bg = pl * VIG * np.array([1.0, 0.975, 0.94], np.float32) * 0.93   # warmer, a little darker room: white text reads, he pops
         world = bg * (1 - mt) + pl * mt

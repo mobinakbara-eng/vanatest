@@ -71,7 +71,9 @@ for i in range(N):
     y0 = rows[0]; hx[i] = np.where(m[y0:y0 + 40].any(0))[0].mean() * W / 360; hy[i] = y0 * H / 644
 
 # ---------------------------------------------------------------- shots
-FRAMES = CFG.get("FRAMES", [("medium", 1.90, 0.14, 0), ("close", 2.40, 0.13, 0), ("medium", 2.00, 0.14, -30), ("close", 2.25, 0.12, 25)])
+# punch-in rule (EDITOR_PLAYBOOK 3 (R)): every shot change x1.15-1.35 INCLUDING the slow push-in drift (~6 % per shot).
+# v17 had 2.00 -> 2.25 (x1.06 after drift); now both closes ~2.4 (z values must differ: top/dx are looked up by z)
+FRAMES = CFG.get("FRAMES", [("medium", 1.90, 0.14, 0), ("close", 2.40, 0.13, 0), ("medium", 1.95, 0.14, -30), ("close", 2.39, 0.12, 25)])
 cuts = [0.0]
 for ln in lines:
     t = ln["t0"]
