@@ -357,6 +357,33 @@ How to use this file:
 - Law text (§5 UrhG) is free: re-typeset and highlight it. Do not show newspaper screenshots/mastheads or the KfW logo in ads; re-typeset facts in our design with a source line.
 - Collage style, if used: one paper stock, one grain layer, brand accent only on the subject, crisp type, real cut-out photos, CC0 or own textures.
 
+## 12. Night school 2026-12-07, round 5 (notes in `research_notes/Night school round 5/`)
+
+**Recording brief for the presenter (send before each shoot)**
+- German speaks slower than English (YouTube median 130 vs 168 wpm). Raw delivery 130–160 words per minute; our ×1.12 speed-up and jump cuts take the final to about 2.9–3.1 words/s (v18: 2.93, approved).
+- Energy about 20 % above normal conversation (the lens flattens it). Record a key line at three energy levels and keep the most natural strong one.
+- One sentence per take, 1–2 s silence before and after, 2–3 repeats with different emphasis, restart from the start of the sentence, falling pitch at the end. Snap fingers once after a mistake (twice for a repeat mistake).
+- Look into the lens; with a teleprompter, text close to the lens in a narrow column, sit farther back. One take read, one from memory.
+- Hands inside a box from chest to waist, framed wide enough that hands never leave the frame. Germany: shutter 1/50 (50 Hz lights), 4K 30 fps, lock exposure, focus and white balance.
+- Stool: sit on the front edge, feet flat, lean ~15° forward, return to the same home position before each take (helps jump cuts match).
+- Light: window at ~45° to the face, never behind. Clip-on mic 15–20 cm below the mouth.
+- Hook: start speaking on frame 1 at full energy. One rounded number per sentence ("rund 250.000 Euro").
+
+**Remotion techniques to try**
+- `@remotion/transitions`: `TransitionSeries.Overlay` puts an effect on a cut without shortening the timeline; custom presentation = component with `presentationProgress`.
+- `CameraMotionBlur` (shutterAngle 180, samples 5–10) costs × samples; animated content must be a child component. `Trail` for streaks.
+- `@remotion/layout-utils` `fitText` / `measureText` (browser only, after font load) to auto-fit long German words in a box; no hyphenation.
+- Springs: smooth `{damping: 200}` (~23 frames), snappy `{damping: 20, stiffness: 200}`, heavy `{damping: 15, stiffness: 80, mass: 2}`; `durationInFrames` to fit a beat.
+- `ThreeCanvas` needs `--gl=angle` (swangle on CPU, slow) and `useCurrentFrame`, never `useFrame`.
+- Transparent layers: PNG sequence (what we use) or ProRes 4444 `yuva444p10le`. Replace CSS blur/shadow with pre-rendered images when renders are slow.
+
+**From reel to enquiry (Germany)**
+- CTA: say it and show it: "Kommentiere SANIERUNG" → one automated DM via Meta's API (ManyChat). Meta: one automatic reply per comment within 7 days, then only within 24 h of each user reply; say the chat is automated.
+- DM design (vendor data): short first message < 120 characters, link in the second message, one button.
+- DSGVO: data processing agreement with ManyChat and name it in the Datenschutzerklärung. Newsletter for a checklist only with clear consent and double opt-in. No promotional DMs without consent (§7 UWG); following is not consent.
+- Credit: any rate or monthly instalment in a reel triggers the full §17 PAngV details. Keep rates out of reels unless the lawyer/IHK confirms the wording. §34i GewO details in the Impressum.
+- Booking tool with German hosting (e.g. Zeeg, meetergo; check their terms). Stress independence and transparency (Verbraucherzentrale warns about real-estate influencers).
+
 ## Sources
 
 - **(R) Full report with every source link and the table of conflicts:** `reports/Short form reel editing curriculum.md`. Notes are in `research_notes/Short form reel editing curriculum/`.
