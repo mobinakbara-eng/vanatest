@@ -425,6 +425,29 @@ How to use this file:
 - AutoFlip: stay still while the subject moves < 30 % of the frame; dead zone before reacting; speed cap.
 - Eyes on the upper third (~33 % from top); 28 % already reads as short headroom. Intentional pan ≤ ~5 px/frame on a 1080-wide crop at 30 fps.
 
+## 15. Night school 2026-12-07, round 8 (notes in `research_notes/Night school round 8/`)
+
+**Credit advertising (binding for VANA financing reels)**
+- §17 PAngV: credit advertising must be honest, clear, not misleading. Naming a rate or monthly instalment triggers the full mandatory details + representative example.
+- CCD2 (Directive 2023/2225 Art. 8) applies from **20.11.2026**: clear warning "Achtung! Kreditaufnahme kostet Geld"; no suggestion that a loan improves finances or replaces savings. German implementation text still to confirm (does it cover Grundschuld-secured property loans?). Until a lawyer/IHK confirms: no rates on screen, and ask before using loan numbers like "Kredit −1.150 €".
+- BaFin/ESMA finfluencer rules (factsheet 09.01.2026, five points 19.08.2026) target investment products; use them as tone standard: fact apart from opinion, fair about risk, no FOMO. "keine Anlageberatung" protects nothing. Don't say "BaFin-reguliert" (§34i is IHK/Gewerbeamt).
+
+**Trust signals**
+- Source lower-third: "Quelle: KfW Merkblatt 261, Stand 11/2026", held ≥ 2–3 s, link repeated in the caption.
+- Testimonials: written consent (§22 KUG/DSGVO), genuine, incentives and employee status disclosed; showing reviews requires saying how they are checked (§5b(3) UWG). "Meisterbetrieb" only if true.
+- Calm expert tone; show real projects; no guarantees.
+
+**Before/after visuals**
+- Timing: before 2–3 s, wipe 1–2 s (soft edge, thin cream divider, small labels), after ≥ 3 s.
+- Alignment beats transition choice: tripod feet taped, same focal length, same time of day, WB locked; back up the before material before demolition. OpenCV ORB + RANSAC homography fixes small offsets only (flat scenes).
+- Remotion `wipe()` or a `clipPath` slider; ffmpeg `xfade=wipeleft`.
+- Law: AI-staged or AI-altered realistic images need a visible "KI-generiert" label (AI Act Art. 50(4), since 02.08.2026). Customer homes: written, revocable consent; no people, personal items, house numbers, logos or location hints.
+
+**Cross-platform**
+- One safe box for all platforms on 1080×1920: x 120–890, y 290–1250 (TikTok right rail and bottom are the strictest). Our caption band (y up to 1420) is inside Instagram's bottom 35 % — approved style, but for TikTok/Shorts uploads move captions above y 1250.
+- Keep reels with licensed music under 60 s (YouTube blocks claimed Shorts over 1 min). Post our clean master everywhere (no other app's watermark).
+- Carousel from a reel: 1080×1350, 7–10 slides, one idea and ≤ 30–40 words per slide, body text ≥ 28–36 px.
+
 ## Sources
 
 - **(R) Full report with every source link and the table of conflicts:** `reports/Short form reel editing curriculum.md`. Notes are in `research_notes/Short form reel editing curriculum/`.
