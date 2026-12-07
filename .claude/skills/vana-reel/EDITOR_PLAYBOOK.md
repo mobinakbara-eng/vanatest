@@ -405,6 +405,26 @@ How to use this file:
 - 30 ranked Berlin topics with German hooks and dated facts: `research_notes/Night school round 6/berlin_question_bank.md`. Top: gas heating allowed again with a catch (GModG, Bio-Treppe), 4,28 % bank rate vs 0,53 % KfW "Jung kauft Alt" (class F–H only), lead pipes banned since 12.01.2026, Berlin prices by district (LBS Q1 2026: 5.512 €/m², Spandau 3.945 → Mitte 6.538), Mietspiegel 2026 median 7,71 €/m².
 - Check every fact again before recording (rates move monthly; some items marked unconfirmed in the notes). Rates in a reel → §17 PAngV check.
 
+## 14. Night school 2026-12-07, round 7 (notes in `research_notes/Night school round 7/`)
+
+**Music licence (important)**
+- ElevenLabs Eleven Music (terms 09.10.2026): Free/Starter/Creator/Pro = "For Individual Use Only". A company needs **Scale (< 10 employees) or Business (< 50)**. Paid plans: no attribution; you own the output. Check which plan VANA/ImmoCare use before the next music generation.
+- Suno: avoid for brand content (GEMA won against Suno, LG München, 31.07.2026, not final). Udio: downloads off.
+- Safest library: Epidemic Sound Pro/Business (ads allowed, officially GEMA-free). Meta Sound Collection: free, commercial OK, but only on Facebook/Instagram. Instagram's main music library is not for business accounts in Germany.
+- Music under speech: instrumental, 90–115 BPM, steady dynamics, a wide 2–4 dB dip around 2–4 kHz, about 18–25 dB under the voice (by ear), ducking.
+
+**Upscaling and delivery**
+- Instagram's own creators blog (2026): export Reels at **1440×2560**, playback is prioritised up to that. With our 25 MB cap, 4K gets very little bitrate per pixel; a 1440p file is the candidate for upload (exported alongside since v18 for testing).
+- Punch-in rule: 1080-wide source to 2160 = 2× already; ×P punch-in → 2·P total. Lanczos + light sharpening holds to about 2–2.5×. Crop and scale in one resample.
+- ffmpeg: `scale=...:flags=lanczos+accurate_rnd+full_chroma_int`, `unsharp=5:5:0.6:5:5:0.0` (no threshold parameter → light `hqdn3d` before), optional fine grain `noise=alls=3:allf=t`.
+- Per-frame AI upscaling flickers. **No face restoration**: CodeFormer is non-commercial (S-Lab licence), GFPGAN/CodeFormer shift identity. Real-ESRGAN (BSD-3) only if tested for flicker.
+
+**Virtual camera / face tracking**
+- Reset all smoothing at every cut (we do). Shots under ~1 s stay static.
+- Smoothing options: critically damped spring (no overshoot), One Euro filter (min_cutoff 0.3–1 Hz position, 0.1–0.3 Hz zoom, tune beta), or the L1-optimal path (Grundmann: minimise 10·|v| + 1·|a| + 100·|jerk|, crop inside the frame, face in a soft sub-window) solvable with `scipy.optimize.linprog(method="highs")` per shot → exactly still segments instead of floaty drift. Candidate upgrade for `vana_v10.py`.
+- AutoFlip: stay still while the subject moves < 30 % of the frame; dead zone before reacting; speed cap.
+- Eyes on the upper third (~33 % from top); 28 % already reads as short headroom. Intentional pan ≤ ~5 px/frame on a 1080-wide crop at 30 fps.
+
 ## Sources
 
 - **(R) Full report with every source link and the table of conflicts:** `reports/Short form reel editing curriculum.md`. Notes are in `research_notes/Short form reel editing curriculum/`.
