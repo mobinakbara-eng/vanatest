@@ -19,6 +19,38 @@ Other places to look:
 - `immocare-reels/assets/SOURCES.md`: where to find photos, Lottie animations and other motion, what was approved and what was rejected. Read it before searching, so you do not search from scratch.
 - The ImmoCare4U (orange, Poppins) reels use the separate skill `immocare-reel`.
 
+## Pre-flight check before every new video (night school 2026-12-07, do not skip)
+
+The full research is in `EDITOR_PLAYBOOK.md` sections 8–16 and `research_notes/Night school round 1–9/`. Read the playbook sections named below at the step where they apply. These are the points that caught real problems:
+
+**Facts and law in the script (check while reading `transcript.txt`, step 2)**
+- Facts go stale fast. Re-check every number against a current source before rendering: KfW 261 Tilgungszuschuss is **10 % (EH 40 EE) / 5 % (EH 55 EE) since 21.07.2026**, "40 %" only with stacked bonuses; 150.000 € per Wohneinheit is still right. GModG replaced the GEG heating rule (65 % rule gone, Bio-Treppe 10 % from 2029 → 60 % from 2040). Rates ~4,3 % (Nov 2026). Playbook section 10 and 13.
+- **Credit advertising:** any interest rate, monthly instalment or loan figure on screen triggers the full §17 PAngV details; from 20.11.2026 CCD2 may require "Achtung! Kreditaufnahme kostet Geld". Flag such lines to the user and ask before showing rates. Never write "BaFin-reguliert". Section 9 and 15.
+- AI-generated or AI-altered realistic images need "KI-generiert" (AI Act Art. 50). No newspaper screenshots, no KfW logo; re-typeset facts with a source line ("Quelle: …, Stand MM/JJJJ", held ≥ 2–3 s).
+- Company posts about own services need no "Werbung" label; paid partner posts do.
+
+**Music**
+- ElevenLabs Music: Free/Starter/Creator/Pro are "individual use only"; a company needs Scale or higher. Ask the user which plan before generating new music. Never Instagram's main music library, never Suno/Udio. Safe library: Epidemic Sound Pro. Section 14.
+
+**Type and on-screen text (step 5)**
+- German formats: "150.000 €", "40 %", "120 m²", "4–4,5 %" (en dash), number and unit joined with U+00A0. **Never U+202F** (missing in Ibarra Real Nova and Poppins). In all caps write **SS**, not ẞ (Ibarra/Poppins lack it; Gabarito has it).
+- Never hyphenate a caption across lines; long compounds go on their own line and shrink. One key word per line, hero moments 2–3 per video. Section 11.
+- Captions stay on screen ≥ 0.5 s per line, numbers ≥ 1.4 s, counters with expo-out easing.
+
+**Edit and retention (steps 2 and 5)**
+- Hook: frame 1 already moving and speaking, ≤ 8 words / ≤ 3 s, picture and words say the same thing. Loop end into start.
+- Pace = new information per second, not cut speed. Remove anything repeated (framing, SFX, graphic). Stay on the face for hook, opinion, emotion and CTA; cut away only on concrete words for 2–4 s. One deliberate held beat or music dip on the key line. End right after the payoff.
+- Punch-ins ×1.15–1.25 between shots; padding 0.06 s before / 0.15 s after words (`VANA_PAD_AFTER`), merge slivers < 0.15 s.
+
+**Recording brief**
+- When the user plans a new shoot, offer the presenter brief (playbook section 12): one sentence per take, 1–2 s silence around it, 2–3 repeats, snap after a mistake, eyes in the lens, 4K 30 fps with shutter 1/50, locked WB/exposure, window light at 45°, clip-on mic.
+
+**After posting**
+- Offer the analytics routine (section 11): compare each reel with the median of the last 10, change one variable at a time, adopt only after 3+ tests agree. Variants must differ in real frames.
+
+**Ideas**
+- For "what should the next video be": `research_notes/Night school round 6/berlin_question_bank.md` (30 ranked Berlin topics with German hooks; re-check dates).
+
 ## Brand and output
 
 - **VANA colours:** cream #f7f6f2, ink #17202e, teal #065d53, dark blue #063c5d.
@@ -240,17 +272,24 @@ bash immocare-reels/pipeline/export25.sh $WORK/video.mp4 $WORK/mix.wav $WORK/VAN
 bash immocare-reels/pipeline/export25.sh $WORK/video.mp4 $WORK/mix.wav $WORK/VANA_<Topic>_vN_1080.mp4 1080:1920
 ```
 
-- Run the two exports in the background; they take several minutes.
+bash immocare-reels/pipeline/export25.sh $WORK/video.mp4 $WORK/mix.wav $WORK/VANA_<Topic>_vN_1440.mp4 1440:2560
+```
+
+- Run the three exports in the background, one after another; they take several minutes.
+- **1440p is the recommended upload** (Instagram creators blog 2026: export Reels at 1440×2560; with the 25 MB cap, 4K gets too little bitrate per pixel). Say so in the delivery message.
 
 **▶ Gate `export`:** `python3 $V/vana_qc.py export $WORK/mix.wav $WORK/VANA_*_vN_*.mp4`
-- Each file under 25 MB, both 4K and 1080p delivered, audio present, duration within 0.15 s of the mix, 30 fps.
+- Each file under 25 MB, 4K and 1080p delivered (1440p missing = WARN), audio present, duration within 0.15 s of the mix, 30 fps.
+- **Listen check:** cut 3 × 3 s from the 1080p file and transcribe them with faster-whisper (pass the audio as a numpy array via soundfile; passing a file path fails with the installed PyAV). The words must match the transcript.
 
 ### 10. Deliver
 
-1. Send both files with SendUserFile.
-2. In Persian, write 3–5 lines on what changed, followed by the **photo credit list** for the comment.
-3. Commit the per-video scripts (vana_real.py, vana_v10.py, Caps.tsx) and any new photos or Lottie files to the repo.
-4. If the user gives new feedback, add it to "Approved style" below.
+1. Send the three files with SendUserFile (4K, 1440p, 1080p).
+2. In Persian, write 3–5 lines on what changed, followed by the **photo credit list** for the comment (credits for the default photos are in `assets/SOURCES.md`).
+3. Also give a ready-to-paste **German post caption** (EDITOR_PLAYBOOK section 13): hook ≤ 60 characters with the keyword in the first words, 300–800 characters, max 5 German hashtags, 0–3 emojis as bullets only, "du", and a pinned comment with CTA keyword + "Bildnachweis".
+4. List any **legal/fact flags** from the pre-flight check (below) that the user must decide before posting.
+5. Commit the per-video scripts (vana_real.py, vana_v10.py, Caps.tsx) and any new photos or Lottie files to the repo.
+6. If the user gives new feedback, add it to "Approved style" below.
 
 ### 11. Optional: swap the speaker's voice (asked for the heating-law video, 2026-12-05)
 
@@ -312,6 +351,14 @@ Use this when the user wants another voice that sounds like him ("یه وایس 
 - Audio: ElevenLabs isolation, which the user preferred over Demucs. Then EQ and compressor, `atempo` 1.12, music at −17 dB under the voice with ducking, fixed gain to −14 LUFS.
 
 ## Known pitfalls
+
+- **v18 lessons (2026-12-07):**
+  - Silence spans can invert when PAD_AFTER is larger than the silence; `vana_real.py` now drops spans shorter than 0.04 s.
+  - Exposure match must measure the **face band** (5–14 % down the person matte, centre half), not the whole matte: shirt and hands made the spread worse.
+  - Isolation reuse is interval-based (`iso_pieces.json` + `voice_isolated.wav`); only uncovered stretches are sent to ElevenLabs. Pad short returns.
+  - The `grade` gate's ghosting FAIL on fast hand moves and card exits is a known false positive; its whole-video L* spread includes the cream FS cards. Judge both on the sheet.
+  - Background waiters with `pgrep -f name` match themselves; check the log file for a DONE marker instead.
+  - The usage limit can stop long background research; save notes as you go and commit often.
 
 - The source is 1072 px wide, so zoom above about 2.4 gets soft. Use an unsharp mask on close-ups.
 - **Lottie:**

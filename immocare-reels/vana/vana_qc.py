@@ -421,6 +421,7 @@ if GATE == "export":
         say("PASS" if abs(fps - 30) < 0.01 else "WARN", f"{os.path.basename(fp)}: {fps:.2f} fps, {res_}, {v['codec_name']} {v.get('pix_fmt')}")
         say("INFO", f"{os.path.basename(fp)}: {sz * 8 / d:.1f} Mbit/s (research: IG re-encodes, 6-10 for 1080p is ideal; the 25 MB limit wins)")
     say("PASS" if {"2160x3840", "1080x1920"} <= seen else "FAIL", f"both 4K and 1080p delivered ({', '.join(sorted(seen))})")
+    say("PASS" if "1440x2560" in seen else "WARN", "1440p delivered (Instagram's own 2026 advice: upload Reels at 1440x2560; with the 25 MB cap it usually beats 4K)")
     end()
 
 print(__doc__); sys.exit(2)

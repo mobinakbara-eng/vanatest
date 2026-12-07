@@ -21,6 +21,16 @@ Everything lives in `immocare-reels/`:
 | `pipeline/audio.py` | voice clean-up, music bed, SFX placement, loudness |
 | `assets/` | Poppins fonts (OFL), logo + platform logos, ElevenLabs music & SFX set |
 
+## Shared editor knowledge (night school 2026-12-07): read before every ImmoCare video
+
+The research behind VANA applies to ImmoCare too. Before editing, read the **"Pre-flight check before every new video"** section in `.claude/skills/vana-reel/SKILL.md` and the relevant sections of `.claude/skills/vana-reel/EDITOR_PLAYBOOK.md` (8–16). The points that matter most for ImmoCare:
+- **Facts and law:** re-check KfW/BAFA/GModG numbers and dates; no interest rates or instalments on screen without the §17 PAngV details (CCD2 warning from 20.11.2026 still to confirm); "KI-generiert" on AI-altered realistic images; no newspaper screenshots or KfW logo.
+- **Music:** ElevenLabs Music needs a company plan (Scale or higher) for business use; never Instagram's main music library, Suno or Udio.
+- **Poppins has no ẞ and no U+202F:** write SS in all caps; join number and unit with U+00A0 ("150.000 €", "40 %").
+- **Exports:** also export `1440:2560` with `export25.sh` and recommend that file for upload (Instagram's 2026 advice).
+- **Delivery:** add a German post caption (≤ 60-character hook, max 5 hashtags, pinned comment with CTA and Bildnachweis) and list any legal/fact flags.
+- **Retention:** hook ≤ 8 words in the first 3 s with motion from frame 1; stay on the face for hook/opinion/CTA; end right after the payoff.
+
 ## Workflow
 
 1. **Setup** (once per container, ~4 min): `bash immocare-reels/pipeline/setup.sh`
