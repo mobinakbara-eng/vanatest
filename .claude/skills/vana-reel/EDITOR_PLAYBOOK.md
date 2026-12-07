@@ -332,6 +332,31 @@ How to use this file:
 - Jenny Hoyos: best shorts about 34 s; trimming 1 s raised end retention 83→88 %; hook at 5th-grade reading level and works muted; "but/therefore" causality.
 - Pass order: radio edit (story) → pacing → B-roll/graphics → sound → mix/colour → QC. Our pipeline already follows this.
 
+## 11. Night school 2026-12-07, round 4 (notes in `research_notes/Night school round 4/`)
+
+**German on-screen type**
+- Never hyphenate across a caption line break (Netflix DE). Put a long compound (Tilgungszuschuss, Mietpreisbremse) on its own line and shrink it if needed. Only in headline graphics, split at a word-part boundary with a visible hyphen: Tilgungs-|zuschuss.
+- Keep meaning units together; the longer line goes at the bottom (pyramid); no lone one- or two-word top line.
+- Reading speed: ARD/ZDF 13–15 characters/s, Netflix DE 17. A caption line stays ≥ 1 s (our 0.5 s gate is for word-by-word lines only).
+- Number formats: "150.000 €", "40 %", "120 m²", "4–4,5 %" (en dash, no spaces, Duden), "8:30 Uhr". Number and unit joined with U+00A0. **U+202F is missing in Ibarra Real Nova and Poppins, so don't use it.**
+- ß in caps: write SS. Gabarito and Anton have ẞ; Ibarra Real Nova and Poppins do not (checked with fontTools).
+- Emphasis: colour or weight on one key word per line, German quotes „…".
+
+**Analytics and testing (small account)**
+- Log per reel: views, reach, reels_skip_rate (API, "estimated"), avg watch time, total watch time, saves, shares, sends per reach. Follows, profile visits and DMs by hand from the app (not in the API). Data lags up to 48 h.
+- Compare against the rolling median of the last 10 reels with P25/P75 bands, never the mean.
+- About 384 initial views per variant to see a 10-point skip-rate change; sends/follows per reel are noise, so pool 5–10 reels. Adopt a change only after 3+ tests agree. Don't stop tests early.
+- Trial Reels (non-followers first, metrics after ~24 h) are a hint, not a randomised A/B. YouTube Test & Compare does not work for Shorts.
+- Variants must differ in real frames (especially the opening): Instagram swaps identical reposts and stops recommending accounts with 10+ unoriginal posts in 30 days.
+- One comment keyword per reel (ManyChat DM) so leads trace back to the reel.
+- Retention graph → fix: drop at 0–1 s = first frame/hook; 2–5 s = promise paid off too slowly; cliff at one second = pause/repeat/slow hold there; steady slide = too long; drop before CTA = viewer senses the end.
+
+**Maps and document visuals**
+- Berlin Bezirke boundaries: ALKIS Berlin Bezirke (gdi.berlin.de), dl-de/zero-2.0, no credit required. Natural Earth is public domain. OSM maps need "© OpenStreetMap contributors" readable on the map plus in the caption. Avoid Mapbox styles (video use not licensed in public terms).
+- Code path: D3 geo + SVG in Remotion for district zoom/highlight/pins (deterministic); MapLibre only via Remotion's guide (interactive:false, fadeDuration:0, wait for idle, --gl=angle --concurrency=1).
+- Law text (§5 UrhG) is free: re-typeset and highlight it. Do not show newspaper screenshots/mastheads or the KfW logo in ads; re-typeset facts in our design with a source line.
+- Collage style, if used: one paper stock, one grain layer, brand accent only on the subject, crisp type, real cut-out photos, CC0 or own textures.
+
 ## Sources
 
 - **(R) Full report with every source link and the table of conflicts:** `reports/Short form reel editing curriculum.md`. Notes are in `research_notes/Short form reel editing curriculum/`.
