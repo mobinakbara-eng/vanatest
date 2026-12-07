@@ -384,6 +384,27 @@ How to use this file:
 - Credit: any rate or monthly instalment in a reel triggers the full §17 PAngV details. Keep rates out of reels unless the lawyer/IHK confirms the wording. §34i GewO details in the Impressum.
 - Booking tool with German hosting (e.g. Zeeg, meetergo; check their terms). Stress independence and transparency (Verbraucherzentrale warns about real-estate influencers).
 
+## 13. Night school 2026-12-07, round 6 (notes in `research_notes/Night school round 6/`)
+
+**Voice chain (checked against our `vana_real_audio.py`)**
+- Our chain already matches the consensus: high-pass 80 Hz, small mud cut, presence lift, compressor 3:1 / attack 5 ms / ~6 dB reduction, one static gain to −14 LUFS, true peak ≤ −1 dBTP. Keep it.
+- ffmpeg traps: `deesser` has no frequency control (default does nothing) → use `adynamicequalizer` if sibilance ever fails (male "s" 3.5–6 kHz, German "sch" lower ~2.5–4.5 kHz). `alimiter` needs `level=disabled` and limits sample peaks only. `loudnorm` silently goes dynamic and pumps → never use it on the final mix. `highpass` defaults to 3000 Hz.
+- After AI isolation, if the voice sounds metallic/"underwater": blend the original back at −12 to −18 dB (high band only) and fill gaps with room tone. Repair order: de-reverb before de-noise.
+- Instagram publishes no loudness target; −14 LUFS / −1 dBTP stays our standard.
+
+**Post caption (German)**
+- Max 5 hashtags (Instagram since Dec 2025), 3–5 specific German tags in the caption, none in comments. Hashtags only classify, they don't add reach.
+- Hook line ≤ 60 characters with the keyword in the first 3–5 words (Reels truncate early); say and show the same keyword in the first 3 s.
+- 300–800 characters total, 0–3 emojis as bullets only, never in the hook. Location: Berlin or the district.
+- Pinned comment: CTA + "Bildnachweis: Name – pexels.com/photo/id" + music credit.
+- du in reels and captions (premium, factual); Sie in formal follow-up. Never mix in one post.
+- Own-service posts by the company need no "Werbung" label; paid partner posts need "Werbung"/"Anzeige" at the start.
+- Turn on Settings → Privacy → "public photos and videos in search engine results" (Google indexes business posts since 10.07.2025).
+
+**Content idea bank**
+- 30 ranked Berlin topics with German hooks and dated facts: `research_notes/Night school round 6/berlin_question_bank.md`. Top: gas heating allowed again with a catch (GModG, Bio-Treppe), 4,28 % bank rate vs 0,53 % KfW "Jung kauft Alt" (class F–H only), lead pipes banned since 12.01.2026, Berlin prices by district (LBS Q1 2026: 5.512 €/m², Spandau 3.945 → Mitte 6.538), Mietspiegel 2026 median 7,71 €/m².
+- Check every fact again before recording (rates move monthly; some items marked unconfirmed in the notes). Rates in a reel → §17 PAngV check.
+
 ## Sources
 
 - **(R) Full report with every source link and the table of conflicts:** `reports/Short form reel editing curriculum.md`. Notes are in `research_notes/Short form reel editing curriculum/`.
