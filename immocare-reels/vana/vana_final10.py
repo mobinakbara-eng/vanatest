@@ -58,7 +58,7 @@ enc = subprocess.Popen(["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_f
                         "-c:v", "libx264", "-preset", "medium", "-crf", "15", "-pix_fmt", "yuv420p", OUT], stdin=subprocess.PIPE)
 plates, mattes = reader(os.path.join(WORK, "plate.mp4")), reader(os.path.join(WORK, "matte_hd.mp4" if os.path.exists(os.path.join(WORK, "matte_hd.mp4")) else "matte.mp4"), True)   # HD RVM matte when present
 # exposure match between takes (EDITOR_PLAYBOOK 6 (R): same setup within ~half a stop): one gain per source range,
-# measured on the upper person area, ranges more than 4 % off the median pulled back (max +-12 %)
+# measured on the face band (5-14 % down the person matte; v18 first used the upper 40 % = shirt + hands: wrong), ranges more than 4 % off the median pulled back (max +-12 %)
 D10 = json.load(open(os.path.join(WORK, "v10_words.json"))); RG = np.ones(N, np.float32)
 def _grab(path, i):
     c = cv2.VideoCapture(path); c.set(cv2.CAP_PROP_POS_FRAMES, i); ok, f = c.read(); c.release(); return f if ok else None
@@ -70,15 +70,18 @@ for pc in D10["pieces"]:
         if f is None or m is None: continue
         mk = m[..., 0] > 150; ys = np.where(mk.any(1))[0]
         if len(ys) < 50: continue
-        mk[ys[0] + int(0.4 * (ys[-1] - ys[0])):] = False
-        lum.setdefault(pc["r"], []).append(float(cv2.cvtColor(f, cv2.COLOR_BGR2GRAY)[mk].mean()))
+        h_ = ys[-1] - ys[0]; r0, r1 = ys[0] + int(0.05 * h_), ys[0] + int(0.14 * h_)   # face band of the seated person (below the hair)
+        band = mk[r0:r1]; xs = np.where(band.any(0))[0]
+        if len(xs) < 20: continue
+        c0, c1 = xs[0] + (xs[-1] - xs[0]) // 4, xs[-1] - (xs[-1] - xs[0]) // 4
+        lum.setdefault(pc["r"], []).append(float(cv2.cvtColor(f[r0:r1, c0:c1], cv2.COLOR_BGR2GRAY)[band[:, c0:c1]].mean()))
 if lum:
     medL = np.median([np.median(v) for v in lum.values()])
     for pc in D10["pieces"]:
         if pc["r"] in lum:
             g = medL / np.median(lum[pc["r"]])
             if abs(g - 1) > 0.04:
-                RG[int(pc["o"] * FPS):int((pc["o"] + pc["d"]) * FPS) + 1] = float(np.clip(1 + (g - 1) * 0.8, 0.88, 1.12))
+                RG[int(pc["o"] * FPS):int((pc["o"] + pc["d"]) * FPS) + 1] = float(np.clip(1 + (g - 1) * 0.6, 0.90, 1.10))
     print("exposure match gains per range:", {r: round(float(medL / np.median(v)), 3) for r, v in sorted(lum.items())})
 frozen = None
 for i in range(N):
