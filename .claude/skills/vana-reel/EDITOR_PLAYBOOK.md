@@ -448,6 +448,22 @@ How to use this file:
 - Keep reels with licensed music under 60 s (YouTube blocks claimed Shorts over 1 min). Post our clean master everywhere (no other app's watermark).
 - Carousel from a reel: 1080×1350, 7–10 slides, one idea and ≤ 30–40 words per slide, body text ≥ 28–36 px.
 
+## 16. Night school 2026-12-07, round 9 (notes in `research_notes/Night school round 9/`; stopped early by the usage limit)
+
+**Series and brand devices**
+- Usable now: Instagram linked Reels ("next part" button, link from caption/menu) and YouTube Shorts "Related video" link. Meta "Series" tab and YouTube Shorts seasons are tests / partner-only.
+- Keep the frame identical every episode (opener sound, accent colour, type, numbered cover badge) and make the substance new (footage, topic, hook). Never re-upload the same reel.
+- Sound in the first 2 s gave the biggest brand lift in TikTok ads (System1, 887 ads); logo overlays reduced it. Sonic logo 0.5–1.5 s under the hook, optional 2–3 s version at the loop point.
+- One repeatable format on a fixed weekday; test "would I binge this?".
+
+**German speech-to-text (partial notes)**
+- Open models are close on German read speech (~4–5 % WER): Parakeet-TDT-0.6B-v3, Canary-1B-v2, Whisper large-v3.
+- Whisper's word timestamps are too loose for frame-exact cuts → forced alignment (WhisperX) or native-timestamp models.
+- **Licence trap:** WhisperX's default German aligner (torchaudio VOXPOPULI_ASR_BASE_10K_DE) is CC BY-NC 4.0 (non-commercial). Use `jonatasgrosman/wav2vec2-large-xlsr-53-german` (Apache-2.0) via `--align_model` if we add WhisperX.
+- Keyterm lists (KfW, BAFA, GModG, VANA): ElevenLabs Scribe (up to 1000, extra charge), Deepgram Nova-3, AssemblyAI keyterms_prompt.
+
+**Still open:** CCD2 German implementation (credit-ad warning from 20.11.2026) — research stopped by the limit; check with lawyer/IHK.
+
 ## Sources
 
 - **(R) Full report with every source link and the table of conflicts:** `reports/Short form reel editing curriculum.md`. Notes are in `research_notes/Short form reel editing curriculum/`.
