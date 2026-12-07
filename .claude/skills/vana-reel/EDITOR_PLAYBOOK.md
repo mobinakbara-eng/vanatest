@@ -295,6 +295,43 @@ How to use this file:
   - Keep head and hands inside the centre 900×1400 of the frame.
   - Send via AirDrop or Drive original quality, never WhatsApp video.
 
+## 10. Night school 2026-12-07, round 3 (notes in `research_notes/Night school round 3/`)
+
+**Facts to correct in scripts (checked late Nov 2026, re-check before each post)**
+- KfW 261: up to 150.000 € per Wohneinheit is still right. Tilgungszuschuss since 21.07.2026: EH 40 EE 10 %, EH 55 EE 5 %, EH 70/85 EE 0 % without bonus. "40 %" only with stacked bonuses, so never say it plainly.
+- BAFA envelope 15 %; iSFP +5 % only on costs above 30.000 €. KfW 458 heating: 30 % base, cap 70–80 %.
+- GModG (10.07.2026) replaced the GEG heating rule: the 65 % rule is gone, "Bio-Treppe" 10 % from 2029 up to 60 % from 2040. ETS2 from 01.01.2028, CO2 price 55–65 €/t in 2027.
+- 10-year mortgage rates about 4,0–4,4 % (Interhyp, late Nov 2026). Any rate on screen needs the §17 PAngV check (section 9).
+- Berlin market vacancy 0,3 % (CBRE-empirica, end 2024). Gründerzeit core renovation 1.400–2.500 €/m² (secondary source, say "ab").
+
+**Hook frame and cover**
+- Frame 1: motion already running, face mid-sentence, no fade-in, no logo, no greeting. Picture and spoken line say the same thing.
+- Hook text 3–5 words (max 8), 60–75 px at 1080 wide (×2 in 4K), on a plate, above or beside the face, inside the safe zone.
+- Cover: everything important inside the centred 1080×1440 (grid crop), ideally 1080×1350. 3–4 words.
+- Loop: last frame, motion and sentence run back into the opening.
+
+**B-roll and licences**
+- Pexels, Pixabay, Unsplash, Coverr, Mixkit (free items): commercial use OK, no credit needed (we credit anyway). No visible brand logos, no implied endorsement by people shown.
+- Paid if needed: Envato Elements (cheapest, licence survives cancellation), Storyblocks Small Business.
+- Own Berlin footage: §59 UrhG allows buildings from public ground, NOT drones/elevated views, interiors or courtyards. Recognisable people need consent (§22 KUG).
+- Photo-to-video or 2.5D AI of real places/people: AI Act Art. 50 label ("KI-generiert") when it could pass as real.
+
+**Kinetic type**
+- Two to three emphasis levels: normal, key (one per sentence), hero (2–3 per video). One accent colour family.
+- Word-by-word stays the default; line-by-line for calm/emotional parts. Motion: short blur/opacity/position with strong ease-out, masks over bounce.
+- Size about 55–75 px at 1080 (≈ 8 % of frame height for subtitle style); ≤ 15 characters per punchy line, ≤ 42 for subtitle lines.
+- Trend: away from default Inter/geometric sans toward characterful grotesks and editorial serifs. Our Ibarra Real Nova + Gabarito pairing fits.
+
+**Retention masters**
+- Pace = how fast new, goal-advancing information arrives, not cut speed (Joos). Every line moves the story or goes.
+- Repetition of any kind (same framing, same SFX, same graphic) is the main attention killer: audit for variety as a fresh viewer.
+- Show, don't announce ("Stop telling people what they will watch", MrBeast memo). End abruptly right after the payoff; never signal the end.
+- Stay on the face for hook, opinion, emotion and CTA; cut away only on concrete words for 2–4 s. About 40 % cover beat 0 % and 70 % in one vendor test. CTA on camera, not over B-roll.
+- One deliberate restraint per video: music dip or held beat on the key line. Remove dead air everywhere else.
+- Every SFX needs a reason; bad sounds are worse than none (Hillier-Smith).
+- Jenny Hoyos: best shorts about 34 s; trimming 1 s raised end retention 83→88 %; hook at 5th-grade reading level and works muted; "but/therefore" causality.
+- Pass order: radio edit (story) → pacing → B-roll/graphics → sound → mix/colour → QC. Our pipeline already follows this.
+
 ## Sources
 
 - **(R) Full report with every source link and the table of conflicts:** `reports/Short form reel editing curriculum.md`. Notes are in `research_notes/Short form reel editing curriculum/`.
