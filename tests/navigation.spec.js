@@ -178,15 +178,32 @@ test.describe('navigation', () => {
     await expect(visible).toHaveCount(8);
     // only images are published, never the PDFs (they contain hidden text under the black bars)
     for (const href of await page.locator('#zertifikate a.cert').evaluateAll((els) => els.map((e) => e.getAttribute('href')))) expect(href).toMatch(/\.webp(\?v=\d+)?$/);
-    // the banner moves
-    const anim = await page.locator('.marquee-track').evaluate((el) => getComputedStyle(el).animationName);
-    expect(anim).toBe('certScroll');
+    // no text under the certificates
+    await expect(page.locator('#zertifikate .cert-cap')).toHaveCount(0);
+    // the banner moves by itself once it is on screen
     await page.locator('#zertifikate').scrollIntoViewIfNeeded();
+    const x0 = await page.locator('#certMarquee').evaluate((m) => m.scrollLeft);
+    await expect.poll(() => page.locator('#certMarquee').evaluate((m) => m.scrollLeft), { timeout: 5000 }).toBeGreaterThan(x0 + 10);
+    // and can be browsed with the arrows
+    await page.locator('#certMarquee').hover();
+    const before = await page.locator('#certMarquee').evaluate((m) => m.scrollLeft);
+    await page.getByRole('button', { name: 'Nächstes Zertifikat' }).click();
+    await expect.poll(() => page.locator('#certMarquee').evaluate((m) => m.scrollLeft)).toBeGreaterThan(before + 150);
+    // dragging with the mouse scrolls, and does not open a certificate
+    const box = await page.locator('#certMarquee').boundingBox();
+    const beforeDrag = await page.locator('#certMarquee').evaluate((m) => m.scrollLeft);
+    await page.mouse.move(box.x + box.width * 0.6, box.y + box.height / 2);
+    await page.mouse.down();
+    await page.mouse.move(box.x + box.width * 0.3, box.y + box.height / 2, { steps: 8 });
+    await page.mouse.up();
+    await expect(page.locator('#certDialog')).toBeHidden();
+    expect(Math.abs(await page.locator('#certMarquee').evaluate((m) => m.scrollLeft) - beforeDrag)).toBeGreaterThan(100);
     await page.locator('.marquee').hover(); // the banner stops under the pointer
-    await visible.first().click();
+    await page.waitForTimeout(700); // let the arrow/drag scrolling settle
+    await visible.nth(3).click();
     const dialog = page.locator('#certDialog');
     await expect(dialog).toBeVisible();
-    await expect(page.locator('#certDialogTitle')).toHaveText(/Meisterbrief/);
+    await expect(page.locator('#certDialogTitle')).not.toHaveText('');
     await expect.poll(() => page.locator('#certDialogImg').evaluate((i) => i.complete && i.naturalWidth)).toBeGreaterThan(800);
     await page.keyboard.press('Escape');
     await expect(dialog).toBeHidden();
@@ -195,7 +212,13 @@ test.describe('navigation', () => {
   test('certificates: no motion for visitors who reduce motion', async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.goto('/');
-    expect(await page.locator('.marquee-track').evaluate((el) => getComputedStyle(el).animationName)).toBe('none');
+    await page.locator('#zertifikate').scrollIntoViewIfNeeded();
+    const x0 = await page.locator('#certMarquee').evaluate((m) => m.scrollLeft);
+    await page.waitForTimeout(1500);
+    expect(await page.locator('#certMarquee').evaluate((m) => m.scrollLeft)).toBe(x0);
+    // still browsable by hand
+    await page.getByRole('button', { name: 'Nächstes Zertifikat' }).click();
+    await expect.poll(() => page.locator('#certMarquee').evaluate((m) => m.scrollLeft)).toBeGreaterThan(x0);
   });
 
   test('footer: WhatsApp button before Impressum and Datenschutz', async ({ page }) => {

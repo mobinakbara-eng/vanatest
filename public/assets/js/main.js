@@ -48,6 +48,74 @@
     toggleWa();
   }
 
+  // Certificates banner: moves slowly by itself; swipe, drag or use the arrows to browse.
+  // The list is there twice, so it can loop without an end.
+  const mq = $('certMarquee');
+  if (mq) {
+    const track = mq.querySelector('.marquee-track');
+    const items = [...track.children];
+    const firstCopy = items.find(li => li.querySelector('[aria-hidden="true"]'));
+    const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const loopW = () => firstCopy ? firstCopy.offsetLeft - items[0].offsetLeft : 0;
+    const step = () => items[0].getBoundingClientRect().width + parseFloat(getComputedStyle(track).columnGap || 0);
+    let pos = mq.scrollLeft, hover = false, resumeAt = 0, last = performance.now(), autoMoving = false;
+    const wrap = () => {
+      const w = loopW();
+      if (!w || still) return;
+      if (mq.scrollLeft >= w) mq.scrollLeft -= w;
+      else if (mq.scrollLeft <= 0) mq.scrollLeft += w;
+      pos = mq.scrollLeft;
+    };
+    const userBusy = () => { resumeAt = performance.now() + 4000; };
+    const tick = t => {
+      const dt = Math.min(64, t - last); last = t;
+      if (!still && !hover && t > resumeAt && !document.hidden && mq.getBoundingClientRect().bottom > 0 && mq.getBoundingClientRect().top < innerHeight) {
+        pos += 26 * dt / 1000; // pixels per second
+        autoMoving = true; mq.scrollLeft = pos; autoMoving = false;
+        if (mq.scrollLeft >= loopW() && loopW()) { pos -= loopW(); mq.scrollLeft = pos; }
+      }
+      requestAnimationFrame(tick);
+    };
+    mq.addEventListener('scroll', () => { if (!autoMoving) { pos = mq.scrollLeft; wrap(); } }, { passive: true });
+    mq.addEventListener('mouseenter', () => { hover = true; });
+    mq.addEventListener('mouseleave', () => { hover = false; });
+    mq.addEventListener('focusin', () => { hover = true; });
+    mq.addEventListener('focusout', () => { hover = false; });
+    ['touchstart', 'wheel', 'keydown'].forEach(ev => mq.addEventListener(ev, userBusy, { passive: true }));
+    // Drag with the mouse (touch screens scroll natively)
+    let drag = null;
+    mq.addEventListener('pointerdown', e => {
+      if (e.pointerType !== 'mouse' || e.button !== 0) return;
+      drag = { x: e.clientX, left: mq.scrollLeft, moved: false };
+      userBusy();
+    });
+    addEventListener('pointermove', e => {
+      if (!drag) return;
+      const dx = e.clientX - drag.x;
+      if (Math.abs(dx) > 5) { drag.moved = true; mq.classList.add('dragging'); }
+      if (drag.moved) { mq.scrollLeft = drag.left - dx; userBusy(); }
+    });
+    addEventListener('pointerup', () => {
+      if (!drag) return;
+      const moved = drag.moved; drag = null;
+      requestAnimationFrame(() => mq.classList.remove('dragging'));
+      if (moved) {
+        // the click that ends a drag must not open a certificate
+        const swallow = e => { e.preventDefault(); e.stopImmediatePropagation(); };
+        mq.addEventListener('click', swallow, { capture: true, once: true });
+        setTimeout(() => mq.removeEventListener('click', swallow, { capture: true }), 0);
+      }
+    });
+    const go = dir => {
+      userBusy();
+      if (dir < 0 && mq.scrollLeft < step() && loopW() && !still) mq.scrollLeft += loopW();
+      mq.scrollBy({ left: dir * step(), behavior: still ? 'auto' : 'smooth' });
+    };
+    $('certPrev').addEventListener('click', () => go(-1));
+    $('certNext').addEventListener('click', () => go(1));
+    requestAnimationFrame(tick);
+  }
+
   // Certificates: open a larger view in a dialog (without JS the link opens the image itself)
   const certDialog = $('certDialog');
   if (certDialog && typeof certDialog.showModal === 'function') {
