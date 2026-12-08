@@ -48,6 +48,22 @@
     toggleWa();
   }
 
+  // Certificates: open a larger view in a dialog (without JS the link opens the image itself)
+  const certDialog = $('certDialog');
+  if (certDialog && typeof certDialog.showModal === 'function') {
+    const img = $('certDialogImg');
+    document.querySelectorAll('.cert').forEach(a => a.addEventListener('click', e => {
+      e.preventDefault();
+      img.src = a.getAttribute('href');
+      img.alt = a.dataset.title + ' – ' + a.dataset.sub;
+      $('certDialogTitle').textContent = a.dataset.title;
+      $('certDialogSub').textContent = a.dataset.sub;
+      certDialog.showModal();
+    }));
+    $('certDialogClose').addEventListener('click', () => certDialog.close());
+    certDialog.addEventListener('click', e => { if (e.target === certDialog) certDialog.close(); });
+  }
+
   const year = $('year');
   if (year) year.textContent = new Date().getFullYear();
 
@@ -178,7 +194,8 @@
     sv[0] = Math.min(sv[0], headingAt('leistungen'));
     st[0] = Math.min(st[0], headingAt('ablauf'));
     // "Warum VANA" and FAQ: the beams step back to the screen edges, clear of the text
-    const side = valuesEl && faqEl ? [holdAround(valuesEl, H)[0], holdAround(faqEl, H)[1]] : null;
+    const certsEl = $('zertifikate');
+    const side = valuesEl && faqEl ? [holdAround(valuesEl, H)[0], holdAround(certsEl || faqEl, H)[1]] : null;
     return [
       { name: 'logo',   get: roofLogo,          hold: [0, H * .18] },
       { name: 'edges',  get: () => edges(W, H), hold: [H * 1.15, fr[0] - H * .7] },

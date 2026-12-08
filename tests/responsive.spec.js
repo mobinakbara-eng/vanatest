@@ -31,7 +31,7 @@ async function textInsideViewport(page) {
       .filter((el) => {
         const r = el.getBoundingClientRect();
         const s = getComputedStyle(el);
-        return r.width > 0 && r.height > 0 && s.visibility !== 'hidden' && !el.closest('.visually-hidden,.hp,.beams') && (r.left < -1 || r.right > W + 1);
+        return r.width > 0 && r.height > 0 && s.visibility !== 'hidden' && !el.closest('.visually-hidden,.hp,.beams,.marquee') && (r.left < -1 || r.right > W + 1);
       })
       .map((el) => `${el.tagName}.${el.className}: "${(el.textContent || '').trim().slice(0, 40)}"`);
   });

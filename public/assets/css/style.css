@@ -366,3 +366,48 @@ a { color: inherit; }
 @media (max-width: 640px) { .wa-float { padding: 0; width: 56px; justify-content: center; } .wa-float-label { display: none; } }
 body:has(.consent-banner:not([hidden])) .wa-float { display: none; }
 @media (prefers-reduced-motion: reduce) { .wa-float { transition: none; } }
+
+/* Certificates: endless banner, pauses on hover/focus; click opens a larger view */
+.certs-sec { display: grid; gap: 36px; padding-block: 16vh; }
+.certs-sec header { display: grid; gap: 14px; }
+.certs-sec header p { max-width: 62ch; }
+.marquee { overflow: hidden; margin-inline: calc(var(--gutter) * -1); padding-block: 8px;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent); mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent); }
+.marquee-track { list-style: none; display: flex; gap: clamp(16px, 2vw, 28px); width: max-content; animation: certScroll 70s linear infinite; }
+.marquee:hover .marquee-track, .marquee:focus-within .marquee-track { animation-play-state: paused; }
+@keyframes certScroll { to { transform: translateX(calc(-50% - clamp(16px, 2vw, 28px) / 2)); } }
+.cert { display: grid; gap: 12px; width: clamp(190px, 22vw, 250px); text-decoration: none; color: inherit; }
+.cert img { width: 100%; height: auto; aspect-ratio: 420 / 594; object-fit: cover; object-position: top; background: var(--field);
+  border: 1px solid var(--line); box-shadow: 0 10px 24px rgba(23, 32, 46, .10); transition: transform .4s cubic-bezier(.2,.7,.2,1), box-shadow .4s ease; }
+.cert:hover img, .cert:focus-visible img { transform: translateY(-6px); box-shadow: 0 16px 32px rgba(23, 32, 46, .16); }
+.cert:focus-visible { outline: none; }
+.cert:focus-visible img { outline: 2px solid var(--ink); outline-offset: 3px; }
+.cert-cap { display: grid; gap: 4px; }
+.cert-cap strong { font-family: var(--f-display); font-weight: 400; font-size: 16px; line-height: 1.3; }
+.cert-cap span { font-family: var(--f-mono); font-size: 11px; letter-spacing: .06em; color: var(--muted); }
+.certs-hint { font-size: 13px; color: var(--muted); }
+.cert-dialog { margin: auto; padding: 0; border: 0; background: transparent; max-width: min(92vw, 760px); max-height: 92vh; overflow: visible; }
+.cert-dialog::backdrop { background: rgba(23, 32, 46, .72); }
+.cert-dialog figure { display: grid; gap: 12px; background: var(--bg); padding: 14px; }
+.cert-dialog img { display: block; width: 100%; max-height: calc(92vh - 110px); object-fit: contain; background: var(--field); }
+.cert-dialog figcaption { display: grid; gap: 4px; }
+.cert-dialog figcaption strong { font-family: var(--f-display); font-weight: 400; font-size: 18px; }
+.cert-dialog figcaption span { font-family: var(--f-mono); font-size: 12px; color: var(--muted); }
+.cert-close { position: absolute; top: -16px; right: -16px; width: 44px; height: 44px; border-radius: 50%; border: 0; background: var(--ink); color: var(--bg); font-size: 26px; line-height: 1; cursor: pointer; }
+.cert-close:focus-visible { outline: 3px solid var(--bg); outline-offset: 2px; }
+@media (max-width: 640px) { .cert-close { top: 8px; right: 8px; } }
+@media (prefers-reduced-motion: reduce) {
+  .marquee { overflow-x: auto; -webkit-mask-image: none; mask-image: none; scroll-snap-type: x mandatory; }
+  .marquee-track { animation: none; padding-inline: var(--gutter); }
+  .marquee-track li { scroll-snap-align: start; }
+  .marquee-track li:has([aria-hidden="true"]) { display: none; }
+  .cert img { transition: none; }
+}
+
+/* Social buttons (footer) */
+.social { display: flex; flex-wrap: wrap; gap: 12px; }
+.social-btn { display: inline-flex; align-items: center; gap: 10px; min-height: 48px; padding: 0 20px 0 16px; border: 1px solid var(--ink); border-radius: 24px;
+  color: var(--ink); text-decoration: none; font-family: var(--f-display); font-size: 16px; transition: background-color .3s ease, color .3s ease; }
+.social-btn svg { width: 22px; height: 22px; fill: currentColor; flex: none; }
+.social-btn:hover { background: var(--ink); color: var(--bg); }
+.social-btn[hidden] { display: none; }

@@ -170,6 +170,46 @@ test.describe('navigation', () => {
     await expect(btn).toBeHidden();
   });
 
+  test('certificates: moving banner before the contact form, click opens a large view', async ({ page }) => {
+    await page.goto('/');
+    const order = await page.evaluate(() => [...document.querySelectorAll('main > section')].map((x) => x.id).filter(Boolean));
+    expect(order.indexOf('zertifikate')).toBe(order.indexOf('kontakt') - 1);
+    const visible = page.locator('#zertifikate .cert:not([aria-hidden="true"])');
+    await expect(visible).toHaveCount(8);
+    // only images are published, never the PDFs (they contain hidden text under the black bars)
+    for (const href of await page.locator('#zertifikate a.cert').evaluateAll((els) => els.map((e) => e.getAttribute('href')))) expect(href).toMatch(/\.webp$/);
+    // the banner moves
+    const anim = await page.locator('.marquee-track').evaluate((el) => getComputedStyle(el).animationName);
+    expect(anim).toBe('certScroll');
+    await page.locator('#zertifikate').scrollIntoViewIfNeeded();
+    await page.locator('.marquee').hover(); // the banner stops under the pointer
+    await visible.first().click();
+    const dialog = page.locator('#certDialog');
+    await expect(dialog).toBeVisible();
+    await expect(page.locator('#certDialogTitle')).toHaveText(/Meisterbrief/);
+    await expect.poll(() => page.locator('#certDialogImg').evaluate((i) => i.complete && i.naturalWidth)).toBeGreaterThan(800);
+    await page.keyboard.press('Escape');
+    await expect(dialog).toBeHidden();
+  });
+
+  test('certificates: no motion for visitors who reduce motion', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto('/');
+    expect(await page.locator('.marquee-track').evaluate((el) => getComputedStyle(el).animationName)).toBe('none');
+  });
+
+  test('footer: WhatsApp button before Impressum and Datenschutz', async ({ page }) => {
+    await page.goto('/');
+    const wa = page.locator('.site-footer .social-wa');
+    await expect(wa).toHaveAttribute('href', /^https:\/\/wa\.me\/491781449227/);
+    await expect(wa).toBeVisible();
+    const before = await page.evaluate(() => {
+      const a = document.querySelector('.site-footer .social'), b = document.querySelector('.footer-bottom');
+      return !!(a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING);
+    });
+    expect(before).toBe(true);
+  });
+
   test('unknown pages show the 404 page', async ({ page }) => {
     const res = await page.goto('/gibt-es-nicht');
     expect(res.status()).toBe(404);
