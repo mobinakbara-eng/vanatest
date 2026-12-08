@@ -194,8 +194,7 @@
     sv[0] = Math.min(sv[0], headingAt('leistungen'));
     st[0] = Math.min(st[0], headingAt('ablauf'));
     // "Warum VANA" and FAQ: the beams step back to the screen edges, clear of the text
-    const certsEl = $('zertifikate');
-    const side = valuesEl && faqEl ? [holdAround(valuesEl, H)[0], holdAround(certsEl || faqEl, H)[1]] : null;
+    const side = valuesEl && faqEl ? [holdAround(valuesEl, H)[0], holdAround(faqEl, H)[1]] : null;
     return [
       { name: 'logo',   get: roofLogo,          hold: [0, H * .18] },
       { name: 'edges',  get: () => edges(W, H), hold: [H * 1.15, fr[0] - H * .7] },

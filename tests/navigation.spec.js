@@ -170,14 +170,14 @@ test.describe('navigation', () => {
     await expect(btn).toBeHidden();
   });
 
-  test('certificates: moving banner before the contact form, click opens a large view', async ({ page }) => {
+  test('certificates: moving banner before the FAQ, click opens a large view', async ({ page }) => {
     await page.goto('/');
     const order = await page.evaluate(() => [...document.querySelectorAll('main > section')].map((x) => x.id).filter(Boolean));
-    expect(order.indexOf('zertifikate')).toBe(order.indexOf('kontakt') - 1);
+    expect(order.indexOf('zertifikate')).toBe(order.indexOf('fragen') - 1);
     const visible = page.locator('#zertifikate .cert:not([aria-hidden="true"])');
     await expect(visible).toHaveCount(8);
     // only images are published, never the PDFs (they contain hidden text under the black bars)
-    for (const href of await page.locator('#zertifikate a.cert').evaluateAll((els) => els.map((e) => e.getAttribute('href')))) expect(href).toMatch(/\.webp$/);
+    for (const href of await page.locator('#zertifikate a.cert').evaluateAll((els) => els.map((e) => e.getAttribute('href')))) expect(href).toMatch(/\.webp(\?v=\d+)?$/);
     // the banner moves
     const anim = await page.locator('.marquee-track').evaluate((el) => getComputedStyle(el).animationName);
     expect(anim).toBe('certScroll');
@@ -200,6 +200,8 @@ test.describe('navigation', () => {
 
   test('footer: WhatsApp button before Impressum and Datenschutz', async ({ page }) => {
     await page.goto('/');
+    await expect(page.locator('.site-footer .social-ig')).toHaveAttribute('href', 'https://www.instagram.com/vana.management/');
+    await expect(page.locator('.site-footer .social-ig')).toBeVisible();
     const wa = page.locator('.site-footer .social-wa');
     await expect(wa).toHaveAttribute('href', /^https:\/\/wa\.me\/491781449227/);
     await expect(wa).toBeVisible();
