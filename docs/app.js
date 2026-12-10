@@ -108,7 +108,7 @@ const measure = () => {
     const dust = el.dataset.dust ? 1 : 0;
     const shape = el.dataset.shape !== undefined ? +el.dataset.shape : prevShape;
     prevShape = shape;
-    const k = { el, top, H, hs, he, shape, dust, x0: +(el.dataset.x0 || 0), x1: +(el.dataset.x1 || el.dataset.x0 || 0), rot: +(el.dataset.rot || 0) * .5, rotBase, dim: +((portrait && el.dataset.mdim) || el.dataset.dim || 1), label: el.dataset.label || '' };
+    const k = { el, top, H, hs, he, shape, dust, x0: +(el.dataset.x0 || 0), x1: +(el.dataset.x1 || el.dataset.x0 || 0), rot: +(el.dataset.rot || 0) * .5, rotBase, dim: +(el.dataset.dim || 1), label: el.dataset.label || '' };
     // phone: the shape gets the empty band between the nav and the top of this section's text
     const stg = el.querySelector('.stage'), first = stg && stg.firstElementChild;
     k.band = scene && first && !el.classList.contains('work') ? Math.max(first.offsetTop + 6, vh * .3) : vh * .52;
@@ -334,7 +334,7 @@ const scene = new THREE.Scene();
 const cam = new THREE.PerspectiveCamera(40, 1, .1, 100); cam.position.z = 8.5;
 let geo = null, uni = null, viewW = 1, viewH = 1, gScale = 1;
 
-let shapes = [], box = [], P = null, R1, RK, DU, F7, F17, F91;
+let shapes = [], box = [], P = null, V = null, R1, RK, DU, F7, F17, F91;
 if (renderer) {
   renderer.setPixelRatio(dpr); renderer.setClearColor(0xf7f7f5, 1);
   shapes = [await logoShape(), laptopShape(), gearsShape(), bubbleShape(), globeShape(), barsArray(barScale, new Float32Array(N * 3)), towerShape()].map(byHeight);
@@ -349,20 +349,22 @@ if (renderer) {
   P = new Float32Array(N * 3);
   geo.setAttribute('position', new THREE.BufferAttribute(P, 3).setUsage(THREE.DynamicDrawUsage));
   geo.setAttribute('rnd', new THREE.BufferAttribute(R1, 1));
+  V = new Float32Array(N).fill(1);
+  geo.setAttribute('vis', new THREE.BufferAttribute(V, 1).setUsage(THREE.DynamicDrawUsage));
   uni = { uSize: { value: small ? 2.3 : 2.5 }, uDpr: { value: dpr }, uAlpha: { value: 1 } };
   const mat = new THREE.ShaderMaterial({
     uniforms: uni, transparent: true, depthWrite: false, depthTest: false, blending: THREE.NormalBlending,
     // the sand itself is moved on the CPU (see sandStep), so it looks the same on every phone and GPU
     vertexShader: `
-      attribute float rnd; uniform float uSize, uDpr;
+      attribute float rnd; attribute float vis; uniform float uSize, uDpr;
       varying vec3 vCol; varying float vA;
       void main(){
         vec4 mv = viewMatrix * vec4(position, 1.);
         gl_Position = projectionMatrix * mv;
-        gl_PointSize = min(uSize * (.6 + rnd * .8) * uDpr * (9. / -mv.z), 30. * uDpr);
+        gl_PointSize = min(uSize * (.6 + rnd * .8) * (.7 + .3 * vis) * uDpr * (9. / -mv.z), 30. * uDpr);
         float c = fract(rnd * 53.);
         vCol = c > .9 ? vec3(.36, .6, .74) : c > .7 ? vec3(.3, .34, .4) : vec3(.05, .063, .078);
-        vA = (.72 + rnd * .28) * smoothstep(-.8, -3.2, mv.z);
+        vA = (.72 + rnd * .28) * vis * smoothstep(-.8, -3.2, mv.z);
       }`,
     fragmentShader: `
       uniform float uAlpha; varying vec3 vCol; varying float vA;
@@ -376,54 +378,56 @@ if (renderer) {
   const pts = new THREE.Points(geo, mat); pts.frustumCulled = false; scene.add(pts);
 }
 
-// One frame of sand. f runs 0..1 between shape A and shape B. Grain i sits at the same relative height in every shape
-// (byHeight), and gets a short slot by that height: the bottom of A pours out first and lands as the base of B.
-// Sand only falls straight down; a grain that has to move sideways or up leaves through the bottom edge
-// and rains back in from the top, right above its target.
+// One frame of sand. Between two sections every grain drifts off its shape into a calm dust field that fills the
+// background, floats there for a moment and then gathers into the next shape. While a shape holds, it breathes:
+// a slow wave runs through it and every grain shimmers a little. Dust sections simply keep the field.
 const mA = new THREE.Matrix4(), mB = new THREE.Matrix4();
-const dune = (i, t, o) => {
-  const hw = viewW / 2, hh = viewH / 2, x = DU[i * 3] * hw * 1.04;
-  if (R1[i] > .93) {
-    const span = hh * 2 + 1.4;
-    o[0] = x + Math.sin(t * .6 + R1[i] * 40) * .06; o[1] = hh + .7 - (((t * (.22 + F17[i] * .3) + (DU[i * 3 + 1] + 1) * span) % span)); o[2] = 0; return;
-  }
-  const h = .55 + .3 * Math.sin(x * .8 + 1.3) + .18 * Math.sin(x * 2.1 + .4);
-  o[0] = x; o[1] = -hh + .04 + Math.pow(RK[i], 1.6) * h * .95; o[2] = DU[i * 3 + 2] * .25;
+const ease = u => u < .5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2;
+const field = (i, t, o) => {
+  const hw = viewW / 2, hh = viewH / 2, r = R1[i];
+  const x0 = DU[i * 3] * hw * 1.08, y0 = DU[i * 3 + 1] * hh * 1.08;
+  o[0] = x0 + Math.sin(t * .13 + y0 * .5 + r * 6.3) * .35;
+  o[1] = y0 + Math.cos(t * .11 + x0 * .4 + r * 4.1) * .28;
+  o[2] = DU[i * 3 + 2] * 1.6;
 };
 const xf = (S, e, i, o) => {
   const x = S[i * 3], y = S[i * 3 + 1], z = S[i * 3 + 2];
   o[0] = e[0] * x + e[4] * y + e[8] * z + e[12]; o[1] = e[1] * x + e[5] * y + e[9] * z + e[13]; o[2] = e[2] * x + e[6] * y + e[10] * z + e[14];
 };
-const pa = [0, 0, 0], pb = [0, 0, 0];
+const pa = [0, 0, 0], pb = [0, 0, 0], ps = [0, 0, 0];
+const place = (shape, dust, S, e, i, t, o) => {
+  if (dust) { field(i, t, o); return 0; }
+  xf(S, e, i, o);
+  const r = R1[i];
+  o[0] += Math.sin(t * .9 + r * 40) * .012; o[1] += Math.sin(o[0] * 1.4 - t * 1.1) * .035 + Math.cos(t * .8 + r * 30) * .012;
+  return 1;
+};
 function sandStep(o, t) {
-  const hh = viewH / 2, top = hh + .8, bot = -hh - .8, span = top - bot, dur = .2;
   const SA = shapes[o.a], SB = shapes[o.b], eA = mA.elements, eB = mB.elements, F = o.f;
   const mx = mouse.wx, my = mouse.wy;
   for (let i = 0; i < N; i++) {
-    if (o.dB) dune(i, t, pb); else xf(SB, eB, i, pb);
-    const u = F <= 0 ? 0 : clamp((F - (RK[i] * .9 + F7[i] * .1) * (1 - dur)) / dur);
-    let x, y, z;
-    if (u >= 1) { x = pb[0]; y = pb[1]; z = pb[2]; }
+    let x, y, z, solid;
+    const d = F7[i] * .15;
+    const t1 = F <= 0 ? 0 : ease(clamp((F - d) / .42)), t2 = F <= 0 ? 0 : ease(clamp((F - .43 - d) / .42));
+    if (t2 >= 1) { solid = place(o.b, o.dB, SB, eB, i, t, pb); x = pb[0]; y = pb[1]; z = pb[2]; }
+    else if (t1 <= 0 && !o.sky) { solid = place(o.a, o.dA, SA, eA, i, t, pa); x = pa[0]; y = pa[1]; z = pa[2]; }
     else {
-      if (o.sky) { pa[0] = pb[0] + (F17[i] - .5) * .3; pa[1] = top; pa[2] = 0; }
-      else if (o.dA) dune(i, t, pa); else xf(SA, eA, i, pa);
-      if (u <= 0) { x = pa[0]; y = pa[1]; z = pa[2]; }
+      field(i, t, ps);
+      if (t2 > 0) {
+        const sb = place(o.b, o.dB, SB, eB, i, t, pb);
+        x = ps[0] + (pb[0] - ps[0]) * t2; y = ps[1] + (pb[1] - ps[1]) * t2; z = ps[2] + (pb[2] - ps[2]) * t2; solid = sb * t2;
+      } else if (o.sky) { x = ps[0]; y = ps[1]; z = ps[2]; solid = 0; }
       else {
-        const e = u * u * (3 - 2 * u), fl = Math.sin(u * Math.PI);
-        const wrap = pb[1] > pa[1] - .05 || Math.abs(pb[0] - pa[0]) > .5;
-        const dOut = pa[1] - bot, D = wrap ? dOut + (top - pb[1]) : pa[1] - pb[1];
-        const d = Math.min(D, D * (e * .65 + u * u * .35));
-        if (wrap) { if (d < dOut) { y = pa[1] - d; x = pa[0]; } else { y = top - (d - dOut); x = pb[0]; } }
-        else { y = pa[1] - d; x = pa[0] + (pb[0] - pa[0]) * e; }
-        x += fl * (F91[i] - .5) * .12;
-        z = (pa[2] + (pb[2] - pa[2]) * e) * (1 - fl);
+        const sa = place(o.a, o.dA, SA, eA, i, t, pa);
+        x = pa[0] + (ps[0] - pa[0]) * t1; y = pa[1] + (ps[1] - pa[1]) * t1; z = pa[2] + (ps[2] - pa[2]) * t1; solid = sa * (1 - t1);
       }
     }
     const dx = x - mx, dy = y - my, md = Math.sqrt(dx * dx + dy * dy);
     if (md < 1.3 && md > 1e-4) { const k = (1 - smooth(md / 1.3)) * .45 / md; x += dx * k; y += dy * k; }
     P[i * 3] = x; P[i * 3 + 1] = y; P[i * 3 + 2] = z;
+    V[i] = .38 + .62 * solid; // grains in the background field are lighter and smaller
   }
-  geo.attributes.position.needsUpdate = true;
+  geo.attributes.position.needsUpdate = true; geo.attributes.vis.needsUpdate = true;
 }
 
 const resize = () => {
@@ -454,9 +458,9 @@ const _p = new THREE.Vector3(), _q = new THREE.Quaternion(), _e = new THREE.Eule
 const buildM = (m, k, shape, x, rot, t) => {
   let sc = gScale, py = 0;
   if (portrait && box[shape]) {
-    const navPx = 74, band = Math.max(40, k.band - navPx), b = box[shape];
-    sc = Math.min(viewW * .86 / b.w, (band / vh) * viewH * .9 / b.h, 1);
-    py = (.5 - (navPx + band / 2) / vh) * viewH - b.cy * sc;
+    const b = box[shape];
+    sc = Math.min(viewW * .96 / b.w, viewH * .5 / b.h, 1);
+    py = viewH * .05 - b.cy * sc;
   }
   _p.set(portrait ? 0 : x * viewW, py, 0);
   _e.set(.15 + Math.sin(t * .2) * .1 + cs.rx * .25, (reduce ? 0 : rot) + Math.sin(t * .25) * .12 + cs.ry * .4, Math.sin(t * .15) * .04);
@@ -495,10 +499,10 @@ function frame(now) {
     const kA = keys[s.kA] || keys[0], kB = keys[s.kB] || keys[0];
     buildM(mA, kA, s.a, s.xA, s.rA, t); buildM(mB, kB, s.b, s.xB, s.rB, t);
     let o;
-    if (intro < 1) { mB.copy(mA); o = { a: s.a, b: s.a, dA: 0, dB: s.dA, sky: 1, f: introT < 0 ? 0 : intro }; }
+    if (intro < 1) { mB.copy(mA); o = { a: s.a, b: s.a, dA: 0, dB: s.dA, sky: 1, f: introT < 0 ? .43 : .43 + intro * .57 }; }
     else o = { a: s.a, b: s.b, dA: s.dA, dB: s.dB, sky: 0, f: reduce ? (s.f < .5 ? 0 : 1) : s.f };
     sandStep(o, t);
-    cs.dim += (s.dim * (portrait ? 1 - s.dust * .35 : 1) - cs.dim) * kk;
+    cs.dim += (s.dim * (portrait ? .3 : 1) - cs.dim) * kk;
     uni.uAlpha.value = cs.dim;
     renderer.render(scene, cam);
   }

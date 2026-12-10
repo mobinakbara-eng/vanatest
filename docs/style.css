@@ -226,13 +226,13 @@ form .btn{justify-self:start}
   .card div{flex-direction:column;align-items:flex-start;gap:2px;padding:10px 14px}.card span{text-align:left;font-size:12px}
   .card.more{padding:24px}
   .logos{gap:16px 22px;justify-content:flex-start}.logos img{height:22px}
-  .calc{display:block;min-height:0;padding-top:60vh}
+  .calc{display:block;min-height:0;padding-top:18vh}
   .calc-in{grid-template-columns:minmax(0,1fr);gap:26px;width:100%}
   .calc-card .btn,form .btn{justify-self:stretch}
   .steps{grid-template-columns:minmax(0,1fr);gap:0;margin-top:40px}
   .steps>div{padding:24px 0}
   .faq,.contact{grid-template-columns:minmax(0,1fr)}
-  .contact{padding-top:50vh}
+  .contact{padding-top:18vh}
   summary{font-size:17px}
   .foot-row{flex-direction:column;padding-bottom:60px}
 }
