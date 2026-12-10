@@ -160,7 +160,9 @@ function init() {
   let settled = 0, lastKey = '';
   function frame(now) {
     if (!visible) { running = false; return; }
-    const dt = Math.min(0.05, (now - last) / 1000); last = now;
+    // rAF-Zeitstempel kann vor performance.now() aus start() liegen – negatives dt ließ die Drehung
+    // aufschaukeln (Statue drehte sich nach schnellem Scrollen mehrfach um sich selbst)
+    const dt = Math.min(0.05, Math.max(0, (now - last) / 1000)); last = Math.max(last, now);
     const st = window.sceneState;
     const p = st ? st.p : 0;
     const q = st ? st.q : 0;
@@ -170,6 +172,7 @@ function init() {
     if (rot === null) rot = target;
     const before = rot;
     rot += (target - rot) * (1 - Math.pow(0.004, dt));   // weich, framerate-unabhängig
+    if (!Number.isFinite(rot) || Math.abs(target - rot) > Math.PI * 1.5) rot = target;   // Sicherheitsnetz
     spinner.rotation.y = rot;
     tiltX += (tiltTarget - tiltX) * 0.05;
     spinner.rotation.x = tiltX * (1 - q);
@@ -188,7 +191,7 @@ function init() {
       applyLayout(L);
     }
     // Unsichtbar (ausgeblendet hinter der unscharfen Version)? Dann gar nicht erst zeichnen.
-    if (canvas.style.visibility === 'hidden' || parseFloat(canvas.style.opacity || '1') < 0.01) { running = false; return; }
+    if (canvas.style.visibility === 'hidden' || parseFloat(canvas.style.opacity || '1') < 0.01) { rot = target; spinner.rotation.y = rot; running = false; return; }
     renderer.render(scene, camera);
     requestAnimationFrame(frame);
   }
