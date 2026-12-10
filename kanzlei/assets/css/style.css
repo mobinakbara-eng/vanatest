@@ -175,7 +175,7 @@ main#inhalt > section:not(.scene) { pointer-events: auto; }
 .statue-fade { position: absolute; left: 0; right: 0; top: 0; height: 130vh; z-index: 3; pointer-events: none;
   background: linear-gradient(to bottom, rgba(236, 235, 232, 0) 0, var(--bg) 22vh, var(--bg) 100%); transform: translateY(100vh); }
 /* Positionierung nur per transform (kein Layout-Shift); sichtbar erst nach dem Platzieren */
-.statue-poster { left: 50%; top: 0; height: 100vh; width: auto; transform-origin: 50% 0; transform: translateX(-50%); transition: opacity .6s ease; opacity: 0; visibility: hidden; }
+.statue-poster { left: 50%; top: 0; height: 100vh; width: auto; max-width: none; transform-origin: 50% 0; transform: translateX(-50%); transition: opacity .6s ease; opacity: 0; visibility: hidden; }
 .statue-poster.is-placed { opacity: 1; visibility: visible; }
 .statue-poster.is-hidden { opacity: 0; }
 
