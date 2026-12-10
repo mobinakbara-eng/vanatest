@@ -126,6 +126,8 @@
     const badges = sceneEl.querySelector('[data-badges]');
     const layer = document.querySelector('[data-statue-layer]') || sticky;
     const posterEl = layer.querySelector('[data-poster]');
+    // Standbild nicht ladbar? Entfernen (ersetzt das frühere onerror-Attribut, CSP-konform)
+    if (posterEl) { const drop = () => posterEl.remove(); if (posterEl.complete && !posterEl.naturalWidth) drop(); else posterEl.addEventListener('error', drop, { once: true }); }
     const canvasEl = layer.querySelector('[data-canvas]');
     const blurEl = layer.querySelector('[data-blur]');
     const fadeEl = layer.querySelector('[data-fade]');
@@ -413,21 +415,11 @@
       const btn = form.querySelector('button[type="submit"]');
       btn.disabled = true;
       try {
-        // Netlify: Netlify Forms · Vercel: /api/kontakt · sonst (PHP-Hosting): kontakt.php
-        const onNetlify = /\.netlify\.app$/.test(location.hostname) || document.documentElement.dataset.host === 'netlify';
         const fd = new FormData(form);
-        let ok = false;
-        if (onNetlify) {
-          const res = await fetch('/', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams(fd).toString() });
-          ok = res.ok;
-        } else {
-          let res = await fetch('/api/kontakt', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded', Accept: 'application/json' }, body: new URLSearchParams(fd).toString() }).catch(() => null);
-          if (!res || res.status === 404 || res.status === 405 || res.status === 501) {
-            res = await fetch(form.action, { method: 'POST', body: fd, headers: { Accept: 'application/json' } });
-          }
-          const data = await res.json().catch(() => ({}));
-          ok = res.ok && data.ok;
-        }
+        fd.append('t', String(Math.round(performance.now())));   // Ausfüllzeit (Bot-Schutz)
+        const res = await fetch('/api/kontakt', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/x-www-form-urlencoded', Accept: 'application/json' }, body: new URLSearchParams(fd).toString() });
+        const data = await res.json().catch(() => ({}));
+        const ok = res.ok && data.ok;
         if (!ok) throw new Error('send');
         form.reset();
         status.classList.add('ok');
