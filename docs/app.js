@@ -7,7 +7,7 @@ const CONTACT_EMAIL = 'kontakt@dop.example'; // change here, it updates everywhe
 const root = document.documentElement;
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const finePointer = matchMedia('(hover: hover) and (pointer: fine)').matches;
-const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+const $ = s => document.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 const smooth = t => { t = clamp(t); return t * t * (3 - 2 * t); };
 const lerp = (a, b, t) => a + (b - a) * t;
@@ -103,31 +103,35 @@ const measure = () => {
   keys = sections.map(el => {
     const top = el.offsetTop, H = el.offsetHeight, scene = el.classList.contains('scene');
     let hs, he;
-    if (scene) { const len = H - vh; hs = el.classList.contains('hero') ? -1 : top + len * .14; he = top + len * .8; }
+    if (scene) { const len = H - vh; hs = el.classList.contains('hero') ? -1 : top + len * .2; he = top + len * .72; }
     else { hs = top - vh * .45; he = Math.max(hs + 1, top + H - vh * .8); }
     const dust = el.dataset.dust ? 1 : 0;
     const shape = el.dataset.shape !== undefined ? +el.dataset.shape : prevShape;
     prevShape = shape;
-    const k = { el, top, H, hs, he, shape, dust, x0: +(el.dataset.x0 || 0), x1: +(el.dataset.x1 || el.dataset.x0 || 0), rot: +(el.dataset.rot || 0), rotBase, dim: +(el.dataset.dim || 1), label: el.dataset.label || '' };
+    const k = { el, top, H, hs, he, shape, dust, x0: +(el.dataset.x0 || 0), x1: +(el.dataset.x1 || el.dataset.x0 || 0), rot: +(el.dataset.rot || 0), rotBase, dim: +((portrait && el.dataset.mdim) || el.dataset.dim || 1), label: el.dataset.label || '' };
     rotBase += k.rot;
     return k;
   });
   docH = document.documentElement.scrollHeight - vh;
 };
 
-// particle state for a given scroll position
+// particle state for a given scroll position.
+// In a hold both ends are the same sculpture. Between two sections, A is how the old one left and B is how the new one arrives;
+// f runs 0 to 1 and the shader lets every grain crumble off A, fall like sand and settle into B from the bottom up.
 const stateAt = y => {
-  const s = { a: keys[0].shape, b: keys[0].shape, f: 0, burst: 0, dust: keys[0].dust, x: keys[0].x0, rot: 0, dim: keys[0].dim, bridge: -1, bridgeT: 0, label: keys[0].label, idx: 0 };
+  const k0 = keys[0];
+  const s = { a: k0.shape, b: k0.shape, f: 0, dA: k0.dust, dB: k0.dust, dust: k0.dust, xA: k0.x0, xB: k0.x0, rA: 0, rB: 0, dim: k0.dim, bridge: -1, bridgeT: 0, label: k0.label, idx: 0 };
   for (let i = 0; i < keys.length; i++) {
     const k = keys[i], n = keys[i + 1];
     if (y <= k.he || !n) {
-      const t = k.he > k.hs ? clamp((y - k.hs) / (k.he - k.hs)) : 0;
-      Object.assign(s, { a: k.shape, b: k.shape, f: 0, burst: 0, dust: k.dust, x: lerp(k.x0, k.x1, t), rot: k.rot * (t - .5), dim: k.dim, label: k.label, idx: i });
+      const t = k.he > k.hs ? clamp((y - k.hs) / (k.he - k.hs)) : 0, x = lerp(k.x0, k.x1, t), r = k.rot * (t - .5);
+      Object.assign(s, { a: k.shape, b: k.shape, f: 0, dA: k.dust, dB: k.dust, dust: k.dust, xA: x, xB: x, rA: r, rB: r, dim: k.dim, label: k.label, idx: i });
       return s;
     }
     if (y < n.hs) {
       const f = clamp((y - k.he) / Math.max(1, n.hs - k.he));
-      Object.assign(s, { a: k.shape, b: n.shape, f, burst: k.shape !== n.shape ? 1 : 0, dust: lerp(k.dust, n.dust, smooth(f)), x: lerp(k.x1, n.x0, smooth(f)), rot: lerp(k.rot * .5, -n.rot * .5, smooth(f)), dim: lerp(k.dim, n.dim, f), label: f < .5 ? k.label : n.label, idx: f < .5 ? i : i + 1 });
+      Object.assign(s, { a: k.shape, b: n.shape, f, dA: k.dust, dB: n.dust, dust: lerp(k.dust, n.dust, smooth(f)), xA: k.x1, xB: n.x0, rA: k.rot * .5, rB: -n.rot * .5,
+        dim: lerp(k.dim, n.dim, smooth(f)), label: f < .5 ? k.label : n.label, idx: f < .5 ? i : i + 1 });
       if (i < bridges.length) { s.bridge = i; s.bridgeT = f; }
       return s;
     }
@@ -317,72 +321,85 @@ catch (e) { $('#gl').remove(); }
 const dpr = Math.min(devicePixelRatio || 1, small ? 1.6 : 2);
 const scene = new THREE.Scene();
 const cam = new THREE.PerspectiveCamera(40, 1, .1, 100); cam.position.z = 8.5;
-const group = new THREE.Group(); scene.add(group);
-let geo = null, uni = null, stars = null, viewW = 1, viewH = 1;
+let geo = null, uni = null, viewW = 1, viewH = 1, gScale = 1;
 
 if (renderer) {
-  renderer.setPixelRatio(dpr); renderer.setClearColor(0x030408, 1);
+  renderer.setPixelRatio(dpr); renderer.setClearColor(0xf7f7f5, 1);
   const shapes = [await logoShape(), laptopShape(), gearsShape(), bubbleShape(), globeShape(), barsArray(barScale, new Float32Array(N * 3)), towerShape()];
   seed = 5;
   geo = new THREE.BufferGeometry();
   shapes.forEach((s, i) => geo.setAttribute('s' + i, new THREE.BufferAttribute(s, 3)));
   geo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(N * 3), 3));
   const r1 = new Float32Array(N), dust = new Float32Array(N * 3);
-  for (let i = 0; i < N; i++) { r1[i] = rnd(); dust[i * 3] = rnd() * 2 - 1; dust[i * 3 + 1] = rnd() * 2 - 1; dust[i * 3 + 2] = -6 + Math.pow(rnd(), .8) * 12; }
+  for (let i = 0; i < N; i++) { r1[i] = rnd(); dust[i * 3] = rnd() * 2 - 1; dust[i * 3 + 1] = rnd() * 2 - 1; dust[i * 3 + 2] = rnd() * 2 - 1; }
   geo.setAttribute('rnd', new THREE.BufferAttribute(r1, 1));
   geo.setAttribute('dust', new THREE.BufferAttribute(dust, 3));
   uni = {
-    uA: { value: 0 }, uB: { value: 0 }, uF: { value: 0 }, uBurst: { value: 0 }, uDust: { value: 1 }, uIntro: { value: 0 },
-    uView: { value: new THREE.Vector2(5, 3) }, uTime: { value: 0 }, uSize: { value: small ? 3.2 : 3.0 }, uDpr: { value: dpr },
+    uA: { value: 0 }, uB: { value: 0 }, uF: { value: 0 }, uDA: { value: 0 }, uDB: { value: 0 }, uSky: { value: 1 },
+    uMA: { value: new THREE.Matrix4() }, uMB: { value: new THREE.Matrix4() },
+    uView: { value: new THREE.Vector2(5, 3) }, uTime: { value: 0 }, uSize: { value: small ? 2.7 : 2.5 }, uDpr: { value: dpr },
     uAlpha: { value: 1 }, uMouse: { value: new THREE.Vector2(99, 99) }
   };
   const mat = new THREE.ShaderMaterial({
-    uniforms: uni, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
+    uniforms: uni, transparent: true, depthWrite: false, depthTest: false, blending: THREE.NormalBlending,
     vertexShader: `
       attribute vec3 s0; attribute vec3 s1; attribute vec3 s2; attribute vec3 s3; attribute vec3 s4; attribute vec3 s5; attribute vec3 s6;
       attribute float rnd; attribute vec3 dust;
-      uniform float uA, uB, uF, uBurst, uDust, uIntro, uTime, uSize, uDpr; uniform vec2 uView, uMouse;
+      uniform float uA, uB, uF, uDA, uDB, uSky, uTime, uSize, uDpr; uniform vec2 uView, uMouse; uniform mat4 uMA, uMB;
       varying vec3 vCol; varying float vA;
       vec3 sh(float i){ if(i<.5) return s0; if(i<1.5) return s1; if(i<2.5) return s2; if(i<3.5) return s3; if(i<4.5) return s4; if(i<5.5) return s5; return s6; }
+      // the resting place between sculptures: a low dune of sand along the bottom edge, with a thin trickle still falling
+      vec3 dune(){
+        float x = dust.x * uView.x * 1.04;
+        if (rnd > .93) {
+          float span = uView.y * 2. + 1.4;
+          float y = uView.y + .7 - mod(uTime * (.22 + fract(rnd * 37.) * .3) + (dust.y + 1.) * span, span);
+          return vec3(x + sin(uTime * .6 + rnd * 40.) * .06, y, 0.);
+        }
+        float h = .55 + .3 * sin(x * .8 + 1.3) + .18 * sin(x * 2.1 + .4);
+        return vec3(x, -uView.y + .04 + pow(abs(dust.y), 1.8) * h * .95, dust.z * .25);
+      }
       void main(){
-        float fe = clamp((uF - rnd * .3) / .7, 0., 1.); fe = fe * fe * (3. - 2. * fe);
-        vec3 p = mix(sh(uA), sh(uB), fe);
-        // two-tone colour bands across the sculpture: gold, DOP blue, white sparks
-        float band = sin(p.x * 1.05 + p.y * .85 + p.z * .9 + rnd * 1.4 + 1.2);
-        vec3 gold = vec3(.95,.66,.27), blue = vec3(.27,.52,.92), ice = vec3(.62,.82,.95), white = vec3(1.);
-        vec3 c = band > .18 ? mix(gold, vec3(1.,.82,.5), rnd) : band < -.18 ? mix(blue, ice, rnd) : mix(ice, white, .6);
-        if (rnd > .955) c = white;
-        vec4 wp = modelMatrix * vec4(p, 1.);
-        float burst = uBurst * pow(sin(fe * 3.14159), .65);
-        float dl = max(max(burst, uDust), 1. - uIntro);
-        vec3 dw = vec3(dust.x * uView.x * 1.15, dust.y * uView.y * 1.1, dust.z);
-        dw.x += sin(uTime * .07 + rnd * 40.) * .35; dw.y += cos(uTime * .09 + rnd * 30.) * .25;
-        wp.xyz = mix(wp.xyz, dw, dl);
-        wp.xyz += vec3(sin(uTime * .7 + rnd * 50.), cos(uTime * .6 + rnd * 40.), 0.) * .012;
-        vec2 d = wp.xy - uMouse; float md = length(d);
-        wp.xy += normalize(d + 1e-4) * smoothstep(1.4, 0., md) * .5 * (1. - dl);
-        vec4 mv = viewMatrix * wp;
+        float top = uView.y + .8, bot = -uView.y - .8, span = top - bot;
+        vec3 pA = uSky > .5 ? vec3(dust.x * uView.x * 1.1, top, 0.) : uDA > .5 ? dune() : (uMA * vec4(sh(uA), 1.)).xyz;
+        vec3 pB = uDB > .5 ? dune() : (uMB * vec4(sh(uB), 1.)).xyz;
+        float nyA = clamp((pA.y + uView.y) / (2. * uView.y), 0., 1.), nyB = clamp((pB.y + uView.y) / (2. * uView.y), 0., 1.);
+        // grains low in the old shape crumble first; the new shape fills from its base upwards
+        float tl = uSky > .5 ? rnd * .45 : .02 + .2 * fract(rnd * 13.) + .16 * nyA;
+        float ta = uDB > .5 ? .55 + .42 * fract(rnd * 7.) : .56 + .36 * nyB + .05 * fract(rnd * 7.);
+        float u = clamp((uF - tl) / (ta - tl), 0., 1.);
+        float e = u * u * (3. - 2. * u);
+        float fl = sin(u * 3.14159);
+        vec3 p = pA;
+        if (u > 0.) {
+          float down = pA.y - pB.y;
+          float D = down >= 0. ? down : (pA.y - bot) + (top - pB.y);
+          float y = pA.y - D * e; if (y < bot) y += span;
+          float x = mix(pA.x, pB.x, e) + fl * (fract(rnd * 91.) - .5) * .7 + sin(u * 11. + rnd * 30.) * .05 * fl;
+          float zf = 1. - smoothstep(0., .18, u) * smoothstep(1., .82, u);
+          p = vec3(x, y, mix(pA.z, pB.z, e) * zf);
+        }
+        p += vec3(sin(uTime * .7 + rnd * 50.), cos(uTime * .6 + rnd * 40.), 0.) * .008;
+        vec2 d = p.xy - uMouse; float md = length(d);
+        p.xy += normalize(d + 1e-4) * smoothstep(1.3, 0., md) * .45 * (1. - fl);
+        vec4 mv = viewMatrix * vec4(p, 1.);
         gl_Position = projectionMatrix * mv;
-        float sz = uSize * (.5 + rnd * .9) * uDpr * (9. / -mv.z);
-        gl_PointSize = min(sz * (1. + burst * .5), 46. * uDpr);
-        vCol = c;
-        vA = (.75 + rnd * .5) * (1. - dl * .4) * smoothstep(-.8, -3.2, mv.z);
+        gl_PointSize = min(uSize * (.6 + rnd * .8) * (1. - fl * .25) * uDpr * (9. / -mv.z), 30. * uDpr);
+        // DOP colours: near-black ink, slate, and a few grains of the cool DOP blue
+        float c = fract(rnd * 53.);
+        vCol = c > .9 ? vec3(.36, .6, .74) : c > .7 ? vec3(.3, .34, .4) : vec3(.05, .063, .078);
+        vA = (.62 + rnd * .38) * smoothstep(-.8, -3.2, mv.z);
       }`,
     fragmentShader: `
       uniform float uAlpha; varying vec3 vCol; varying float vA;
       void main(){
         float d = length(gl_PointCoord - .5);
-        float a = smoothstep(.5, .05, d);
-        a = a * a * vA * uAlpha;
-        gl_FragColor = vec4(vCol * (1. + smoothstep(.2, 0., d) * .6), a);
+        float a = smoothstep(.5, .3, d) * vA * uAlpha;
+        if (a < .01) discard;
+        gl_FragColor = vec4(mix(vec3(.97, .97, .96), vCol, .2 + .8 * uAlpha), a);
       }`
   });
-  const pts = new THREE.Points(geo, mat); pts.frustumCulled = false; group.add(pts);
-  const SN = small ? 900 : 1800, sp = new Float32Array(SN * 3);
-  for (let i = 0; i < SN; i++) { sp[i * 3] = (rnd() - .5) * 70; sp[i * 3 + 1] = (rnd() - .5) * 46; sp[i * 3 + 2] = -12 - rnd() * 30; }
-  const sg = new THREE.BufferGeometry(); sg.setAttribute('position', new THREE.BufferAttribute(sp, 3));
-  stars = new THREE.Points(sg, new THREE.PointsMaterial({ color: 0xaebfd0, size: 1.3 * dpr, sizeAttenuation: false, transparent: true, opacity: .5, depthWrite: false }));
-  scene.add(stars);
+  const pts = new THREE.Points(geo, mat); pts.frustumCulled = false; scene.add(pts);
 }
 
 const resize = () => {
@@ -392,7 +409,7 @@ const resize = () => {
   cam.aspect = vw / vh; cam.updateProjectionMatrix();
   viewH = 2 * Math.tan(THREE.MathUtils.degToRad(cam.fov / 2)) * cam.position.z; viewW = viewH * cam.aspect;
   uni.uView.value.set(viewW / 2, viewH / 2);
-  group.scale.setScalar(portrait ? Math.min(.9, viewW / 6.4) : Math.min(1.12, viewW / 10.5));
+  gScale = portrait ? Math.min(.9, viewW / 6.4) : Math.min(1.12, viewW / 10.5);
 };
 addEventListener('resize', resize);
 addEventListener('load', measure);
@@ -406,8 +423,16 @@ if (document.readyState === 'complete') setTimeout(() => { loaded = true; }, 300
 setTimeout(() => { loaded = true; }, 6000);
 
 /* ================= main loop ================= */
-let sy = scrollY, curState = stateAt(sy), last = performance.now(), intro = reduce ? 1 : 0, spin = 0;
-const cs = { x: 0, rot: 0, rx: 0, ry: 0, dim: 1 };
+let sy = scrollY, curState = stateAt(sy), last = performance.now(), intro = reduce ? 1 : 0;
+const cs = { rx: 0, ry: 0, dim: 1 };
+const _p = new THREE.Vector3(), _q = new THREE.Quaternion(), _e = new THREE.Euler(), _s = new THREE.Vector3();
+// world matrix of a sculpture: where it sits, how far it has turned, plus a slow idle sway and the mouse tilt
+const buildM = (m, x, rot, t) => {
+  _p.set(portrait ? 0 : x * viewW, portrait ? viewH * .2 : 0, 0);
+  _e.set(.15 + Math.sin(t * .2) * .1 + cs.rx * .25, (reduce ? 0 : rot) + Math.sin(t * .25) * .12 + cs.ry * .4, Math.sin(t * .15) * .04);
+  _q.setFromEuler(_e); _s.setScalar(gScale);
+  return m.compose(_p, _q, _s);
+};
 const mouse = { x: 0, y: 0, wx: 99, wy: 99 };
 addEventListener('pointermove', e => { mouse.x = e.clientX / vw - .5; mouse.y = e.clientY / vh - .5; mouse.wx = mouse.x * viewW; mouse.wy = -mouse.y * viewH; }, { passive: true });
 document.addEventListener('pointerleave', () => { mouse.wx = mouse.wy = 99; });
@@ -431,24 +456,25 @@ function frame(now) {
 
   if (renderer) {
     const s = curState;
-    if (introT >= 0) intro = Math.min(1, intro + dt * (reduce ? 10 : .42));
+    if (introT >= 0) intro = Math.min(1, intro + dt * (reduce ? 10 : .34));
+    if (s.f > 0) intro = 1; // someone scrolled during the intro: skip it
     if (barsDirty) { barsArray(barScale, geo.attributes.s5.array); geo.attributes.s5.needsUpdate = true; barsDirty = false; }
-    uni.uA.value = s.a; uni.uB.value = s.b; uni.uF.value = s.f;
-    uni.uBurst.value = reduce ? 0 : s.burst; uni.uDust.value = s.dust;
-    uni.uIntro.value = 1 - Math.pow(1 - intro, 3);
-    uni.uTime.value = now / 1000;
-    const kk = 1 - Math.pow(.02, dt);
-    cs.dim += (s.dim * (portrait ? 1 - s.dust * .45 : 1) - cs.dim) * kk;
+    const kk = 1 - Math.pow(.02, dt), t = now / 1000;
+    cs.rx += (mouse.y - cs.rx) * kk; cs.ry += (mouse.x - cs.ry) * kk;
+    buildM(uni.uMA.value, s.xA, s.rA, t); buildM(uni.uMB.value, s.xB, s.rB, t);
+    if (intro < 1) {
+      // first visit: the sand rains in from above and settles into the logo
+      uni.uSky.value = 1; uni.uB.value = s.a; uni.uDB.value = s.dA; uni.uMB.value.copy(uni.uMA.value);
+      uni.uF.value = introT < 0 ? 0 : intro;
+    } else {
+      uni.uSky.value = 0; uni.uA.value = s.a; uni.uB.value = s.b; uni.uDA.value = s.dA; uni.uDB.value = s.dB;
+      uni.uF.value = reduce ? (s.f < .5 ? 0 : 1) : s.f;
+      if (uni.uF.value >= 1) { uni.uA.value = s.b; uni.uDA.value = s.dB; uni.uMA.value.copy(uni.uMB.value); uni.uF.value = 0; }
+    }
+    uni.uTime.value = t;
+    cs.dim += (s.dim * (portrait ? 1 - s.dust * .35 : 1) - cs.dim) * kk;
     uni.uAlpha.value = cs.dim;
-    const tx = portrait ? 0 : s.x * viewW;
-    group.position.x = tx; group.position.y = portrait ? viewH * .2 : 0;
-    const t = now / 1000;
-    spin = 0;
-    cs.ry += ((reduce ? 0 : s.rot) + Math.sin(t * .25) * .12 + mouse.x * .4 - cs.ry) * kk;
-    cs.rx += (Math.sin(t * .2) * .1 + mouse.y * .25 - cs.rx) * kk;
-    group.rotation.set(cs.rx + .15, cs.ry + spin, Math.sin(t * .15) * .04);
     uni.uMouse.value.set(mouse.wx, mouse.wy);
-    stars.rotation.z = sy * .00004; stars.position.y = sy * .0009;
     renderer.render(scene, cam);
   }
   requestAnimationFrame(frame);
