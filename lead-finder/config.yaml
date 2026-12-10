@@ -1,0 +1,56 @@
+# ─────────────────────────────────────────────────────────────
+#  Dope Lead Finder – settings
+#  Every day the next city × niche combination is picked
+#  automatically, so each run searches a new market.
+# ─────────────────────────────────────────────────────────────
+
+company:
+  name: "Dope"
+  website: "https://example.com"        # ← your company's website
+  sender_name: "Your name"              # ← name under the outreach messages
+  offer_web: "a modern, fast website that wins customers"
+  offer_automation: "automations (online booking, WhatsApp/chat bot, CRM, automatic replies)"
+
+# How many new leads per day (the best ones by score)
+daily_limit: 25
+
+# How many city × niche combinations are searched per day
+combos_per_day: 3
+
+# Search radius around the city centre (metres)
+radius_m: 7000
+
+# Niches = OpenStreetMap tags. Add or remove whatever you like.
+# (List: https://wiki.openstreetmap.org/wiki/Map_features)
+niches:
+  - { label: "Dentist",          tag: "amenity=dentist" }
+  - { label: "Doctor / clinic",  tag: "amenity=doctors" }
+  - { label: "Restaurant",       tag: "amenity=restaurant" }
+  - { label: "Cafe",             tag: "amenity=cafe" }
+  - { label: "Hair salon",       tag: "shop=hairdresser" }
+  - { label: "Beauty salon",     tag: "shop=beauty" }
+  - { label: "Gym",              tag: "leisure=fitness_centre" }
+  - { label: "Real estate agent", tag: "office=estate_agent" }
+  - { label: "Law firm",         tag: "office=lawyer" }
+  - { label: "Accountant",       tag: "office=accountant" }
+  - { label: "Car repair",       tag: "shop=car_repair" }
+  - { label: "Hotel",            tag: "tourism=hotel" }
+  - { label: "Physiotherapist",  tag: "healthcare=physiotherapist" }
+  - { label: "Veterinarian",     tag: "amenity=veterinary" }
+
+# Target cities (lat/lon of the centre). lang = outreach message language: en | de | tr
+cities:
+  - { name: "Berlin",     country: "DE", lat: 52.5200, lon: 13.4050, lang: de }
+  - { name: "Hamburg",    country: "DE", lat: 53.5511, lon: 9.9937,  lang: de }
+  - { name: "Munich",     country: "DE", lat: 48.1351, lon: 11.5820, lang: de }
+  - { name: "Vienna",     country: "AT", lat: 48.2082, lon: 16.3738, lang: de }
+  - { name: "Zurich",     country: "CH", lat: 47.3769, lon: 8.5417,  lang: de }
+  - { name: "Istanbul",   country: "TR", lat: 41.0082, lon: 28.9784, lang: tr }
+  - { name: "Antalya",    country: "TR", lat: 36.8969, lon: 30.7133, lang: tr }
+  - { name: "Dubai",      country: "AE", lat: 25.2048, lon: 55.2708, lang: en }
+  - { name: "London",     country: "GB", lat: 51.5074, lon: -0.1278, lang: en }
+  - { name: "Manchester", country: "GB", lat: 53.4808, lon: -2.2426, lang: en }
+  - { name: "Toronto",    country: "CA", lat: 43.6532, lon: -79.3832, lang: en }
+  - { name: "Austin",     country: "US", lat: 30.2672, lon: -97.7431, lang: en }
+  - { name: "Miami",      country: "US", lat: 25.7617, lon: -80.1918, lang: en }
+  - { name: "Sydney",     country: "AU", lat: -33.8688, lon: 151.2093, lang: en }
