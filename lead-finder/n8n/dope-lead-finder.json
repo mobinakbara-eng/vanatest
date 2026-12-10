@@ -1,0 +1,392 @@
+{
+  "name": "Dope Lead Finder",
+  "nodes": [
+    {
+      "id": "c86c42b7-f998-4b9b-b623-2aada433e927",
+      "name": "Every morning",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        300
+      ],
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "days",
+              "triggerAtHour": 8,
+              "triggerAtMinute": 47
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "220c822c-51b5-4388-94b2-017bde7b784c",
+      "name": "Pick markets",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        220,
+        300
+      ],
+      "parameters": {
+        "jsCode": "// ─── SETTINGS: edit these ───────────────────────────────\nconst SETTINGS = {\n  company: 'Dope',\n  website: 'https://example.com',      // ← your website\n  sender: 'Your name',                 // ← name under the messages\n  reportTo: 'you@example.com',         // ← where the daily report goes\n  dailyLimit: 25,                      // best N leads per day\n  combosPerDay: 3,                     // city × niche searches per day\n  radius: 7000,                        // metres around the city centre\n};\n\nconst NICHES = [\n  ['Dentist', 'amenity=dentist'], ['Doctor / clinic', 'amenity=doctors'],\n  ['Restaurant', 'amenity=restaurant'], ['Cafe', 'amenity=cafe'],\n  ['Hair salon', 'shop=hairdresser'], ['Beauty salon', 'shop=beauty'],\n  ['Gym', 'leisure=fitness_centre'], ['Real estate agent', 'office=estate_agent'],\n  ['Law firm', 'office=lawyer'], ['Accountant', 'office=accountant'],\n  ['Car repair', 'shop=car_repair'], ['Hotel', 'tourism=hotel'],\n  ['Physiotherapist', 'healthcare=physiotherapist'], ['Veterinarian', 'amenity=veterinary'],\n];\n\n// [name, country, lat, lon, message language en|de|tr]\nconst CITIES = [\n  ['London', 'GB', 51.5074, -0.1278, 'en'], ['Manchester', 'GB', 53.4808, -2.2426, 'en'],\n  ['Birmingham', 'GB', 52.4862, -1.8904, 'en'], ['Dubai', 'AE', 25.2048, 55.2708, 'en'],\n  ['Abu Dhabi', 'AE', 24.4539, 54.3773, 'en'], ['Sharjah', 'AE', 25.3463, 55.4209, 'en'],\n  ['Miami', 'US', 25.7617, -80.1918, 'en'], ['Austin', 'US', 30.2672, -97.7431, 'en'],\n  ['Berlin', 'DE', 52.52, 13.405, 'de'], ['Munich', 'DE', 48.1351, 11.582, 'de'],\n  ['Istanbul', 'TR', 41.0082, 28.9784, 'tr'],\n];\n// ────────────────────────────────────────────────────────\n\nconst grid = [];\nfor (const n of NICHES) for (const c of CITIES) grid.push({ niche: n, city: c });\nconst day = Math.floor(Date.now() / 86400000);\nconst start = (day * SETTINGS.combosPerDay) % grid.length;\n\nconst out = [];\nfor (let i = 0; i < SETTINGS.combosPerDay; i++) {\n  const { niche, city } = grid[(start + i) % grid.length];\n  const [k, v] = niche[1].split('=');\n  out.push({ json: {\n    settings: SETTINGS,\n    niche: niche[0], city: city[0], country: city[1], lang: city[4],\n    query: `[out:json][timeout:120];nwr[\"${k}\"=\"${v}\"][\"name\"](around:${SETTINGS.radius},${city[2]},${city[3]});out center tags;`,\n  }});\n}\nreturn out;\n"
+      }
+    },
+    {
+      "id": "16da8eab-9693-47eb-aa9b-4821839a3a2e",
+      "name": "Search OpenStreetMap",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        440,
+        300
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "https://overpass-api.de/api/interpreter",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "User-Agent",
+              "value": "Mozilla/5.0 (compatible; LeadFinder/1.0)"
+            }
+          ]
+        },
+        "sendBody": true,
+        "contentType": "form-urlencoded",
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "data",
+              "value": "={{ $json.query }}"
+            }
+          ]
+        },
+        "options": {
+          "batching": {
+            "batch": {
+              "batchSize": 1,
+              "batchInterval": 3000
+            }
+          },
+          "timeout": 180000
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000
+    },
+    {
+      "id": "a7406e96-ca6b-49df-b6b2-581a94c90b6d",
+      "name": "New businesses",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        660,
+        300
+      ],
+      "parameters": {
+        "jsCode": "// Turn the OpenStreetMap results into a clean list of new businesses.\nconst markets = $('Pick markets').all();\nconst seen = $getWorkflowStaticData('global').seen || {};\nconst MAX_TO_CHECK = 150;            // limit website checks per run\n\nconst normUrl = (u) => {\n  if (!u) return '';\n  u = String(u).split(';')[0].trim();\n  if (!u) return '';\n  return /^https?:\\/\\//i.test(u) ? u : 'http://' + u;\n};\n\nconst out = [];\nconst keys = new Set();\n$input.all().forEach((item, i) => {\n  const m = (markets[i] || markets[0]).json;\n  for (const el of item.json.elements || []) {\n    const t = el.tags || {};\n    const lat = el.lat ?? el.center?.lat;\n    const lon = el.lon ?? el.center?.lon;\n    if (!t.name || lat == null) continue;\n    if (t.brand || t['brand:wikidata']) continue;           // skip chains\n    const key = `${t.name.toLowerCase().trim()}|${lat.toFixed(3)}|${lon.toFixed(3)}`;\n    if (seen[key] || keys.has(key)) continue;\n    keys.add(key);\n    out.push({ json: {\n      key, name: t.name, niche: m.niche, city: m.city, country: m.country, lang: m.lang,\n      address: [t['addr:street'], t['addr:housenumber'], t['addr:postcode'], t['addr:city']].filter(Boolean).join(' '),\n      phone: t.phone || t['contact:phone'] || t['contact:mobile'] || '',\n      email: t.email || t['contact:email'] || '',\n      website: normUrl(t.website || t['contact:website'] || t.url),\n      instagram: t['contact:instagram'] || '',\n      maps: `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(t.name)}%20${lat},${lon}`,\n    }});\n  }\n});\nreturn out.slice(0, MAX_TO_CHECK);\n"
+      }
+    },
+    {
+      "id": "ecafc654-66c3-4e65-b90a-684075c80967",
+      "name": "Has website?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        880,
+        300
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "989fe7a6-6ceb-4681-b250-3fa58f5c8208",
+              "leftValue": "={{ $json.website }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      }
+    },
+    {
+      "id": "2af75baa-c841-416b-8c18-a3932459f847",
+      "name": "Open website",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1100,
+        200
+      ],
+      "parameters": {
+        "url": "={{ $json.website }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "User-Agent",
+              "value": "Mozilla/5.0 (compatible; LeadFinder/1.0)"
+            }
+          ]
+        },
+        "options": {
+          "batching": {
+            "batch": {
+              "batchSize": 10,
+              "batchInterval": 500
+            }
+          },
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true,
+              "responseFormat": "text"
+            }
+          },
+          "timeout": 15000
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "id": "48573931-84b9-4dd1-8e6c-363b4a639f47",
+      "name": "Check website",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1320,
+        200
+      ],
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "// Runs once per business that has a website. Reads the page and scores it.\nconst biz = { ...$('Has website?').item.json };\nconst res = $json;\nconst issues = [];\nlet score = 0;\n\nconst status = res.statusCode ?? (res.error ? 0 : 200);\nlet html = res.body ?? res.data ?? '';\nif (typeof html !== 'string') html = JSON.stringify(html);\n\nif (res.error || !status) {\n  issues.push('website does not load'); score += 45;\n} else if (status >= 400) {\n  issues.push(`website returns an error (${status})`); score += 40;\n} else {\n  const low = html.slice(0, 600000).toLowerCase();\n  const thisYear = new Date().getFullYear();\n  if (!/<meta[^>]+name=[\"']?viewport/i.test(html)) { issues.push('not mobile-friendly'); score += 20; }\n  const years = [...html.matchAll(/(?:©|&copy;|copyright)\\s*(?:\\d{4}\\s*[-–]\\s*)?(\\d{4})/gi)]\n    .map(m => +m[1]).filter(y => y > 1995 && y <= thisYear);\n  if (years.length && Math.max(...years) <= thisYear - 3) { issues.push(`outdated (© ${Math.max(...years)})`); score += 15; }\n  if (/jimdo|webnode|weebly|homepage-baukasten|wordpress [34]\\./.test(low.slice(0, 20000))) { issues.push('old website builder'); score += 10; }\n  const text = low.replace(/<script[\\s\\S]*?<\\/script>|<style[\\s\\S]*?<\\/style>|<[^>]+>/g, ' ').replace(/\\s+/g, ' ');\n  if (text.length < 300) { issues.push('almost no content'); score += 10; }\n  if (!/calendly|booking|termin|reserv|doctolib|treatwell|opentable|booksy|randevu|fresha|appointment/.test(low)) {\n    issues.push('no online booking'); score += 10;\n  }\n  if (!/wa\\.me|whatsapp|tawk\\.to|intercom|crisp\\.chat|livechat|chatbot|zendesk|tidio|manychat/.test(low)) {\n    issues.push('no chat / WhatsApp'); score += 5;\n  }\n  if (!biz.email) {\n    const domain = biz.website.replace(/^https?:\\/\\/(www\\.)?/, '').split('/')[0];\n    const emails = [...new Set((html.match(/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}/g) || []).map(e => e.toLowerCase()))]\n      .filter(e => !/example\\.|sentry|wixpress|@2x|\\.png|\\.jpg|\\.webp|domain\\./.test(e))\n      .sort((a, b) => (a.includes(domain) ? 0 : 1) - (b.includes(domain) ? 0 : 1));\n    biz.email = emails[0] || '';\n  }\n  if (!biz.instagram) {\n    const ig = html.match(/https?:\\/\\/(?:www\\.)?instagram\\.com\\/[A-Za-z0-9_.]+/);\n    biz.instagram = ig ? ig[0] : '';\n  }\n}\nif (biz.email || biz.phone) score += 10;\nreturn { json: { ...biz, siteStatus: status ? `HTTP ${status}` : 'offline', issues, score } };\n"
+      }
+    },
+    {
+      "id": "4befc7a6-aa98-4a7e-9f3e-b1e88f68bca2",
+      "name": "No website",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1320,
+        420
+      ],
+      "parameters": {
+        "jsCode": "// Businesses with no website at all = the hottest leads.\nreturn $input.all().map(i => ({ json: {\n  ...i.json, siteStatus: 'no website', issues: ['no website'],\n  score: 50 + ((i.json.phone || i.json.email) ? 10 : 0),\n}}));\n"
+      }
+    },
+    {
+      "id": "9539063b-1eb3-406e-a3d2-e5c64796f77a",
+      "name": "Merge",
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3,
+      "position": [
+        1540,
+        300
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "b18275f2-ac98-4d1c-a0be-6d9e6bc887fc",
+      "name": "Best leads + messages",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1760,
+        300
+      ],
+      "parameters": {
+        "jsCode": "// Keep the best leads, write a personal message for each, remember them.\nconst S = $('Pick markets').first().json.settings;\nconst T = {\n  en: {\n    none: (b) => `Hi ${b.name} team,\\n\\nI was looking for ${b.niche.toLowerCase()} in ${b.city} and found you on the map, but there is no website I could visit. Most customers check a business online before they call or walk in.\\n\\nAt ${S.company} we build modern, fast websites that win customers, usually live within 2 weeks. AUTO\\n\\nWould a short 10-minute call this week work? I can show you a free draft of your new site.\\n\\nBest regards,\\n${S.sender}\\n${S.company} · ${S.website}`,\n    fix: (b, iss) => `Hi ${b.name} team,\\n\\nI took a quick look at your website and noticed a few things that probably cost you customers: ${iss}.\\n\\nAt ${S.company} we build modern, fast websites. AUTO\\n\\nWould you be open to a free 10-minute review where I show you what I'd improve?\\n\\nBest regards,\\n${S.sender}\\n${S.company} · ${S.website}`,\n    auto: 'We also automate online booking, WhatsApp/chat bots and automatic replies, so you spend less time on the phone and lose fewer customers.',\n  },\n  de: {\n    none: (b) => `Hallo liebes Team von ${b.name},\\n\\nich habe nach ${b.niche} in ${b.city} gesucht und Sie auf der Karte gefunden, aber keine Website. Die meisten Kunden informieren sich heute online, bevor sie anrufen.\\n\\nBei ${S.company} erstellen wir moderne, schnelle Websites, meist in 2 Wochen online. AUTO\\n\\nHätten Sie diese Woche 10 Minuten Zeit? Ich zeige Ihnen gern einen kostenlosen Entwurf.\\n\\nViele Grüße\\n${S.sender}\\n${S.company} · ${S.website}`,\n    fix: (b, iss) => `Hallo liebes Team von ${b.name},\\n\\nich habe mir Ihre Website angesehen und ein paar Punkte bemerkt, die Sie wahrscheinlich Kunden kosten: ${iss}.\\n\\nBei ${S.company} erstellen wir moderne, schnelle Websites. AUTO\\n\\nHätten Sie Interesse an einem kostenlosen 10-Minuten-Check?\\n\\nViele Grüße\\n${S.sender}\\n${S.company} · ${S.website}`,\n    auto: 'Außerdem automatisieren wir Online-Terminbuchung, WhatsApp-/Chat-Bots und automatische Antworten.',\n  },\n  tr: {\n    none: (b) => `Merhaba ${b.name} ekibi,\\n\\n${b.city} bölgesinde ${b.niche.toLowerCase()} ararken sizi haritada buldum, ancak bir web siteniz yok. Müşterilerin çoğu aramadan önce işletmeyi internetten kontrol ediyor.\\n\\n${S.company} olarak modern ve hızlı web siteleri yapıyoruz, genelde 2 hafta içinde yayında. AUTO\\n\\nBu hafta 10 dakikalık kısa bir görüşme yapabilir miyiz? Size ücretsiz bir taslak gösterebilirim.\\n\\nSaygılarımla,\\n${S.sender}\\n${S.company} · ${S.website}`,\n    fix: (b, iss) => `Merhaba ${b.name} ekibi,\\n\\nWeb sitenize baktım ve size muhtemelen müşteri kaybettiren birkaç nokta fark ettim: ${iss}.\\n\\n${S.company} olarak modern ve hızlı web siteleri yapıyoruz. AUTO\\n\\nÜcretsiz 10 dakikalık bir incelemeye ne dersiniz?\\n\\nSaygılarımla,\\n${S.sender}\\n${S.company} · ${S.website}`,\n    auto: 'Ayrıca online randevu, WhatsApp/chat bot ve otomatik yanıtları otomatikleştiriyoruz.',\n  },\n};\n\n// issue labels in the message language\nconst ISSUE = {\n  de: { 'not mobile-friendly': 'nicht für Smartphones optimiert', 'outdated': 'veraltet', 'old website builder': 'alter Website-Baukasten',\n        'almost no content': 'kaum Inhalte', 'website does not load': 'die Website lädt nicht', 'website returns an error': 'die Website zeigt einen Fehler',\n        'no online booking': 'keine Online-Terminbuchung', 'no chat / WhatsApp': 'kein Chat / WhatsApp' },\n  tr: { 'not mobile-friendly': 'mobil uyumlu değil', 'outdated': 'güncel değil', 'old website builder': 'eski site altyapısı',\n        'almost no content': 'neredeyse hiç içerik yok', 'website does not load': 'site açılmıyor', 'website returns an error': 'site hata veriyor',\n        'no online booking': 'online randevu yok', 'no chat / WhatsApp': 'chat / WhatsApp yok' },\n};\nconst say = (issue, lang) => {\n  const d = ISSUE[lang]; if (!d) return issue;\n  const k = Object.keys(d).find(k => issue.startsWith(k));\n  return k ? d[k] + issue.slice(k.length) : issue;\n};\n\nconst leads = $input.all().map(i => i.json)\n  .filter(b => b.score >= 25 && (b.phone || b.email || b.website || b.instagram))\n  .sort((a, b) => b.score - a.score)\n  .slice(0, S.dailyLimit);\n\nconst store = $getWorkflowStaticData('global');\nstore.seen = store.seen || {};\nconst today = new Date().toISOString().slice(0, 10);\n\nreturn leads.map(b => {\n  const t = T[b.lang] || T.en;\n  const siteIssues = b.issues.filter(x => !x.startsWith('no online') && !x.startsWith('no chat'));\n  const message = (b.siteStatus === 'no website'\n    ? t.none(b)\n    : t.fix(b, (siteIssues.length ? siteIssues : b.issues).map(x => say(x, b.lang)).join(', '))\n  ).replace('AUTO', t.auto);\n  store.seen[b.key] = today;\n  return { json: { ...b, message } };\n});\n"
+      }
+    },
+    {
+      "id": "6c938914-68ed-4600-aa35-76f35389639d",
+      "name": "Build report",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1980,
+        300
+      ],
+      "parameters": {
+        "jsCode": "// Build the HTML email and a CSV attachment.\nconst S = $('Pick markets').first().json.settings;\nconst markets = $('Pick markets').all().map(m => `${m.json.niche} in ${m.json.city}`).join(', ');\nconst leads = $input.all().map(i => i.json);\nconst today = new Date().toISOString().slice(0, 10);\nconst esc = (s) => String(s ?? '').replace(/[&<>\"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '\"': '&quot;' }[c]));\n\nconst rows = leads.map((l, i) => {\n  const contact = [\n    l.phone && `📞 <a href=\"tel:${esc(l.phone)}\">${esc(l.phone)}</a>`,\n    l.email && `✉️ <a href=\"mailto:${esc(l.email)}\">${esc(l.email)}</a>`,\n    l.website && `🌐 <a href=\"${esc(l.website)}\">website</a>`,\n    l.instagram && `📷 <a href=\"${esc(l.instagram)}\">Instagram</a>`,\n    `📍 <a href=\"${esc(l.maps)}\">Maps</a>`,\n  ].filter(Boolean).join('<br>');\n  const tags = l.issues.map(x => `<span style=\"display:inline-block;background:#fde8e8;color:#9b1c1c;border-radius:6px;padding:2px 6px;margin:2px;font-size:12px\">${esc(x)}</span>`).join('');\n  return `<tr><td style=\"border-bottom:1px solid #ddd;padding:10px;vertical-align:top\"><b>${i + 1}</b><br><small>${l.score} pts</small></td>\n<td style=\"border-bottom:1px solid #ddd;padding:10px;vertical-align:top\"><b>${esc(l.name)}</b><br><small>${esc(l.niche)} · ${esc(l.city)}, ${esc(l.country)}</small></td>\n<td style=\"border-bottom:1px solid #ddd;padding:10px;vertical-align:top;font-size:13px\">${contact}</td>\n<td style=\"border-bottom:1px solid #ddd;padding:10px;vertical-align:top\">${tags}</td>\n<td style=\"border-bottom:1px solid #ddd;padding:10px;vertical-align:top;font-size:13px;white-space:pre-wrap;background:#f7f7f7\">${esc(l.message)}</td></tr>`;\n}).join('');\n\nconst html = `<div style=\"font-family:system-ui,sans-serif;color:#111\"><h2>🎯 ${leads.length} new leads · ${today}</h2>\n<p>Searched today: ${esc(markets)}</p><table style=\"border-collapse:collapse;width:100%\">${rows}</table></div>`;\n\nconst cols = ['score', 'name', 'niche', 'city', 'country', 'phone', 'email', 'website', 'siteStatus', 'issues', 'instagram', 'address', 'maps', 'message'];\nconst cell = (v) => `\"${String(Array.isArray(v) ? v.join('; ') : v ?? '').replace(/\"/g, '\"\"')}\"`;\nconst csv = '﻿' + [cols.join(','), ...leads.map(l => cols.map(c => cell(l[c])).join(','))].join('\\n');\n\nreturn [{\n  json: { to: S.reportTo, subject: `🎯 ${leads.length} new leads for ${S.company} – ${today}`, html },\n  binary: { data: { data: Buffer.from(csv, 'utf8').toString('base64'), mimeType: 'text/csv', fileName: `leads-${today}.csv`, fileExtension: 'csv' } },\n}];\n"
+      }
+    },
+    {
+      "id": "f1d266ca-d954-4fe0-9e99-9becca927998",
+      "name": "Email me the report",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        2200,
+        300
+      ],
+      "parameters": {
+        "fromEmail": "={{ $json.to }}",
+        "toEmail": "={{ $json.to }}",
+        "subject": "={{ $json.subject }}",
+        "emailFormat": "html",
+        "html": "={{ $json.html }}",
+        "options": {
+          "attachments": "data",
+          "appendAttribution": false
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Every morning": {
+      "main": [
+        [
+          {
+            "node": "Pick markets",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Pick markets": {
+      "main": [
+        [
+          {
+            "node": "Search OpenStreetMap",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Search OpenStreetMap": {
+      "main": [
+        [
+          {
+            "node": "New businesses",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "New businesses": {
+      "main": [
+        [
+          {
+            "node": "Has website?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Has website?": {
+      "main": [
+        [
+          {
+            "node": "Open website",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "No website",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Open website": {
+      "main": [
+        [
+          {
+            "node": "Check website",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check website": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "No website": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Merge": {
+      "main": [
+        [
+          {
+            "node": "Best leads + messages",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Best leads + messages": {
+      "main": [
+        [
+          {
+            "node": "Build report",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build report": {
+      "main": [
+        [
+          {
+            "node": "Email me the report",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Asia/Tehran"
+  },
+  "active": false,
+  "pinData": {}
+}
