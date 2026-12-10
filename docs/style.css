@@ -16,7 +16,7 @@ body{background:var(--bg);color:var(--ink);font:16px/1.6 var(--body);-webkit-fon
 a{color:inherit;text-decoration:none}img{display:block;max-width:100%}
 b{font-weight:600;color:var(--ink)}
 #gl{position:fixed;inset:0;width:100%;height:100%;z-index:0;display:block}
-.grain{position:fixed;inset:0;z-index:1;pointer-events:none;background:radial-gradient(ellipse 120% 80% at 50% 50%,transparent 45%,rgba(247,247,245,.6) 100%)}
+
 main,.foot{position:relative;z-index:2}
 
 /* custom cursor */
@@ -212,10 +212,13 @@ form .btn{justify-self:start}
   .menu[aria-expanded=true] span:first-child{transform:translateY(3.8px) rotate(45deg)}
   .menu[aria-expanded=true] span:last-child{transform:translateY(-3.8px) rotate(-45deg)}
   .nav{z-index:70}
-  .hud{left:var(--pad);right:var(--pad);bottom:14px;justify-content:space-between}.hud i{flex:1}
+  .hud{left:0;right:0;bottom:0;padding:22px var(--pad) calc(12px + env(safe-area-inset-bottom,0px));justify-content:space-between;background:linear-gradient(rgba(247,247,245,0),rgba(247,247,245,.94) 55%)}.hud i{flex:1}
   .scene{height:240vh}
   .stage{align-items:center;padding:76px var(--pad) calc(48px + env(safe-area-inset-bottom,0px))}
   .scene .fx{filter:none}
+  /* the canvas repaints every frame, so live blur behind cards costs a lot on phones: use solid panels instead */
+  .btn.ghost,.chat,.card div,.calc-card,form{-webkit-backdrop-filter:none;backdrop-filter:none;background:rgba(255,255,255,.94)}
+  .rv{filter:none}
   .stage:before{display:none}
   .txt,.hero .txt{width:100%;margin:0!important}
   h1{font-size:clamp(48px,15vw,84px)}

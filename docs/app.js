@@ -1,6 +1,5 @@
 // DOP · scroll-driven particle site
 // One smoothed scroll value drives everything: the pinned scenes, the text, the bridges and the particle sculptures.
-import * as THREE from './vendor/three.module.min.js';
 
 const CONTACT_EMAIL = 'kontakt@dop.example'; // change here, it updates everywhere
 
@@ -96,7 +95,7 @@ let keys = [], docH = 1;
 
 const measure = () => {
   vh = innerHeight; vw = innerWidth;
-  root.style.setProperty('--vh', vh + 'px');
+  if (vw !== measure.w) { measure.w = vw; root.style.setProperty('--vh', vh + 'px'); }
   portrait = vw / vh < .8 || vw <= 760;
   // projects: give the section enough height to scroll the whole track sideways
   workSec.style.height = (vh * (portrait ? 1.9 : 2.1)) + 'px';
@@ -125,6 +124,7 @@ const measure = () => {
       n.hs = Math.min(n.he - 1, Math.max(n.hs, mid + need / 2));
     }
   }
+  scenes.forEach(sc => { sc.top = sc.el.offsetTop; sc.H = sc.el.offsetHeight; });
   docH = document.documentElement.scrollHeight - vh;
 };
 
@@ -154,39 +154,22 @@ const stateAt = y => {
 
 /* ================= text choreography ================= */
 let introT = -1; // seconds since the loader finished
-const setChars = (chars, a, b, blur) => {
-  const n = chars.length || 1;
-  for (let i = 0; i < chars.length; i++) {
-    const o = i / n;
-    const ai = smooth(a * 1.7 - o * .7), bi = smooth(b * 1.7 - o * .7);
-    const c = chars[i].style;
-    const y = (1 - ai) * 70 - bi * 50;
-    c.transform = `translate3d(0,${y}%,0) rotate(${(1 - ai) * 8 - bi * 4}deg)`;
-    c.opacity = ai * (1 - bi);
-    if (blur) c.filter = (ai < 1 || bi > 0) ? `blur(${(1 - ai) * 12 + bi * 12}px)` : 'none';
-  }
-};
-const setFx = (els, a, b, blur) => els.forEach((el, j) => {
-  const ai = smooth(a * 1.6 - j * .14 - .1), bi = smooth(b * 1.6 - (els.length - 1 - j) * .1);
-  el.style.transform = `translate3d(0,${(1 - ai) * 46 - bi * 36}px,0)`;
-  el.style.opacity = ai * (1 - bi);
-  if (blur) el.style.filter = (ai < 1 || bi > 0) ? `blur(${(1 - ai) * 10 + bi * 8}px)` : 'none';
-});
-
 const updateText = (y, now) => {
   const blur = !portrait && !reduce;
   scenes.forEach(sc => {
-    const el = sc.el, top = el.offsetTop, len = el.offsetHeight - vh;
-    if (y < top - vh * 1.2 || y > top + el.offsetHeight + vh * .2) return; // off screen
+    const top = sc.top, len = sc.H - vh;
+    if (y < top - vh * 1.2 || y > top + sc.H + vh * .2) return; // off screen
     const q = clamp((y - top) / Math.max(1, len));
     const out = sc.work ? .9 : .62;
     let shown = q > .03 && q < out;
     if (sc.hero) shown = introT > .4 && q < out;
     if (reduce) shown = true;
-    sc.el.classList.toggle('show', shown); sc.el.classList.toggle('gone', !reduce && q >= out);
+    const gone = !reduce && q >= out;
+    if (shown !== sc.shown) { sc.shown = shown; sc.el.classList.toggle('show', shown); }
+    if (gone !== sc.gone) { sc.gone = gone; sc.el.classList.toggle('gone', gone); }
     const b = smooth((q - .6) / .14);
     if (sc.id === 'automation') flowLis.forEach((li, i) => li.classList.toggle('on', q > .22 + i * .09));
-    if (sc.id === 'ki') chatMs.forEach((m, i) => { const t = smooth((q - .3 - i * .12) / .1) * (1 - b); m.style.opacity = t; m.style.transform = `translateY(${(1 - t) * 14}px)`; });
+    if (sc.id === 'ki') chatMs.forEach((m, i) => { const t = Math.round(smooth((q - .3 - i * .12) / .1) * (1 - b) * 100) / 100; if (m._t === t) return; m._t = t; m.style.opacity = t; m.style.transform = `translateY(${(1 - t) * 14}px)`; });
     if (sc.exp) {
       mq.style.transform = `translate3d(${lerp(15, -55, q)}%,0,0)`;
       mq.style.opacity = smooth(q / .12) * (1 - smooth((q - .86) / .12));
@@ -197,12 +180,14 @@ const updateText = (y, now) => {
   bridges.forEach((br, i) => {
     let o = 0;
     if (s.bridge === i) o = smooth((s.bridgeT - .22) / .18) * (1 - smooth((s.bridgeT - .6) / .18));
+    o = Math.round(o * 200) / 200; if (br._o === o) return; br._o = o;
     br.style.opacity = o;
     br.style.transform = `translate3d(0,${(1 - o) * 20}px,0) scale(${.96 + o * .04})`;
     br.style.filter = blur && o < 1 ? `blur(${(1 - o) * 10}px)` : 'none';
   });
-  hudLabel.textContent = s.label; hudNum.textContent = String(s.idx + 1).padStart(2, '0');
-  hudBar.style.width = (clamp(y / docH) * 100) + '%';
+  if (hudLabel._v !== s.label) hudLabel.textContent = hudLabel._v = s.label;
+  const num = String(s.idx + 1).padStart(2, '0'); if (hudNum._v !== num) hudNum.textContent = hudNum._v = num;
+  const pw = (clamp(y / docH) * 100).toFixed(1) + '%'; if (hudBar._v !== pw) hudBar.style.width = hudBar._v = pw;
 };
 
 /* ================= particles ================= */
@@ -326,18 +311,19 @@ function towerShape() {
   });
 }
 
-let renderer = null;
-try { renderer = new THREE.WebGLRenderer({ canvas: $('#gl'), antialias: false, powerPreference: 'high-performance' }); }
-catch (e) { $('#gl').remove(); }
-
+// Plain WebGL: one point cloud, no library. The grains are moved on the CPU (sandStep), the GPU only draws dots.
+const canvas = $('#gl');
+let gl = null;
+try { gl = canvas.getContext('webgl', { antialias: false, alpha: false, depth: false, stencil: false, powerPreference: 'high-performance' }); } catch (e) {}
+if (!gl) canvas.remove();
+const renderer = gl;
 const dpr = Math.min(devicePixelRatio || 1, small ? 1.6 : 2);
-const scene = new THREE.Scene();
-const cam = new THREE.PerspectiveCamera(40, 1, .1, 100); cam.position.z = 8.5;
-let geo = null, uni = null, viewW = 1, viewH = 1, gScale = 1;
+const FOV = 40, CAMZ = 8.5;
+let viewW = 1, viewH = 1, gScale = 1, prog = null, bufP = null, bufV = null, uProj, uSize, uDpr, uAlpha, maxPt = 64;
+const proj = new Float32Array(16);
 
 let shapes = [], box = [], P = null, V = null, R1, RK, DU, F7, F17, F91;
 if (renderer) {
-  renderer.setPixelRatio(dpr); renderer.setClearColor(0xf7f7f5, 1);
   shapes = [await logoShape(), laptopShape(), gearsShape(), bubbleShape(), globeShape(), barsArray(barScale, new Float32Array(N * 3)), towerShape()].map(byHeight);
   box = shapes.map(a => { let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9; for (let i = 0; i < N; i++) { const x = a[i * 3], y = a[i * 3 + 1]; if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; } return { w: x1 - x0, h: y1 - y0, cy: (y0 + y1) / 2 }; });
   seed = 5;
@@ -346,43 +332,50 @@ if (renderer) {
     R1[i] = rnd(); RK[i] = i / N; DU[i * 3] = rnd() * 2 - 1; DU[i * 3 + 1] = rnd() * 2 - 1; DU[i * 3 + 2] = rnd() * 2 - 1;
     F7[i] = rnd(); F17[i] = rnd(); F91[i] = rnd();
   }
-  geo = new THREE.BufferGeometry();
-  P = new Float32Array(N * 3);
-  geo.setAttribute('position', new THREE.BufferAttribute(P, 3).setUsage(THREE.DynamicDrawUsage));
-  geo.setAttribute('rnd', new THREE.BufferAttribute(R1, 1));
-  V = new Float32Array(N).fill(1);
-  geo.setAttribute('vis', new THREE.BufferAttribute(V, 1).setUsage(THREE.DynamicDrawUsage));
-  uni = { uSize: { value: small ? 2.3 : 2.5 }, uDpr: { value: dpr }, uAlpha: { value: 1 } };
-  const mat = new THREE.ShaderMaterial({
-    uniforms: uni, transparent: true, depthWrite: false, depthTest: false, blending: THREE.NormalBlending,
-    // the sand itself is moved on the CPU (see sandStep), so it looks the same on every phone and GPU
-    vertexShader: `
-      attribute float rnd; attribute float vis; uniform float uSize, uDpr;
-      varying vec3 vCol; varying float vA;
-      void main(){
-        vec4 mv = viewMatrix * vec4(position, 1.);
-        gl_Position = projectionMatrix * mv;
-        gl_PointSize = min(uSize * (.6 + rnd * .8) * (.7 + .3 * vis) * uDpr * (9. / -mv.z), 30. * uDpr);
-        float c = fract(rnd * 53.);
-        vCol = c > .9 ? vec3(.36, .6, .74) : c > .7 ? vec3(.3, .34, .4) : vec3(.05, .063, .078);
-        vA = (.72 + rnd * .28) * vis * smoothstep(-.8, -3.2, mv.z);
-      }`,
-    fragmentShader: `
-      uniform float uAlpha; varying vec3 vCol; varying float vA;
-      void main(){
-        float d = length(gl_PointCoord - .5);
-        float a = smoothstep(.5, .3, d) * vA * uAlpha;
-        if (a < .01) discard;
-        gl_FragColor = vec4(mix(vec3(.97, .97, .96), vCol, .2 + .8 * uAlpha), a);
-      }`
-  });
-  const pts = new THREE.Points(geo, mat); pts.frustumCulled = false; scene.add(pts);
+  P = new Float32Array(N * 3); V = new Float32Array(N).fill(1);
+  const vs = `
+    attribute vec3 position; attribute float rnd; attribute float vis;
+    uniform mat4 uProj; uniform float uSize, uDpr, uMax;
+    varying vec3 vCol; varying float vA;
+    void main(){
+      vec4 mv = vec4(position.xy, position.z - ${CAMZ.toFixed(1)}, 1.);
+      gl_Position = uProj * mv;
+      gl_PointSize = min(uSize * (.6 + rnd * .8) * (.7 + .3 * vis) * uDpr * (9. / -mv.z), uMax);
+      float c = fract(rnd * 53.);
+      vCol = c > .9 ? vec3(.36, .6, .74) : c > .7 ? vec3(.3, .34, .4) : vec3(.05, .063, .078);
+      vA = (.72 + rnd * .28) * vis * smoothstep(-.8, -3.2, mv.z);
+    }`;
+  const fs = `
+    precision mediump float;
+    uniform float uAlpha; varying vec3 vCol; varying float vA;
+    void main(){
+      float d = length(gl_PointCoord - .5);
+      float a = smoothstep(.5, .3, d) * vA * uAlpha;
+      if (a < .01) discard;
+      gl_FragColor = vec4(mix(vec3(.97, .97, .96), vCol, .2 + .8 * uAlpha) * a, a);
+    }`;
+  const sh = (type, src) => { const o = gl.createShader(type); gl.shaderSource(o, src); gl.compileShader(o); if (!gl.getShaderParameter(o, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(o)); return o; };
+  const setup = () => {
+    prog = gl.createProgram();
+    gl.attachShader(prog, sh(gl.VERTEX_SHADER, vs)); gl.attachShader(prog, sh(gl.FRAGMENT_SHADER, fs));
+    gl.bindAttribLocation(prog, 0, 'position'); gl.linkProgram(prog); gl.useProgram(prog);
+    const buf = (data, name, size, usage) => { const b = gl.createBuffer(), loc = gl.getAttribLocation(prog, name); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, data, usage); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, size, gl.FLOAT, false, 0, 0); return b; };
+    bufP = buf(P, 'position', 3, gl.DYNAMIC_DRAW); buf(R1, 'rnd', 1, gl.STATIC_DRAW); bufV = buf(V, 'vis', 1, gl.DYNAMIC_DRAW);
+    uProj = gl.getUniformLocation(prog, 'uProj'); uSize = gl.getUniformLocation(prog, 'uSize'); uDpr = gl.getUniformLocation(prog, 'uDpr'); uAlpha = gl.getUniformLocation(prog, 'uAlpha');
+    maxPt = Math.min(30 * dpr, gl.getParameter(gl.ALIASED_POINT_SIZE_RANGE)[1]);
+    gl.uniform1f(gl.getUniformLocation(prog, 'uMax'), maxPt); gl.uniform1f(uSize, small ? 2.3 : 2.5); gl.uniform1f(uDpr, dpr);
+    gl.disable(gl.DEPTH_TEST); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+    gl.clearColor(.969, .969, .961, 1);
+  };
+  setup();
+  canvas.addEventListener('webglcontextlost', e => e.preventDefault());
+  canvas.addEventListener('webglcontextrestored', () => { setup(); resize(); });
 }
 
 // One frame of sand. Between two sections every grain drifts off its shape into a calm dust field that fills the
 // background, floats there for a moment and then gathers into the next shape. While a shape holds, it breathes:
 // a slow wave runs through it and every grain shimmers a little. Dust sections simply keep the field.
-const mA = new THREE.Matrix4(), mB = new THREE.Matrix4();
+const mA = { elements: new Float32Array(16) }, mB = { elements: new Float32Array(16) };
 const ease = u => u < .5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2;
 const field = (i, t, o) => {
   const hw = viewW / 2, hh = viewH / 2, r = R1[i];
@@ -428,15 +421,16 @@ function sandStep(o, t) {
     P[i * 3] = x; P[i * 3 + 1] = y; P[i * 3 + 2] = z;
     V[i] = .38 + .62 * solid; // grains in the background field are lighter and smaller
   }
-  geo.attributes.position.needsUpdate = true; geo.attributes.vis.needsUpdate = true;
 }
 
 const resize = () => {
   measure();
   if (!renderer) return;
-  renderer.setSize(vw, vh, false);
-  cam.aspect = vw / vh; cam.updateProjectionMatrix();
-  viewH = 2 * Math.tan(THREE.MathUtils.degToRad(cam.fov / 2)) * cam.position.z; viewW = viewH * cam.aspect;
+  canvas.width = Math.round(vw * dpr); canvas.height = Math.round(vh * dpr); gl.viewport(0, 0, canvas.width, canvas.height);
+  const aspect = vw / vh, f = 1 / Math.tan(FOV * Math.PI / 360), near = .1, far = 100;
+  proj.fill(0); proj[0] = f / aspect; proj[5] = f; proj[10] = (far + near) / (near - far); proj[11] = -1; proj[14] = 2 * far * near / (near - far);
+  if (prog) gl.uniformMatrix4fv(uProj, false, proj);
+  viewH = 2 * Math.tan(FOV * Math.PI / 360) * CAMZ; viewW = viewH * aspect;
   gScale = portrait ? Math.min(.9, viewW / 6.4) : Math.min(1.12, viewW / 10.5);
 };
 addEventListener('resize', resize);
@@ -446,14 +440,13 @@ resize();
 
 /* ================= loader ================= */
 const pct = $('#pct'), ldbar = $('#ldbar'); let p = 0, loaded = false; const t0 = performance.now();
-addEventListener('load', () => setTimeout(() => { loaded = true; }, reduce ? 0 : 300));
-if (document.readyState === 'complete') setTimeout(() => { loaded = true; }, 300);
+addEventListener('load', () => setTimeout(() => { loaded = true; }, reduce ? 0 : 120));
+if (document.readyState === 'complete') setTimeout(() => { loaded = true; }, 120);
 setTimeout(() => { loaded = true; }, 6000);
 
 /* ================= main loop ================= */
 let lastW = innerWidth, lastH = innerHeight, sy = scrollY, curState = stateAt(sy), last = performance.now(), intro = reduce ? 1 : 0;
 const cs = { rx: 0, ry: 0, dim: 1 };
-const _p = new THREE.Vector3(), _q = new THREE.Quaternion(), _e = new THREE.Euler(), _s = new THREE.Vector3();
 // world matrix of a sculpture: where it sits, how far it has turned, plus a slow idle sway and the mouse tilt.
 // On a phone it is centred in the free band above the text of its section and scaled to fit that band.
 const buildM = (m, k, shape, x, rot, t) => {
@@ -463,10 +456,15 @@ const buildM = (m, k, shape, x, rot, t) => {
     sc = Math.min(viewW * .96 / b.w, viewH * .5 / b.h, 1);
     py = -b.cy * sc;
   }
-  _p.set(portrait ? 0 : x * viewW, py, 0);
-  _e.set(.15 + Math.sin(t * .2) * .1 + cs.rx * .25, (reduce ? 0 : rot) + Math.sin(t * .25) * .12 + cs.ry * .4, Math.sin(t * .15) * .04);
-  _q.setFromEuler(_e); _s.setScalar(sc);
-  return m.compose(_p, _q, _s);
+  // rotation X·Y·Z (Euler XYZ), uniform scale, then translation; column-major like WebGL expects
+  const rx = .15 + Math.sin(t * .2) * .1 + cs.rx * .25, ry = (reduce ? 0 : rot) + Math.sin(t * .25) * .12 + cs.ry * .4, rz = Math.sin(t * .15) * .04;
+  const a = Math.cos(rx), b = Math.sin(rx), c = Math.cos(ry), d = Math.sin(ry), e = Math.cos(rz), f = Math.sin(rz);
+  const ae = a * e, af = a * f, be = b * e, bf = b * f, M = m.elements;
+  M[0] = c * e * sc; M[4] = -c * f * sc; M[8] = d * sc;
+  M[1] = (af + be * d) * sc; M[5] = (ae - bf * d) * sc; M[9] = -b * c * sc;
+  M[2] = (bf - ae * d) * sc; M[6] = (be + af * d) * sc; M[10] = a * c * sc;
+  M[12] = portrait ? 0 : x * viewW; M[13] = py; M[14] = 0; M[3] = M[7] = M[11] = 0; M[15] = 1;
+  return m;
 };
 const mouse = { x: 0, y: 0, wx: 99, wy: 99 };
 addEventListener('pointermove', e => { mouse.x = e.clientX / vw - .5; mouse.y = e.clientY / vh - .5; mouse.wx = mouse.x * viewW; mouse.wy = -mouse.y * viewH; }, { passive: true });
@@ -487,7 +485,7 @@ function frame(now) {
   curState = stateAt(sy);
   updateText(sy, now);
 
-  if (finePointer) { cur.x += (cur.tx - cur.x) * .2; cur.y += (cur.ty - cur.y) * .2; cursor.style.transform = `translate3d(${cur.x}px,${cur.y}px,0)`; }
+  if (finePointer && (Math.abs(cur.tx - cur.x) > .1 || Math.abs(cur.ty - cur.y) > .1)) { cur.x += (cur.tx - cur.x) * .2; cur.y += (cur.ty - cur.y) * .2; cursor.style.transform = `translate3d(${cur.x}px,${cur.y}px,0)`; }
 
   if (renderer) {
     if (innerWidth !== lastW || innerHeight !== lastH) { lastW = innerWidth; lastH = innerHeight; resize(); }
@@ -500,12 +498,14 @@ function frame(now) {
     const kA = keys[s.kA] || keys[0], kB = keys[s.kB] || keys[0];
     buildM(mA, kA, s.a, s.xA, s.rA, t); buildM(mB, kB, s.b, s.xB, s.rB, t);
     let o;
-    if (intro < 1) { mB.copy(mA); o = { a: s.a, b: s.a, dA: 0, dB: s.dA, sky: 1, f: introT < 0 ? .43 : .43 + intro * .57 }; }
+    if (intro < 1) { mB.elements.set(mA.elements); o = { a: s.a, b: s.a, dA: 0, dB: s.dA, sky: 1, f: introT < 0 ? .43 : .43 + intro * .57 }; }
     else o = { a: s.a, b: s.b, dA: s.dA, dB: s.dB, sky: 0, f: reduce ? (s.f < .5 ? 0 : 1) : s.f };
     sandStep(o, t);
     cs.dim += (s.dim * (portrait ? .3 : 1) - cs.dim) * kk;
-    uni.uAlpha.value = cs.dim;
-    renderer.render(scene, cam);
+    gl.uniform1f(uAlpha, cs.dim);
+    gl.bindBuffer(gl.ARRAY_BUFFER, bufP); gl.bufferSubData(gl.ARRAY_BUFFER, 0, P);
+    gl.bindBuffer(gl.ARRAY_BUFFER, bufV); gl.bufferSubData(gl.ARRAY_BUFFER, 0, V);
+    gl.clear(gl.COLOR_BUFFER_BIT); gl.drawArrays(gl.POINTS, 0, N);
   }
   requestAnimationFrame(frame);
 }
