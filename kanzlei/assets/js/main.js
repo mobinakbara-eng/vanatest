@@ -10,9 +10,9 @@
   // Texte je Sprache (de / en / tr) – Sprache kommt aus <html lang>
   const LANG = (document.documentElement.lang || 'de').slice(0, 2);
   const T = {
-    de: { open: 'Menü öffnen', close: 'Menü schließen', name: 'Bitte geben Sie Ihren Namen an.', email: 'Bitte geben Sie eine gültige E-Mail-Adresse an.', msg: 'Bitte beschreiben Sie Ihr Anliegen kurz.', privacy: 'Bitte bestätigen Sie die Datenschutzhinweise.', ok: 'Vielen Dank! Ihre Anfrage ist eingegangen. Ich melde mich in Kürze bei Ihnen.', fail: 'Die Nachricht konnte leider nicht gesendet werden. Bitte schreiben Sie direkt an <a href="mailto:kontakt@kanzlei-erkan.com">kontakt@kanzlei-erkan.com</a> oder rufen Sie an.' },
-    en: { open: 'Open menu', close: 'Close menu', name: 'Please enter your name.', email: 'Please enter a valid email address.', msg: 'Please briefly describe your matter.', privacy: 'Please confirm the privacy notice.', ok: 'Thank you! Your enquiry has been received. I will get back to you shortly.', fail: 'Unfortunately the message could not be sent. Please write directly to <a href="mailto:kontakt@kanzlei-erkan.com">kontakt@kanzlei-erkan.com</a> or call.' },
-    tr: { open: 'Menüyü aç', close: 'Menüyü kapat', name: 'Lütfen adınızı girin.', email: 'Lütfen geçerli bir e-posta adresi girin.', msg: 'Lütfen konunuzu kısaca açıklayın.', privacy: 'Lütfen gizlilik bilgilendirmesini onaylayın.', ok: 'Teşekkürler! Talebiniz alındı. En kısa sürede size dönüş yapacağım.', fail: 'Mesaj maalesef gönderilemedi. Lütfen doğrudan <a href="mailto:kontakt@kanzlei-erkan.com">kontakt@kanzlei-erkan.com</a> adresine yazın veya arayın.' },
+    de: { open: 'Menü öffnen', close: 'Menü schließen', name: 'Bitte geben Sie Ihren Namen an.', email: 'Bitte geben Sie eine gültige E-Mail-Adresse an.', msg: 'Bitte beschreiben Sie Ihr Anliegen kurz.', privacy: 'Bitte bestätigen Sie die Datenschutzhinweise.', ok: 'Vielen Dank! Ihre Anfrage ist eingegangen. Ich melde mich in Kürze bei Ihnen.', fail: 'Die Nachricht konnte leider nicht gesendet werden. Bitte schreiben Sie direkt an {mail} oder rufen Sie an.' },
+    en: { open: 'Open menu', close: 'Close menu', name: 'Please enter your name.', email: 'Please enter a valid email address.', msg: 'Please briefly describe your matter.', privacy: 'Please confirm the privacy notice.', ok: 'Thank you! Your enquiry has been received. I will get back to you shortly.', fail: 'Unfortunately the message could not be sent. Please write directly to {mail} or call.' },
+    tr: { open: 'Menüyü aç', close: 'Menüyü kapat', name: 'Lütfen adınızı girin.', email: 'Lütfen geçerli bir e-posta adresi girin.', msg: 'Lütfen konunuzu kısaca açıklayın.', privacy: 'Lütfen gizlilik bilgilendirmesini onaylayın.', ok: 'Teşekkürler! Talebiniz alındı. En kısa sürede size dönüş yapacağım.', fail: 'Mesaj maalesef gönderilemedi. Lütfen doğrudan {mail} adresine yazın veya arayın.' },
   };
   const L = T[LANG] || T.de;
   const t = (k) => L[k];
@@ -349,7 +349,13 @@
     const fill = document.querySelector('[data-fill]');
     const fillWords = [];
     if (fill) {
-      fill.innerHTML = fill.textContent.trim().split(/\s+/).map((w) => '<span class="fw">' + w + '</span>').join(' ');
+      // Wörter einzeln in <span> packen – per DOM statt innerHTML (Trusted-Types-/XSS-sicher)
+      const fwFrag = document.createDocumentFragment();
+      fill.textContent.trim().split(/\s+/).forEach((w, i) => {
+        if (i) fwFrag.appendChild(document.createTextNode(' '));
+        const sp = document.createElement('span'); sp.className = 'fw'; sp.textContent = w; fwFrag.appendChild(sp);
+      });
+      fill.replaceChildren(fwFrag);
       fillWords.push(...fill.querySelectorAll('.fw'));
     }
     const steps = document.querySelector('.steps');
@@ -426,7 +432,10 @@
         status.textContent = t('ok');
       } catch (err) {
         status.classList.add('bad');
-        status.innerHTML = t('fail');
+        // Text vor/nach dem Mail-Link per DOM einsetzen (kein innerHTML)
+        const [pre, post] = t('fail').split('{mail}');
+        const mail = document.createElement('a'); mail.href = 'mailto:kontakt@kanzlei-erkan.com'; mail.textContent = 'kontakt@kanzlei-erkan.com';
+        status.replaceChildren(pre, mail, post);
       } finally {
         btn.disabled = false;
       }

@@ -4,7 +4,7 @@
     {
       "src": "/(.*)",
       "headers": {
-        "Content-Security-Policy": "default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-tuKyZn/3ycw/MNMDii/kvSPrelo6SCsJSecqb1n2neg=' 'sha256-k3d7mPfYrIbsYCgnY4rOeITEdGZY2nPP9+fEEZpmbpA=' 'sha256-rKmVotWaNdCo8aZ3JoX+uUzWt9rLNxpFWpZVGvXD0hA='; style-src 'self' 'sha256-aCgiVI1E08IzIvSChJhiosJXLZUBSLGdBLGe4gFGGnk='; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'; object-src 'none'; upgrade-insecure-requests",
+        "Content-Security-Policy": "default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-tuKyZn/3ycw/MNMDii/kvSPrelo6SCsJSecqb1n2neg=' 'sha256-k3d7mPfYrIbsYCgnY4rOeITEdGZY2nPP9+fEEZpmbpA=' 'sha256-rKmVotWaNdCo8aZ3JoX+uUzWt9rLNxpFWpZVGvXD0hA='; style-src 'self' 'sha256-aCgiVI1E08IzIvSChJhiosJXLZUBSLGdBLGe4gFGGnk='; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'; object-src 'none'; worker-src 'none'; require-trusted-types-for 'script'; trusted-types 'none'; upgrade-insecure-requests",
         "Strict-Transport-Security": "max-age=63072000; includeSubDomains; preload",
         "X-Content-Type-Options": "nosniff",
         "X-Frame-Options": "DENY",
@@ -19,6 +19,19 @@
         "Access-Control-Allow-Origin": "https://kanzlei-erkan.com"
       },
       "continue": true
+    },
+    {
+      "src": "/(.*)",
+      "has": [
+        {
+          "type": "host",
+          "value": "ali-erkan.vercel.app"
+        }
+      ],
+      "status": 308,
+      "headers": {
+        "Location": "https://kanzlei-erkan.com/$1"
+      }
     },
     {
       "src": "^/api/(.*)$",
