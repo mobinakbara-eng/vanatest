@@ -19,13 +19,13 @@ module.exports = async (req, res) => {
 
   const d = {
     name: clean(body.name, 120), email: clean(body.email, 200), phone: clean(body.phone, 60),
-    area: clean(body.area, 60), reply: clean(body.reply, 30), message: clean(body.message, 5000),
+    area: clean(body.area, 60), reply: clean(body.reply, 30), lang: clean(body.lang, 30), message: clean(body.message, 5000),
   };
   const valid = d.name.length >= 2 && /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(d.email) && d.message.length >= 10 && body.privacy;
   if (!valid || /[\n\r]/.test(d.name + d.email)) { res.statusCode = 422; return res.end(JSON.stringify({ ok: false, error: 'validation' })); }
 
   const text = `Neue Anfrage über die Website\n\nName: ${d.name}\nE-Mail: ${d.email}\nTelefon: ${d.phone || '–'}\n` +
-    `Rechtsgebiet: ${d.area || '–'}\nRückweg: ${d.reply || '–'}\n\nNachricht:\n${d.message}\n`;
+    `Rechtsgebiet: ${d.area || '–'}\nRückweg: ${d.reply || '–'}\nSprache der Website: ${d.lang || 'Deutsch'}\n\nNachricht:\n${d.message}\n`;
 
   const { RESEND_API_KEY, MAIL_TO, MAIL_FROM } = process.env;
   if (RESEND_API_KEY && MAIL_TO && MAIL_FROM) {

@@ -7,6 +7,15 @@
    ========================================================================== */
 (() => {
   'use strict';
+  // Texte je Sprache (de / en / tr) – Sprache kommt aus <html lang>
+  const LANG = (document.documentElement.lang || 'de').slice(0, 2);
+  const T = {
+    de: { open: 'Menü öffnen', close: 'Menü schließen', name: 'Bitte geben Sie Ihren Namen an.', email: 'Bitte geben Sie eine gültige E-Mail-Adresse an.', msg: 'Bitte beschreiben Sie Ihr Anliegen kurz.', privacy: 'Bitte bestätigen Sie die Datenschutzhinweise.', ok: 'Vielen Dank! Ihre Anfrage ist eingegangen. Ich melde mich in Kürze bei Ihnen.', fail: 'Die Nachricht konnte leider nicht gesendet werden. Bitte schreiben Sie direkt an <a href="mailto:kontakt@ra-erkan.example">kontakt@ra-erkan.example</a> oder rufen Sie an.' },
+    en: { open: 'Open menu', close: 'Close menu', name: 'Please enter your name.', email: 'Please enter a valid email address.', msg: 'Please briefly describe your matter.', privacy: 'Please confirm the privacy notice.', ok: 'Thank you! Your enquiry has been received. I will get back to you shortly.', fail: 'Unfortunately the message could not be sent. Please write directly to <a href="mailto:kontakt@ra-erkan.example">kontakt@ra-erkan.example</a> or call.' },
+    tr: { open: 'Menüyü aç', close: 'Menüyü kapat', name: 'Lütfen adınızı girin.', email: 'Lütfen geçerli bir e-posta adresi girin.', msg: 'Lütfen konunuzu kısaca açıklayın.', privacy: 'Lütfen gizlilik bilgilendirmesini onaylayın.', ok: 'Teşekkürler! Talebiniz alındı. En kısa sürede size dönüş yapacağım.', fail: 'Mesaj maalesef gönderilemedi. Lütfen doğrudan <a href="mailto:kontakt@ra-erkan.example">kontakt@ra-erkan.example</a> adresine yazın veya arayın.' },
+  };
+  const L = T[LANG] || T.de;
+  const t = (k) => L[k];
 
   const root = document.documentElement;
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -70,7 +79,7 @@
     const setOpen = (open) => {
       document.body.classList.toggle('nav-open', open);
       toggle.setAttribute('aria-expanded', String(open));
-      toggle.setAttribute('aria-label', open ? 'Menü schließen' : 'Menü öffnen');
+      toggle.setAttribute('aria-label', open ? t('close') : t('open'));
     };
     toggle.addEventListener('click', () => setOpen(!document.body.classList.contains('nav-open')));
     nav.addEventListener('click', (e) => { if (e.target.closest('a')) setOpen(false); });
@@ -389,10 +398,10 @@
       let ok = true, first = null;
       const fail = (el, msg) => { setErr(el, msg); ok = false; first = first || el; };
       const name = form.elements.name, email = form.elements.email, msg = form.elements.message, privacy = form.elements.privacy;
-      name.value.trim().length < 2 ? fail(name, 'Bitte geben Sie Ihren Namen an.') : setErr(name);
-      /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email.value.trim()) ? setErr(email) : fail(email, 'Bitte geben Sie eine gültige E-Mail-Adresse an.');
-      msg.value.trim().length < 10 ? fail(msg, 'Bitte beschreiben Sie Ihr Anliegen kurz.') : setErr(msg);
-      privacy.checked ? setErr(privacy) : fail(privacy, 'Bitte bestätigen Sie die Datenschutzhinweise.');
+      name.value.trim().length < 2 ? fail(name, t('name')) : setErr(name);
+      /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email.value.trim()) ? setErr(email) : fail(email, t('email'));
+      msg.value.trim().length < 10 ? fail(msg, t('msg')) : setErr(msg);
+      privacy.checked ? setErr(privacy) : fail(privacy, t('privacy'));
       if (first) first.focus();
       return ok;
     };
@@ -422,10 +431,10 @@
         if (!ok) throw new Error('send');
         form.reset();
         status.classList.add('ok');
-        status.textContent = 'Vielen Dank! Ihre Anfrage ist eingegangen. Ich melde mich in Kürze bei Ihnen.';
+        status.textContent = t('ok');
       } catch (err) {
         status.classList.add('bad');
-        status.innerHTML = 'Die Nachricht konnte leider nicht gesendet werden. Bitte schreiben Sie direkt an <a href="mailto:kontakt@ra-erkan.example">kontakt@ra-erkan.example</a> oder rufen Sie an.';
+        status.innerHTML = t('fail');
       } finally {
         btn.disabled = false;
       }
