@@ -7,8 +7,8 @@
  * ANPASSEN: Empfängeradresse und Absenderadresse (muss zur eigenen Domain gehören).
  */
 
-const MAIL_TO   = 'kontakt@ra-erkan.example';
-const MAIL_FROM = 'website@ra-erkan.example';
+const MAIL_TO   = 'kontakt@kanzlei-erkan.com';
+const MAIL_FROM = 'website@kanzlei-erkan.com';
 
 header('Content-Type: application/json; charset=utf-8');
 header('X-Content-Type-Options: nosniff');
