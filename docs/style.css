@@ -122,7 +122,7 @@ h2{font-size:clamp(50px,7.6vw,132px)}
 .belt:hover .track{animation-play-state:paused}
 @keyframes belt{to{transform:translate3d(-50%,0,0)}}
 .card{position:relative;flex:none;width:min(560px,74vw);border-radius:18px;overflow:hidden;border:1px solid var(--line);background:#fff;transition:border-color .4s}
-.card img{width:100%;aspect-ratio:16/10;object-fit:cover;object-position:top;transition:transform 1s cubic-bezier(.2,.7,.1,1)}
+.card img{width:100%;height:auto;aspect-ratio:16/10;object-fit:cover;object-position:top;transition:transform 1s cubic-bezier(.2,.7,.1,1)}
 .card:hover{border-color:var(--gold)}.card:hover img{transform:scale(1.05)}
 .card div{position:absolute;left:14px;right:14px;bottom:14px;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 18px;border-radius:12px;background:rgba(255,255,255,.86);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
 .card b{font:600 19px var(--disp);text-transform:uppercase;letter-spacing:.03em}.card span{font-size:13px;color:var(--mute);text-align:right}
@@ -130,7 +130,7 @@ h2{font-size:clamp(50px,7.6vw,132px)}
 .card.more p{font:700 clamp(36px,4vw,60px)/.95 var(--disp);text-transform:uppercase}
 .logos{display:flex;align-items:center;width:max-content;animation:belt 32s linear infinite reverse}
 .logos img{margin-right:64px}
-.logos img{height:30px;width:auto;filter:grayscale(1) contrast(1.1);mix-blend-mode:multiply;opacity:.6}
+.logos img{height:30px;width:auto;flex:none;filter:grayscale(1) contrast(1.1);mix-blend-mode:multiply;opacity:.6}
 
 /* normal flowing sections */
 .flowsec{position:relative;padding:clamp(110px,16vh,170px) var(--pad)}
