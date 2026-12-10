@@ -202,7 +202,7 @@ form .btn{justify-self:start}
   .hud{left:var(--pad);right:var(--pad);bottom:14px;justify-content:space-between}.hud i{flex:1}
   .scene{height:240vh}
   .stage{align-items:flex-end;padding:0 var(--pad) calc(54px + env(safe-area-inset-bottom,0px))}
-  .stage:before{content:"";position:absolute;left:0;right:0;bottom:0;height:62%;background:linear-gradient(rgba(247,247,245,0),rgba(247,247,245,.86) 38%);pointer-events:none}
+  .stage:before{display:none}
   .txt,.hero .txt{width:100%;margin:0!important}
   h1{font-size:clamp(48px,15vw,84px)}
   h2{font-size:clamp(44px,13.4vw,76px)}

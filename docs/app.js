@@ -103,12 +103,12 @@ const measure = () => {
   keys = sections.map(el => {
     const top = el.offsetTop, H = el.offsetHeight, scene = el.classList.contains('scene');
     let hs, he;
-    if (scene) { const len = H - vh; hs = el.classList.contains('hero') ? -1 : top + len * .2; he = top + len * .72; }
+    if (scene) { const len = H - vh; hs = el.classList.contains('hero') ? -1 : top + len * .26; he = top + len * .58; }
     else { hs = top - vh * .45; he = Math.max(hs + 1, top + H - vh * .8); }
     const dust = el.dataset.dust ? 1 : 0;
     const shape = el.dataset.shape !== undefined ? +el.dataset.shape : prevShape;
     prevShape = shape;
-    const k = { el, top, H, hs, he, shape, dust, x0: +(el.dataset.x0 || 0), x1: +(el.dataset.x1 || el.dataset.x0 || 0), rot: +(el.dataset.rot || 0), rotBase, dim: +((portrait && el.dataset.mdim) || el.dataset.dim || 1), label: el.dataset.label || '' };
+    const k = { el, top, H, hs, he, shape, dust, x0: +(el.dataset.x0 || 0), x1: +(el.dataset.x1 || el.dataset.x0 || 0), rot: +(el.dataset.rot || 0) * .5, rotBase, dim: +((portrait && el.dataset.mdim) || el.dataset.dim || 1), label: el.dataset.label || '' };
     rotBase += k.rot;
     return k;
   });
@@ -166,7 +166,7 @@ const updateText = (y, now) => {
     const el = sc.el, top = el.offsetTop, len = el.offsetHeight - vh;
     if (y < top - vh * 1.2 || y > top + el.offsetHeight + vh * .2) return; // off screen
     const q = clamp((y - top) / Math.max(1, len));
-    let a = smooth((q - .02) / .22), b = smooth((q - .74) / .17);
+    let a = smooth((q - .06) / .2), b = smooth((q - .6) / .14);
     if (sc.hero) a = introT < 0 ? 0 : clamp((introT - .5) / 1.3);
     if (sc.work) b = 0;
     if (reduce) { a = 1; b = 0; }
@@ -207,6 +207,14 @@ const N = small ? 12000 : 22000;
 let seed = 11;
 const rnd = () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
 const gauss = () => (rnd() + rnd() + rnd() - 1.5) / 1.5;
+// sorts a shape's grains from bottom to top (with a little noise), so grain i sits at about the same height in every shape
+const byHeight = o => {
+  const n = o.length / 3, idx = new Array(n);
+  for (let k = 0; k < n; k++) idx[k] = [o[k * 3 + 1] + Math.sin(k * 12.9898) * .12, o[k * 3], o[k * 3 + 1], o[k * 3 + 2]];
+  idx.sort((a, b) => a[0] - b[0]);
+  for (let k = 0; k < n; k++) { o[k * 3] = idx[k][1]; o[k * 3 + 1] = idx[k][2]; o[k * 3 + 2] = idx[k][3]; }
+  return o;
+};
 const fill = fn => { const o = new Float32Array(N * 3); for (let k = 0; k < N; k++) { const p = fn(k); o[k * 3] = p[0]; o[k * 3 + 1] = p[1]; o[k * 3 + 2] = p[2]; } return o; };
 
 async function logoShape() {
@@ -301,7 +309,7 @@ function barsArray(scale, out) {
     }
     out[k * 3] = x; out[k * 3 + 1] = y; out[k * 3 + 2] = z;
   }
-  return out;
+  return byHeight(out);
 }
 function towerShape() {
   return fill(() => {
@@ -325,7 +333,7 @@ let geo = null, uni = null, viewW = 1, viewH = 1, gScale = 1;
 
 if (renderer) {
   renderer.setPixelRatio(dpr); renderer.setClearColor(0xf7f7f5, 1);
-  const shapes = [await logoShape(), laptopShape(), gearsShape(), bubbleShape(), globeShape(), barsArray(barScale, new Float32Array(N * 3)), towerShape()];
+  const shapes = [await logoShape(), laptopShape(), gearsShape(), bubbleShape(), globeShape(), barsArray(barScale, new Float32Array(N * 3)), towerShape()].map(byHeight);
   seed = 5;
   geo = new THREE.BufferGeometry();
   shapes.forEach((s, i) => geo.setAttribute('s' + i, new THREE.BufferAttribute(s, 3)));
@@ -333,6 +341,8 @@ if (renderer) {
   const r1 = new Float32Array(N), dust = new Float32Array(N * 3);
   for (let i = 0; i < N; i++) { r1[i] = rnd(); dust[i * 3] = rnd() * 2 - 1; dust[i * 3 + 1] = rnd() * 2 - 1; dust[i * 3 + 2] = rnd() * 2 - 1; }
   geo.setAttribute('rnd', new THREE.BufferAttribute(r1, 1));
+  const rk = new Float32Array(N); for (let i = 0; i < N; i++) rk[i] = i / N;
+  geo.setAttribute('rank', new THREE.BufferAttribute(rk, 1));
   geo.setAttribute('dust', new THREE.BufferAttribute(dust, 3));
   uni = {
     uA: { value: 0 }, uB: { value: 0 }, uF: { value: 0 }, uDA: { value: 0 }, uDB: { value: 0 }, uSky: { value: 1 },
@@ -344,7 +354,7 @@ if (renderer) {
     uniforms: uni, transparent: true, depthWrite: false, depthTest: false, blending: THREE.NormalBlending,
     vertexShader: `
       attribute vec3 s0; attribute vec3 s1; attribute vec3 s2; attribute vec3 s3; attribute vec3 s4; attribute vec3 s5; attribute vec3 s6;
-      attribute float rnd; attribute vec3 dust;
+      attribute float rnd; attribute float rank; attribute vec3 dust;
       uniform float uA, uB, uF, uDA, uDB, uSky, uTime, uSize, uDpr; uniform vec2 uView, uMouse; uniform mat4 uMA, uMB;
       varying vec3 vCol; varying float vA;
       vec3 sh(float i){ if(i<.5) return s0; if(i<1.5) return s1; if(i<2.5) return s2; if(i<3.5) return s3; if(i<4.5) return s4; if(i<5.5) return s5; return s6; }
@@ -357,38 +367,46 @@ if (renderer) {
           return vec3(x + sin(uTime * .6 + rnd * 40.) * .06, y, 0.);
         }
         float h = .55 + .3 * sin(x * .8 + 1.3) + .18 * sin(x * 2.1 + .4);
-        return vec3(x, -uView.y + .04 + pow(abs(dust.y), 1.8) * h * .95, dust.z * .25);
+        return vec3(x, -uView.y + .04 + pow(rank, 1.6) * h * .95, dust.z * .25);
       }
       void main(){
         float top = uView.y + .8, bot = -uView.y - .8, span = top - bot;
         vec3 pA = uSky > .5 ? vec3(dust.x * uView.x * 1.1, top, 0.) : uDA > .5 ? dune() : (uMA * vec4(sh(uA), 1.)).xyz;
         vec3 pB = uDB > .5 ? dune() : (uMB * vec4(sh(uB), 1.)).xyz;
-        float nyA = clamp((pA.y + uView.y) / (2. * uView.y), 0., 1.), nyB = clamp((pB.y + uView.y) / (2. * uView.y), 0., 1.);
-        // grains low in the old shape crumble first; the new shape fills from its base upwards
-        float tl = uSky > .5 ? rnd * .45 : .02 + .2 * fract(rnd * 13.) + .16 * nyA;
-        float ta = uDB > .5 ? .55 + .42 * fract(rnd * 7.) : .56 + .36 * nyB + .05 * fract(rnd * 7.);
-        float u = clamp((uF - tl) / (ta - tl), 0., 1.);
-        float e = u * u * (3. - 2. * u);
+        if (uSky > .5) pA = vec3(pB.x + (fract(rnd * 17.) - .5) * .3, top, 0.);
+        float nyB = clamp((pB.y + uView.y) / (2. * uView.y), 0., 1.);
+        // every grain gets its own short slot: the next shape is filled from its base upwards,
+        // so at any moment only a thin stream of grains is in the air and the old shape thins out grain by grain
+        float slot = clamp(rank * .9 + fract(rnd * 7.) * .1, 0., 1.);
+        float dur = .2;
+        float u = clamp((uF - slot * (1. - dur)) / dur, 0., 1.);
         float fl = sin(u * 3.14159);
         vec3 p = pA;
         if (u > 0.) {
-          float down = pA.y - pB.y;
-          float D = down >= 0. ? down : (pA.y - bot) + (top - pB.y);
-          float y = pA.y - D * e; if (y < bot) y += span;
-          float x = mix(pA.x, pB.x, e) + fl * (fract(rnd * 91.) - .5) * .7 + sin(u * 11. + rnd * 30.) * .05 * fl;
-          float zf = 1. - smoothstep(0., .18, u) * smoothstep(1., .82, u);
-          p = vec3(x, y, mix(pA.z, pB.z, e) * zf);
+          // sand only ever falls straight down. If the grain has to move sideways or upwards,
+          // it drops out of the bottom of the screen and rains back in from the top above its target.
+          float wrap = (pB.y > pA.y - .05 || abs(pB.x - pA.x) > .5) ? 1. : 0.;
+          float dOut = pA.y - bot, D = wrap > .5 ? dOut + (top - pB.y) : pA.y - pB.y;
+          float e = u * u * (3. - 2. * u);
+          float d = D * mix(e, u * u, .35);
+          d = min(d, D);
+          float y, x;
+          if (wrap > .5) { if (d < dOut) { y = pA.y - d; x = pA.x; } else { y = top - (d - dOut); x = pB.x; } }
+          else { y = pA.y - d; x = mix(pA.x, pB.x, e); }
+          x += fl * (fract(rnd * 91.) - .5) * .12;
+          p = vec3(x, y, mix(pA.z, pB.z, e) * (1. - fl));
+          if (u >= 1.) p = pB;
         }
         p += vec3(sin(uTime * .7 + rnd * 50.), cos(uTime * .6 + rnd * 40.), 0.) * .008;
         vec2 d = p.xy - uMouse; float md = length(d);
         p.xy += normalize(d + 1e-4) * smoothstep(1.3, 0., md) * .45 * (1. - fl);
         vec4 mv = viewMatrix * vec4(p, 1.);
         gl_Position = projectionMatrix * mv;
-        gl_PointSize = min(uSize * (.6 + rnd * .8) * (1. - fl * .25) * uDpr * (9. / -mv.z), 30. * uDpr);
+        gl_PointSize = min(uSize * (.6 + rnd * .8) * uDpr * (9. / -mv.z), 30. * uDpr);
         // DOP colours: near-black ink, slate, and a few grains of the cool DOP blue
         float c = fract(rnd * 53.);
         vCol = c > .9 ? vec3(.36, .6, .74) : c > .7 ? vec3(.3, .34, .4) : vec3(.05, .063, .078);
-        vA = (.62 + rnd * .38) * smoothstep(-.8, -3.2, mv.z);
+        vA = (.72 + rnd * .28) * smoothstep(-.8, -3.2, mv.z) * (1. + fl * .3);
       }`,
     fragmentShader: `
       uniform float uAlpha; varying vec3 vCol; varying float vA;
