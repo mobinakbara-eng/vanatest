@@ -63,6 +63,9 @@ const csp = [
   "form-action 'self'",
   "frame-ancestors 'none'",
   "object-src 'none'",
+  "worker-src 'none'",
+  "require-trusted-types-for 'script'",   // DOM-XSS: kein innerHTML & Co. mit Zeichenketten
+  "trusted-types 'none'",
   'upgrade-insecure-requests',
 ].join('; ');
 const securityHeaders = {
@@ -86,6 +89,8 @@ const vercel = {
   $schema: 'https://openapi.vercel.sh/vercel.json',
   routes: [
     { src: '/(.*)', headers: securityHeaders, continue: true },
+    // nur eine öffentliche Adresse: vercel.app-Adresse dauerhaft auf die eigene Domain umleiten (kein doppelter Inhalt)
+    { src: '/(.*)', has: [{ type: 'host', value: 'ali-erkan.vercel.app' }], status: 308, headers: { Location: 'https://kanzlei-erkan.com/$1' } },
     { src: '^/api/(.*)$', headers: { 'Cache-Control': 'no-store' }, continue: true },
     { src: BLOCK, status: 404, dest: '/404.html' },
     { handle: 'filesystem' },

@@ -9,7 +9,7 @@
 // - alle Felder gekürzt, Steuerzeichen entfernt; einzeilige Felder ohne Zeilenumbrüche (keine Header-Injection)
 // - Inhalte der Anfragen werden NICHT geloggt (anwaltliche Verschwiegenheit)
 
-const ALLOWED_HOSTS = new Set(['kanzlei-erkan.com', 'www.kanzlei-erkan.com', 'ali-erkan.vercel.app']);
+const ALLOWED_HOSTS = new Set(['kanzlei-erkan.com', 'www.kanzlei-erkan.com']);
 const MAX_BODY = 20_000;
 
 // eine Zeile: keine Steuerzeichen, keine Zeilenumbrüche, keine Unicode-Zeilentrenner
