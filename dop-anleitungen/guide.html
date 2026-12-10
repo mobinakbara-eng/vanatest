@@ -1,0 +1,184 @@
+<!doctype html><html lang="de"><head><meta charset="utf-8"><title>DOP – Anleitung: E-Mail mit eigener Domain in Gmail</title>
+<style>
+@page{size:A4;margin:0}
+:root{--ink:#14161a;--mute:#5b616b;--line:#e3e5e8;--bg:#f5f6f7;--acc:#1f4fd8;--acc2:#e8eefc;--ok:#127a46;--warn:#b25b00}
+*{box-sizing:border-box}
+body{margin:0;font:10.5pt/1.55 Inter,sans-serif;color:var(--ink);-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.page{width:210mm;height:297mm;padding:22mm 20mm 20mm;position:relative;page-break-after:always;overflow:hidden}
+.page:last-child{page-break-after:auto}
+.brand{font:800 13pt/1 "Inter Display",Inter;letter-spacing:.18em}
+.brand i{font-style:normal;color:var(--acc)}
+.foot{position:absolute;left:20mm;right:20mm;bottom:12mm;display:flex;justify-content:space-between;font-size:8pt;color:var(--mute);border-top:1px solid var(--line);padding-top:3mm}
+h1{font:800 34pt/1.05 "Inter Display",Inter;letter-spacing:-.02em;margin:0 0 6mm}
+h2{font:700 18pt/1.2 "Inter Display",Inter;margin:0 0 4mm;letter-spacing:-.01em}
+h3{font:700 11.5pt/1.3 Inter;margin:6mm 0 2mm}
+p{margin:0 0 3mm}
+a{color:var(--acc);text-decoration:none;border-bottom:1px solid #b9c8f3}
+.lead{font-size:12.5pt;color:var(--mute);max-width:150mm}
+.ph{background:#fff4d6;border-radius:3px;padding:0 3px;font-family:"JetBrains Mono";font-size:9.5pt}
+code,.mono{font-family:"JetBrains Mono";font-size:9.5pt}
+.cover{background:var(--ink);color:#fff}
+.cover .brand{color:#fff;font-size:20pt}
+.cover .mid{position:absolute;left:20mm;right:20mm;top:95mm}
+.cover h1{font-size:40pt;color:#fff}
+.cover .lead{color:#b8bec8;font-size:13.5pt}
+.cover .tag{display:inline-block;border:1px solid #3a3f48;border-radius:20px;padding:1.5mm 4mm;font-size:9pt;color:#b8bec8;margin-bottom:8mm;letter-spacing:.06em;text-transform:uppercase}
+.cover .foot{color:#8a919c;border-color:#2c3038}
+.cover .bar{position:absolute;left:0;right:0;bottom:0;height:5mm;background:var(--acc)}
+.step{display:grid;grid-template-columns:13mm 1fr;gap:4mm;margin-bottom:5mm}
+.num{width:11mm;height:11mm;border-radius:50%;background:var(--acc);color:#fff;font:700 12pt/11mm Inter;text-align:center}
+.box{background:var(--bg);border-radius:6px;padding:4mm 5mm;margin:3mm 0}
+.box.tip{background:var(--acc2)}
+.box.warn{background:#fff3e3}
+.box b.l{display:block;font-size:8pt;letter-spacing:.1em;text-transform:uppercase;color:var(--mute);margin-bottom:1mm}
+.btn{display:inline-block;background:var(--acc);color:#fff;border:0;border-radius:4px;padding:1.6mm 4mm;font-weight:600;font-size:9.5pt;margin:1mm 0}
+table{width:100%;border-collapse:collapse;margin:2mm 0}
+td{padding:1.6mm 3mm;border-bottom:1px solid var(--line);vertical-align:top}
+td:first-child{color:var(--mute);width:38%}
+ol.toc{list-style:none;padding:0;margin:3mm 0 5mm}
+ol.toc li{display:flex;gap:5mm;padding:2.3mm 0;border-bottom:1px solid var(--line);font-size:11.5pt}
+ol.toc li span{color:var(--acc);font-weight:700;width:8mm}
+ol.toc li em{margin-left:auto;color:var(--mute);font-style:normal;font-size:9.5pt}
+ul{margin:1mm 0 3mm;padding-left:5mm}li{margin:.8mm 0}
+.chk li{list-style:none;margin-left:-5mm;padding-left:7mm;position:relative}
+.chk li:before{content:"";position:absolute;left:0;top:1.2mm;width:3.2mm;height:3.2mm;border:1.4px solid var(--ink);border-radius:2px}
+.flow{display:flex;align-items:center;gap:3mm;margin:6mm 0;font-size:9.5pt}
+.flow div{flex:1;border:1px solid var(--line);border-radius:6px;padding:3mm;text-align:center}
+.flow div b{display:block;font-size:10.5pt}
+.flow span{color:var(--acc);font-weight:700}
+</style></head><body>
+
+<section class="page cover">
+ <div class="brand">DOP<i>.</i></div>
+ <div class="mid">
+  <div class="tag">Kundenanleitung · E-Mail</div>
+  <h1>Ihre eigene<br>Domain-Adresse<br>in Gmail</h1>
+  <p class="lead">Empfangen und senden Sie E-Mails mit Ihrer Firmenadresse – z.&nbsp;B. <span class="mono" style="color:#fff">kontakt@ihre-domain.de</span> – bequem aus Ihrem Gmail-Postfach. In etwa 10&nbsp;Minuten eingerichtet.</p>
+ </div>
+ <div class="foot"><span>DOP · Webdesign &amp; Digitale Dienste</span><span>Version 1.0 · Dezember 2026</span></div>
+ <div class="bar"></div>
+</section>
+
+<section class="page">
+ <div class="brand">DOP<i>.</i></div>
+ <h2 style="margin-top:10mm">So funktioniert es</h2>
+ <p class="lead">Wir haben Ihre Domain so eingerichtet, dass alle E-Mails an Ihre Firmenadresse automatisch in Ihr Gmail-Postfach weitergeleitet werden. Damit Sie auch <b>mit</b> dieser Adresse antworten können, sind in Gmail einmalig ein paar Klicks nötig.</p>
+ <div class="flow">
+  <div><b>Kunde schreibt an</b>kontakt@ihre-domain.de</div><span>→</span>
+  <div><b>Weiterleitung</b>durch DOP eingerichtet</div><span>→</span>
+  <div><b>Ihr Gmail</b>ihr.name@gmail.com</div><span>→</span>
+  <div><b>Antwort als</b>kontakt@ihre-domain.de</div>
+ </div>
+ <h3>Inhalt</h3>
+ <ol class="toc">
+  <li><span>1</span>Weiterleitung bestätigen<em>1 Min.</em></li>
+  <li><span>2</span>Bestätigung in zwei Schritten aktivieren<em>3 Min.</em></li>
+  <li><span>3</span>App-Passwort erstellen<em>1 Min.</em></li>
+  <li><span>4</span>Absenderadresse in Gmail hinzufügen<em>3 Min.</em></li>
+  <li><span>5</span>Absenderadresse bestätigen<em>1 Min.</em></li>
+  <li><span>6</span>Als Standard festlegen &amp; testen<em>2 Min.</em></li>
+  <li><span>?</span>Hilfe bei Problemen</li>
+ </ol>
+ <div class="box"><b class="l">Was Sie brauchen</b>
+  <ul class="chk"><li>Zugang zu Ihrem Gmail-Konto (am besten am Computer)</li><li>Ihr Smartphone (für die Bestätigung in zwei Schritten)</li><li>Ihre Firmenadresse – die finden Sie in unserer E-Mail an Sie</li></ul></div>
+ <div class="box tip"><b class="l">Hinweis</b>In dieser Anleitung steht <span class="ph">kontakt@ihre-domain.de</span> für Ihre Firmenadresse und <span class="ph">ihr.name@gmail.com</span> für Ihr Gmail-Konto. Setzen Sie jeweils Ihre eigenen Adressen ein.</div>
+ <div class="foot"><span>DOP · Anleitung E-Mail mit eigener Domain</span><span>2</span></div>
+</section>
+
+<section class="page">
+ <div class="brand">DOP<i>.</i></div>
+ <div style="height:12mm"></div>
+ <div class="step"><div class="num">1</div><div>
+  <h2>Weiterleitung bestätigen</h2>
+  <p>Sie erhalten von <b>Cloudflare</b> (unserem Dienst für die Weiterleitung) eine E-Mail mit dem Betreff <i>„[Cloudflare]: Verify Email Routing address“</i>.</p>
+  <ul><li>Öffnen Sie die E-Mail in <span class="ph">ihr.name@gmail.com</span>.</li><li>Klicken Sie auf <b>Verify email address</b>.</li><li>Fertig – ab jetzt landet alles an Ihre Firmenadresse in Gmail.</li></ul>
+  <div class="box warn"><b class="l">Nichts gefunden?</b>Sehen Sie in den Ordnern <b>Spam</b> und <b>Werbung</b> nach. Der Link ist 24&nbsp;Stunden gültig – danach senden wir Ihnen gern einen neuen.</div>
+ </div></div>
+ <div class="step"><div class="num">2</div><div>
+  <h2>Bestätigung in zwei Schritten</h2>
+  <p>Google erlaubt App-Passwörter (Schritt&nbsp;3) nur, wenn die Bestätigung in zwei Schritten aktiv ist. Sie macht Ihr Konto zudem deutlich sicherer.</p>
+  <a class="btn" href="https://myaccount.google.com/signinoptions/twosv">Bestätigung in zwei Schritten öffnen →</a>
+  <ul><li>Mit Ihrem Gmail-Konto anmelden.</li><li><b>Bestätigung in zwei Schritten aktivieren</b> wählen und den Anweisungen folgen (Code per SMS oder Google-Aufforderung auf dem Handy).</li><li>Ist sie bereits aktiv, können Sie diesen Schritt überspringen.</li></ul>
+  <p style="font-size:9pt;color:var(--mute)">Hilfe von Google: <a href="https://support.google.com/accounts/answer/185839?hl=de">support.google.com/accounts/answer/185839</a></p>
+ </div></div>
+ <div class="foot"><span>DOP · Anleitung E-Mail mit eigener Domain</span><span>3</span></div>
+</section>
+
+<section class="page">
+ <div class="brand">DOP<i>.</i></div>
+ <div style="height:12mm"></div>
+ <div class="step"><div class="num">3</div><div>
+  <h2>App-Passwort erstellen</h2>
+  <p>Gmail benötigt ein eigenes Passwort, um Ihre Firmenadresse als Absender zu verwenden. Ihr normales Gmail-Passwort funktioniert hier <b>nicht</b>.</p>
+  <a class="btn" href="https://myaccount.google.com/apppasswords">App-Passwörter öffnen →</a>
+  <ul><li>Einen Namen eingeben, z.&nbsp;B. <span class="mono">Firmen-E-Mail</span>, und auf <b>Erstellen</b> klicken.</li><li>Google zeigt ein Passwort mit <b>16 Buchstaben</b> an (z.&nbsp;B. <span class="mono">abcd efgh ijkl mnop</span>).</li><li>Kopieren Sie es – Sie brauchen es gleich in Schritt&nbsp;4. Die Leerzeichen können Sie weglassen.</li></ul>
+  <div class="box warn"><b class="l">Wichtig</b>Das App-Passwort wird nur einmal angezeigt. Geben Sie es nicht weiter – auch nicht an uns. Falls es verloren geht, löschen Sie es und erstellen einfach ein neues.</div>
+  <p style="font-size:9pt;color:var(--mute)">Hilfe von Google: <a href="https://support.google.com/accounts/answer/185833?hl=de">support.google.com/accounts/answer/185833</a></p>
+ </div></div>
+ <div class="step"><div class="num">4</div><div>
+  <h2>Absenderadresse hinzufügen</h2>
+  <a class="btn" href="https://mail.google.com/mail/u/0/#settings/accounts">Gmail-Einstellungen „Konten und Import“ öffnen →</a>
+  <p style="margin-top:2mm">Oder manuell: Gmail → Zahnrad ⚙ → <b>Alle Einstellungen aufrufen</b> → Tab <b>Konten und Import</b> → <b>Senden als</b> → <b>Weitere E-Mail-Adresse hinzufügen</b>.</p>
+  <table>
+   <tr><td>Name</td><td>Ihr Name oder Firmenname, z.&nbsp;B. <i>Rechtsanwalt Max Muster</i></td></tr>
+   <tr><td>E-Mail-Adresse</td><td><span class="ph">kontakt@ihre-domain.de</span></td></tr>
+   <tr><td>Als Alias behandeln</td><td>Häkchen <b>gesetzt lassen</b> → <b>Nächster Schritt</b></td></tr>
+  </table>
+ </div></div>
+ <div class="foot"><span>DOP · Anleitung E-Mail mit eigener Domain</span><span>4</span></div>
+</section>
+
+<section class="page">
+ <div class="brand">DOP<i>.</i></div>
+ <div style="height:12mm"></div>
+ <div class="step"><div></div><div>
+  <h3 style="margin-top:0">Fortsetzung Schritt 4 – SMTP-Server eintragen</h3>
+  <table>
+   <tr><td>SMTP-Server</td><td class="mono">smtp.gmail.com</td></tr>
+   <tr><td>Port</td><td class="mono">587</td></tr>
+   <tr><td>Nutzername</td><td><span class="ph">ihr.name@gmail.com</span> (Ihre Gmail-Adresse!)</td></tr>
+   <tr><td>Passwort</td><td>das <b>App-Passwort</b> aus Schritt&nbsp;3</td></tr>
+   <tr><td>Verbindung</td><td><b>Gesicherte Verbindung mit TLS</b></td></tr>
+  </table>
+  <p>Dann auf <b>Konto hinzufügen</b> klicken.</p>
+ </div></div>
+ <div class="step"><div class="num">5</div><div>
+  <h2>Absenderadresse bestätigen</h2>
+  <p>Google sendet nun eine Bestätigungs-E-Mail an <span class="ph">kontakt@ihre-domain.de</span>. Dank der Weiterleitung aus Schritt&nbsp;1 kommt sie direkt in Ihr Gmail-Postfach.</p>
+  <ul><li>E-Mail „<i>Gmail-Bestätigung – Als … senden</i>“ öffnen.</li><li>Auf den Bestätigungslink klicken <b>oder</b> den Code im offenen Gmail-Fenster eingeben.</li></ul>
+ </div></div>
+ <div class="step"><div class="num">6</div><div>
+  <h2>Als Standard festlegen &amp; testen</h2>
+  <p>Wieder unter <a href="https://mail.google.com/mail/u/0/#settings/accounts">Konten und Import → Senden als</a>:</p>
+  <ul><li>Neben Ihrer Firmenadresse auf <b>Als Standard festlegen</b> klicken.</li><li><b>Antworten von der Adresse senden, an die die Nachricht gesendet wurde</b> auswählen – so antworten Sie Kunden automatisch mit der richtigen Adresse.</li></ul>
+  <div class="box tip"><b class="l">Kurztest</b>
+   <ul class="chk"><li>Von einer anderen Adresse an <span class="ph">kontakt@ihre-domain.de</span> schreiben → kommt in Gmail an?</li><li>In Gmail eine neue E-Mail schreiben – im Feld <b>Von</b> steht Ihre Firmenadresse?</li><li>Diese Test-E-Mail an eine private Adresse senden → Absender korrekt und nicht im Spam?</li><li>Kontaktformular Ihrer Website einmal ausfüllen → Nachricht kommt an?</li></ul></div>
+ </div></div>
+ <div class="foot"><span>DOP · Anleitung E-Mail mit eigener Domain</span><span>5</span></div>
+</section>
+
+<section class="page">
+ <div class="brand">DOP<i>.</i></div>
+ <h2 style="margin-top:10mm">Hilfe bei Problemen</h2>
+ <table>
+  <tr><td><b>Kein Menüpunkt „App-Passwörter“</b></td><td>Die Bestätigung in zwei Schritten ist noch nicht aktiv (Schritt&nbsp;2). Bei Google-Workspace-Konten muss ggf. der Administrator App-Passwörter freigeben.</td></tr>
+  <tr><td><b>„Authentifizierung fehlgeschlagen“ in Schritt 4</b></td><td>Als Nutzername die <b>Gmail</b>-Adresse eintragen (nicht die Firmenadresse) und das <b>App-Passwort</b> ohne Leerzeichen verwenden – nicht Ihr normales Passwort.</td></tr>
+  <tr><td><b>Bestätigungs-E-Mail kommt nicht an</b></td><td>Spam-Ordner prüfen. Wurde Schritt&nbsp;1 erledigt? Ohne bestätigte Weiterleitung kann die E-Mail nicht ankommen.</td></tr>
+  <tr><td><b>Empfänger sieht „gesendet über gmail.com“</b></td><td>Prüfen, ob in Schritt&nbsp;4 <b>smtp.gmail.com</b> mit App-Passwort eingetragen wurde. Melden Sie sich sonst bei uns – wir prüfen die DNS-Einträge Ihrer Domain.</td></tr>
+  <tr><td><b>E-Mails landen beim Empfänger im Spam</b></td><td>Bitte kurz Bescheid geben. Wir prüfen SPF-, DKIM- und DMARC-Einträge Ihrer Domain.</td></tr>
+  <tr><td><b>Handy-App</b></td><td>In der Gmail-App erscheint die Firmenadresse automatisch im Feld <b>Von</b>, sobald die Einrichtung am Computer abgeschlossen ist. Antippen, um zwischen Adressen zu wechseln.</td></tr>
+ </table>
+ <h3>Nützliche Links</h3>
+ <table>
+  <tr><td>Bestätigung in zwei Schritten</td><td><a href="https://myaccount.google.com/signinoptions/twosv">myaccount.google.com/signinoptions/twosv</a></td></tr>
+  <tr><td>App-Passwörter</td><td><a href="https://myaccount.google.com/apppasswords">myaccount.google.com/apppasswords</a></td></tr>
+  <tr><td>Gmail: Konten und Import</td><td><a href="https://mail.google.com/mail/u/0/#settings/accounts">mail.google.com → Einstellungen → Konten</a></td></tr>
+  <tr><td>Google-Hilfe: Von anderer Adresse senden</td><td><a href="https://support.google.com/mail/answer/22370?hl=de">support.google.com/mail/answer/22370</a></td></tr>
+ </table>
+ <div class="box" style="margin-top:5mm;background:var(--ink);color:#fff;padding:5mm 7mm">
+  <div class="brand" style="color:#fff">DOP<i>.</i></div>
+  <p style="margin:3mm 0 0;color:#c9ced6">Sie kommen nicht weiter? Wir helfen gern – schicken Sie uns einfach einen Screenshot der Stelle, an der es hakt.<br><b style="color:#fff">Bitte niemals Passwörter oder App-Passwörter mitschicken.</b></p>
+ </div>
+ <div class="foot"><span>DOP · Anleitung E-Mail mit eigener Domain</span><span>6</span></div>
+</section>
+</body></html>
