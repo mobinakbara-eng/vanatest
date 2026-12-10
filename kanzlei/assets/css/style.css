@@ -153,6 +153,8 @@ main, .site-footer { position: relative; z-index: 1; }
   padding: 0 var(--gutter); pointer-events: auto; transform-origin: 50% 50%; will-change: transform, filter, opacity;
 }
 .hero-copy .lead, .hero-copy .btn { opacity: var(--sub-op, 1); }
+.hero-copy { transition: opacity .4s ease, visibility 0s; }
+.hero-copy.is-out { opacity: 0 !important; visibility: hidden; transition: opacity .4s ease, visibility 0s linear .4s; }
 /* Die Szene selbst lässt Klicks zur Headline-Ebene durch */
 main#inhalt, .scene, .scene-sticky { pointer-events: none; }
 main#inhalt > section:not(.scene) { pointer-events: auto; }
@@ -182,8 +184,10 @@ main#inhalt > section:not(.scene) { pointer-events: auto; }
 .scene-text {
   position: absolute; left: 50%; top: 0; transform: translateX(-50%); will-change: transform; z-index: 4; width: min(860px, calc(100% - 2 * var(--gutter)));
   text-align: center; font-size: clamp(20px, 2.6vw, 36px); font-weight: 600; line-height: 1.3; letter-spacing: -.015em; margin: 0;
-  text-wrap: balance;
+  text-wrap: balance; opacity: 0; transition: opacity .5s ease;
 }
+.scene-text.is-in { opacity: 1; }
+.no-js .scene-text { opacity: 1; }
 .scene-text .w { color: #bdb8b1; transition: color .35s ease; }
 .scene-text .w.on { color: var(--ink); }
 .scene-text .w.on.accent { color: var(--bronze); }
@@ -382,7 +386,7 @@ fieldset.field { border: 0; padding: 0; margin: 0; }
 .credit a { text-decoration: underline; }
 
 /* Einblenden beim Scrollen */
-.reveal { opacity: 0; transform: translateY(18px); transition: opacity 600ms ease, transform 600ms ease; transition-delay: var(--reveal-delay, 0ms); }
+.reveal { opacity: 0; transform: translateY(14px); transition: opacity 500ms ease, transform 500ms ease; transition-delay: var(--reveal-delay, 0ms); }
 .reveal.in-view { opacity: 1; transform: none; }
 .no-js .reveal { opacity: 1; transform: none; }
 @media (prefers-reduced-motion: reduce) { .reveal { opacity: 1; transform: none; transition: none; } }
@@ -417,17 +421,14 @@ fieldset.field { border: 0; padding: 0; margin: 0; }
    ========================================================================== */
 /* Überschriften: Wort für Wort aus einer Maske */
 .split .wm { display: inline-block; overflow: hidden; vertical-align: bottom; padding-bottom: .08em; margin-bottom: -.08em; }
-.split .wi { display: inline-block; transform: translateY(110%); transition: transform 1s var(--ease); transition-delay: calc(var(--i) * 70ms); }
+.split .wi { display: inline-block; transform: translateY(110%); transition: transform .75s var(--ease); transition-delay: calc(min(var(--i), 8) * 50ms); }
 .split.in-view .wi { transform: none; }
 /* große Titel: Buchstabe für Buchstabe */
 .chars { white-space: nowrap; }
 .chars .ch { display: inline-block; opacity: 0; transform: translateY(.45em) rotate(4deg); transition: opacity .6s ease, transform .8s var(--ease); transition-delay: calc(var(--i) * 35ms); }
 .chars.in-view .ch { opacity: 1; transform: none; }
-/* Absätze: aus leichter Unschärfe scharf werden */
-@media (hover: hover) and (pointer: fine) {
-  .reveal { filter: blur(6px); transition: opacity 700ms ease, transform 700ms var(--ease), filter 700ms ease; transition-delay: var(--reveal-delay, 0ms); }
-  .reveal.in-view { filter: none; }
-}
+/* FAQ-Antworten nicht verstecken (sonst Verzögerung beim Aufklappen) */
+.faq details.lr > :not(summary) { opacity: 1; transform: none; transition: none; }
 /* Listen: Linie zeichnet sich, dann gleitet der Text herein */
 .lr { position: relative; border-bottom-color: transparent !important; }
 .lr::before { content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 1px; background: var(--hair); transform: scaleX(0); transform-origin: left; transition: transform 1.1s var(--ease); transition-delay: calc(var(--i, 0) * 90ms); }
