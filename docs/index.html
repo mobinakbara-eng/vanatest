@@ -4,98 +4,145 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>DOP Berlin · Websites, Automatisierung, KI</title>
-<meta name="claude:search" content="Dunkle, immersive Agentur-Website für ein Berliner Studio für Webentwicklung und KI-Automatisierung. Tausende leuchtende Partikel formen beim Scrollen Logo, Laptop, Netzwerk, KI-Kugel und Fernsehturm. Große Typografie, Laufschrift, Projekte, Ablauf, FAQ und Kontaktformular.">
+<meta name="claude:search" content="Immersive dunkle Agentur-Website für ein Berliner Studio für Webentwicklung und KI-Automatisierung. Beim Scrollen zerfallen Partikel-Skulpturen in Sternenstaub und formen Logo, Laptop, Zahnräder, Chat-Blase, Globus, Balkendiagramm und Fernsehturm. Mit Ersparnis-Rechner, Projekt-Galerie, Ablauf, FAQ und Kontakt.">
 <meta name="description" content="DOP ist ein Berliner Studio für Webentwicklung, n8n-Automatisierung und KI-Agenten.">
 <link rel="icon" href="assets/dop-logo.svg" type="image/svg+xml">
-<link rel="preload" href="fonts/chakra-600.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/oswald.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
 <canvas id="gl" aria-hidden="true"></canvas>
-<div class="vignette" aria-hidden="true"></div>
+<div class="grain" aria-hidden="true"></div>
+<div class="cursor" id="cursor" aria-hidden="true"></div>
 
 <div class="loader" id="loader" aria-hidden="true">
-  <img src="assets/dop-logo.svg" alt="" width="90" height="44">
-  <span id="pct">000</span>
+  <div class="ld-num" id="pct">0</div>
+  <div class="ld-bar"><i id="ldbar"></i></div>
+  <p>DOP · Berlin</p>
 </div>
 
 <header class="nav">
   <a class="brand" href="#top" aria-label="DOP Startseite"><img src="assets/dop-logo.svg" alt="DOP" width="58" height="28"></a>
-  <nav class="links" aria-label="Hauptnavigation"><a href="#websites">Websites</a><a href="#automation">Automatisierung</a><a href="#ki">KI-Agenten</a><a href="#projekte">Projekte</a><a href="#faq">FAQ</a></nav>
-  <a class="talk" href="#kontakt">Let’s talk <span>↗</span></a>
+  <nav class="links" aria-label="Hauptnavigation"><a href="#websites">Websites</a><a href="#automation">Automatisierung</a><a href="#ki">KI-Agenten</a><a href="#projekte">Projekte</a><a href="#rechner">Rechner</a></nav>
+  <a class="talk" href="#kontakt">Let’s talk</a>
   <button class="menu" id="menu" type="button" aria-label="Menü öffnen" aria-expanded="false"><span></span><span></span></button>
-  <nav class="sheet" id="sheet" aria-label="Mobile Navigation"><a href="#websites">Websites</a><a href="#automation">Automatisierung</a><a href="#ki">KI-Agenten</a><a href="#projekte">Projekte</a><a href="#faq">FAQ</a><a href="#kontakt">Kontakt</a></nav>
 </header>
+<nav class="sheet" id="sheet" aria-label="Mobile Navigation">
+  <a href="#websites"><small>01</small>Websites</a><a href="#automation"><small>02</small>Automatisierung</a><a href="#ki"><small>03</small>KI-Agenten</a><a href="#projekte"><small>04</small>Projekte</a><a href="#rechner"><small>05</small>Rechner</a><a href="#kontakt"><small>06</small>Kontakt</a>
+</nav>
+
+<div class="hud" aria-hidden="true"><span id="hudLabel">Intro</span><i><b id="hudBar"></b></i><span id="hudNum">00</span></div>
+<div class="bridges" aria-hidden="true">
+  <p class="bridge" data-after="0">Wir verbinden <b>Design</b> und <b>Technologie</b>, damit Ihr Betrieb wächst.</p>
+  <p class="bridge" data-after="1">Und dann arbeitet Ihre Website weiter. <b>Auch nachts.</b></p>
+  <p class="bridge" data-after="2">Jede Anfrage bekommt eine <b>Antwort</b>.</p>
+  <p class="bridge" data-after="3">Alles aus <b>einer Hand</b>. Aus Berlin.</p>
+</div>
 
 <main id="top">
-  <section class="hero" data-shape="0" data-x="0.27">
-    <p class="kick">Berliner Studio für Web &amp; KI</p>
-    <h1><span class="ln">Websites,</span> <span class="ln">die verkaufen.</span> <span class="ln out">Prozesse, die</span> <span class="ln out">sich selbst</span> <span class="ln out">erledigen.</span></h1>
-    <p class="lead">Wir bauen digitale Erlebnisse an der Schnittstelle von <b>Design</b> und <b>Technologie</b>, und Automatisierungen, die Ihrem Team jede Woche <b>Stunden</b> zurückgeben.</p>
-    <div class="ctas"><a class="btn" href="#kontakt">Erstgespräch buchen <span>→</span></a><a class="btn ghost" href="#websites">Entdecken</a></div>
-    <div class="scroll-cue" aria-hidden="true"><i></i>Scroll</div>
-  </section>
-
-  <div class="marquee" aria-hidden="true"><div class="mq-in" id="mq1"><span>Webentwicklung</span><span class="out">Automatisierung</span><span>KI-Agenten</span><span class="out">n8n</span><span>Web-Apps</span><span class="out">Digitalisierung</span><span>Webentwicklung</span><span class="out">Automatisierung</span><span>KI-Agenten</span><span class="out">n8n</span><span>Web-Apps</span><span class="out">Digitalisierung</span></div></div>
-
-  <section class="chap right" id="websites" data-shape="1" data-x="-0.3">
-    <span class="idx">01 / Websites</span>
-    <h2>Websites,<br>die <em>verkaufen.</em></h2>
-    <p>Design und Entwicklung aus einer Hand: schnell, mobil, auffindbar. Jede Seite hat ein Ziel, nämlich Anfragen, die direkt im CRM landen.</p>
-    <ul><li>Unternehmensseiten</li><li>Landingpages</li><li>Web-Apps &amp; Portale</li></ul>
-  </section>
-
-  <section class="chap" id="automation" data-shape="2" data-x="0.3">
-    <span class="idx">02 / Automatisierung</span>
-    <h2>Null<br><em>Handgriffe.</em></h2>
-    <p>n8n verbindet Formular, CRM, Kalender und Buchhaltung zu einem Ablauf. Rechnungen, Reports und Buchungen laufen von allein, Tag und Nacht.</p>
-    <ol class="flow" id="flow"><li>Anfrage kommt an</li><li>KI versteht das Anliegen</li><li>Antwort mit Termin</li><li>Lead im CRM</li><li>Termin im Kalender</li></ol>
-  </section>
-
-  <section class="chap right" id="ki" data-shape="3" data-x="-0.3">
-    <span class="idx">03 / KI-Agenten</span>
-    <h2>Antwort in<br><em>Sekunden.</em></h2>
-    <p>KI-Agenten beantworten Anfragen per Mail, Instagram und WhatsApp, auf Deutsch, rund um die Uhr. Ihr Team kümmert sich nur noch um die Fälle, die Menschen brauchen.</p>
-    <div class="chat">
-      <div class="m in">Ist die Wohnung vom 12.–15. frei?</div>
-      <div class="m out">Ja! Ich habe sie für Sie reserviert. Der Check-in-Link kommt per WhatsApp. ✓</div>
+  <!-- 00 HERO -->
+  <section class="scene hero" data-label="Intro" data-shape="0" data-x0="0.25" data-x1="0.25" data-rot="0.7">
+    <div class="stage">
+      <div class="txt">
+        <p class="kick fx">Berliner Studio für Web &amp; KI</p>
+        <h1 class="split">Weniger Klicks. <span class="out">Mehr Kunden.</span></h1>
+        <p class="lead fx">Wir bauen <b>Websites, die verkaufen</b>, und <b>Prozesse, die sich selbst erledigen</b>. An der Schnittstelle von Design, Technologie und KI.</p>
+        <div class="ctas fx"><a class="btn" href="#kontakt">Erstgespräch buchen <span>→</span></a><a class="btn ghost" href="#rechner">Ersparnis berechnen</a></div>
+      </div>
+      <div class="cue" aria-hidden="true"><i></i>Scrollen</div>
     </div>
   </section>
 
-  <section data-mdim="0.2" class="exp" data-shape="3" data-x="0" data-dim="0.35">
-    <div class="big-mq" aria-hidden="true"><div class="mq-in" id="mq2"><span class="out">Area of</span><span>Expertise</span><span class="out">Area of</span><span>Expertise</span><span class="out">Area of</span><span>Expertise</span></div></div>
-    <div class="cols4">
-      <div><h3>Strategie</h3><p>Digitalisierungs-Check</p><p>Prozessanalyse</p><p>ROI-Berechnung</p></div>
-      <div><h3>Design</h3><p>UI/UX Design</p><p>Webdesign</p><p>Branding-Assets</p></div>
-      <div><h3>Technik</h3><p>Webentwicklung</p><p>Web-Apps</p><p>Schnittstellen &amp; API</p></div>
-      <div><h3>Automation</h3><p>n8n-Workflows</p><p>KI-Agenten</p><p>CRM &amp; Dokumente</p></div>
+  <!-- 01 WEBSITES -->
+  <section class="scene right" id="websites" data-label="Websites" data-shape="1" data-x0="-0.24" data-x1="-0.2" data-rot="0.8">
+    <div class="stage"><div class="txt">
+      <span class="idx fx">01 — Websites</span>
+      <h2 class="split">Websites, die <span class="out">verkaufen.</span></h2>
+      <p class="fx">Design und Entwicklung aus einer Hand: schnell, mobil, auffindbar. Jede Seite hat ein Ziel, nämlich Anfragen, die direkt im CRM landen.</p>
+      <ul class="tags fx"><li>Unternehmensseiten</li><li>Landingpages</li><li>Web-Apps &amp; Portale</li></ul>
+    </div></div>
+  </section>
+
+  <!-- 02 AUTOMATION -->
+  <section class="scene" id="automation" data-label="Automatisierung" data-shape="2" data-x0="0.25" data-x1="0.21" data-rot="-0.8">
+    <div class="stage"><div class="txt">
+      <span class="idx fx">02 — Automatisierung</span>
+      <h2 class="split">Null <span class="out">Handgriffe.</span></h2>
+      <p class="fx">n8n verbindet Formular, CRM, Kalender und Buchhaltung zu einem Ablauf. Rechnungen, Reports und Buchungen laufen von allein.</p>
+      <ol class="flow fx" id="flow"><li>Anfrage kommt an</li><li>KI versteht das Anliegen</li><li>Antwort mit Termin</li><li>Lead landet im CRM</li><li>Termin im Kalender</li></ol>
+    </div></div>
+  </section>
+
+  <!-- 03 KI -->
+  <section class="scene right" id="ki" data-label="KI-Agenten" data-shape="3" data-x0="-0.25" data-x1="-0.2" data-rot="0.8">
+    <div class="stage"><div class="txt">
+      <span class="idx fx">03 — KI-Agenten</span>
+      <h2 class="split">Antwort in <span class="out">Sekunden.</span></h2>
+      <p class="fx">KI-Agenten beantworten Anfragen per Mail, Instagram und WhatsApp, auf Deutsch, rund um die Uhr.</p>
+      <div class="chat fx" id="chat">
+        <div class="m in">Ist die Wohnung vom 12.–15. frei?</div>
+        <div class="m out">Ja! Ich habe sie für Sie reserviert. Der Check-in-Link kommt per WhatsApp. ✓</div>
+        <small>Beispiel · Antwort nach 42 Sekunden</small>
+      </div>
+    </div></div>
+  </section>
+
+  <!-- 04 EXPERTISE -->
+  <section class="scene exp" data-label="Expertise" data-shape="4" data-x0="0" data-x1="0" data-rot="1.6" data-dim="0.8">
+    <div class="stage">
+      <div class="mq" aria-hidden="true"><div class="mq-in" id="mq"><span class="out">Area of</span> <span>Expertise</span> <span class="out">Area of</span> <span>Expertise</span> <span class="out">Area of</span> <span>Expertise</span></div></div>
+      <div class="cols4 fx">
+        <div><h3>Strategie</h3><p>Digitalisierungs-Check</p><p>Prozessanalyse</p><p>ROI-Berechnung</p></div>
+        <div><h3>Design</h3><p>UI/UX Design</p><p>Webdesign</p><p>Branding-Assets</p></div>
+        <div><h3>Technik</h3><p>Webentwicklung</p><p>Web-Apps</p><p>Schnittstellen &amp; API</p></div>
+        <div><h3>Automation</h3><p>n8n-Workflows</p><p>KI-Agenten</p><p>CRM &amp; Dokumente</p></div>
+      </div>
     </div>
   </section>
 
-  <section data-mdim="0.08" class="work" id="projekte" data-shape="3" data-x="0" data-dim="0.2">
-    <div class="work-head"><span class="idx">04 / Projekte</span><h2>Ausgewählte<br><em>Projekte.</em></h2></div>
-    <div class="cards">
-      <a class="card" href="#kontakt"><img src="assets/work-immocare.jpg" alt="Website ImmoCare4U" loading="lazy"><div><b>ImmoCare4U</b><span>Immobilienmanagement · Web + Automation</span></div></a>
-      <a class="card" href="#kontakt"><img src="assets/work-aora.jpg" alt="AORA Betriebs-Workspace" loading="lazy"><div><b>AORA</b><span>Betriebs-Workspace · Web-App</span></div></a>
-      <a class="card" href="#kontakt"><img src="assets/work-vana.jpg" alt="Website VANA Management" loading="lazy"><div><b>VANA Management</b><span>Sanierung · Website</span></div></a>
-      <a class="card" href="#kontakt"><img src="assets/work-erkan.jpg" alt="Website Ali Erkan Rechtsanwalt" loading="lazy"><div><b>Ali Erkan</b><span>Rechtsanwalt · Website</span></div></a>
+  <!-- 05 PROJEKTE: horizontal -->
+  <section class="scene work" id="projekte" data-label="Projekte" data-dust="1" data-dim="0.45">
+    <div class="stage">
+      <div class="work-head"><span class="idx">04 — Projekte</span><h2 class="split">Ausgewählte <span class="out">Projekte.</span></h2></div>
+      <div class="track" id="track">
+        <a class="card" href="#kontakt"><img src="assets/work-immocare.jpg" alt="Website ImmoCare4U" loading="lazy"><div><b>ImmoCare4U</b><span>Immobilienmanagement · Web + Automation</span></div></a>
+        <a class="card" href="#kontakt"><img src="assets/work-aora.jpg" alt="AORA Betriebs-Workspace" loading="lazy"><div><b>AORA</b><span>Betriebs-Workspace · Web-App</span></div></a>
+        <a class="card" href="#kontakt"><img src="assets/work-vana.jpg" alt="Website VANA Management" loading="lazy"><div><b>VANA Management</b><span>Sanierung · Website</span></div></a>
+        <a class="card" href="#kontakt"><img src="assets/work-erkan.jpg" alt="Website Ali Erkan Rechtsanwalt" loading="lazy"><div><b>Ali Erkan</b><span>Rechtsanwalt · Website</span></div></a>
+        <div class="card more"><p>Ihr Projekt<br><span class="out">als Nächstes?</span></p><a class="btn" href="#kontakt">Anfragen <span>→</span></a></div>
+      </div>
+      <div class="logos"><img src="assets/clients/immocare.png" alt="ImmoCare4U"><img src="assets/clients/aora.png" alt="AORA"><img src="assets/clients/vana.png" alt="VANA Management"><img src="assets/clients/maxim.png" alt="Maxim Café Bar"><img src="assets/clients/einstein.png" alt="Einstein Kaffee"><img src="assets/clients/erkan.png" alt="Ali Erkan Rechtsanwalt"></div>
     </div>
-    <div class="logos"><img src="assets/clients/immocare.png" alt="ImmoCare4U"><img src="assets/clients/aora.png" alt="AORA"><img src="assets/clients/vana.png" alt="VANA Management"><img src="assets/clients/maxim.png" alt="Maxim Café Bar"><img src="assets/clients/einstein.png" alt="Einstein Kaffee"><img src="assets/clients/erkan.png" alt="Ali Erkan Rechtsanwalt"></div>
   </section>
 
-  <section data-mdim="0.12" class="proc" id="ablauf" data-shape="4" data-x="0.32" data-dim="0.55">
-    <div class="proc-head"><span class="idx">05 / Ablauf</span><h2>So arbeiten<br><em>wir.</em></h2></div>
+  <!-- 06 RECHNER -->
+  <section class="flowsec calc" id="rechner" data-label="Rechner" data-shape="5" data-x0="0.24" data-x1="0.24" data-rot="0.6">
+    <div class="calc-in">
+      <div class="calc-copy rv"><span class="idx">05 — Rechner</span><h2>Was kostet Sie <span class="out">Handarbeit?</span></h2><p>Schieben Sie die Regler. Die Säulen zeigen, was sich über fünf Jahre ansammelt. Wir rechnen mit 48 Arbeitswochen im Jahr.</p></div>
+      <div class="calc-card rv">
+        <label><span>Stunden pro Woche für Routinearbeit <b id="hOut">9 Std.</b></span><input type="range" id="h" min="1" max="40" value="9"></label>
+        <label><span>Kosten pro Stunde <b id="rOut">30 €</b></span><input type="range" id="r" min="15" max="120" step="5" value="30"></label>
+        <div class="res"><small>Pro Jahr</small><b id="yOut">12.960 €</b><em id="tOut">432 Stunden, die Ihr Team zurückbekommt</em><em id="fOut">In 5 Jahren: 64.800 €</em></div>
+        <a class="btn" href="#kontakt">Im Check prüfen · 199 € <span>→</span></a>
+      </div>
+    </div>
+  </section>
+
+  <!-- 07 ABLAUF -->
+  <section class="flowsec proc" id="ablauf" data-label="Ablauf" data-dust="1" data-dim="0.5">
+    <div class="proc-head rv"><span class="idx">06 — Ablauf</span><h2>So arbeiten <span class="out">wir.</span></h2></div>
     <div class="steps">
-      <div><span class="n">01</span><h3>Erstgespräch</h3><p>Wir schauen uns Ihre Abläufe an und finden, was am meisten Zeit kostet.</p><em>Woche 1</em></div>
-      <div><span class="n">02</span><h3>Konzept &amp; Angebot</h3><p>Ein klarer Plan: was gebaut wird, wie es aussieht, was es kostet.</p><em>Woche 1–2</em></div>
-      <div><span class="n">03</span><h3>Umsetzung</h3><p>In kurzen Etappen, mit Feedback zu jedem Zwischenstand.</p><em>Ab Woche 2</em></div>
-      <div><span class="n">04</span><h3>Launch &amp; Betreuung</h3><p>Live-Gang, Einweisung Ihres Teams und Weiterentwicklung.</p><em>Laufend</em></div>
+      <div class="rv"><span class="n">01</span><h3>Erstgespräch</h3><p>Wir schauen uns Ihre Abläufe an und finden, was am meisten Zeit kostet.</p><em>Woche 1</em></div>
+      <div class="rv"><span class="n">02</span><h3>Konzept &amp; Angebot</h3><p>Ein klarer Plan: was gebaut wird, wie es aussieht, was es kostet.</p><em>Woche 1–2</em></div>
+      <div class="rv"><span class="n">03</span><h3>Umsetzung</h3><p>In kurzen Etappen, mit Feedback zu jedem Zwischenstand.</p><em>Ab Woche 2</em></div>
+      <div class="rv"><span class="n">04</span><h3>Launch &amp; Betreuung</h3><p>Live-Gang, Einweisung Ihres Teams und Weiterentwicklung.</p><em>Laufend</em></div>
     </div>
   </section>
 
-  <section data-mdim="0.1" class="faq" id="faq" data-shape="4" data-x="0.32" data-dim="0.3">
-    <div><span class="idx">06 / FAQ</span><h2>Häufige<br><em>Fragen.</em></h2></div>
-    <div class="qs">
+  <!-- 08 FAQ -->
+  <section class="flowsec faq" id="faq" data-label="FAQ" data-dust="1" data-dim="0.28">
+    <div class="rv"><span class="idx">07 — FAQ</span><h2>Häufige <span class="out">Fragen.</span></h2></div>
+    <div class="qs rv">
       <details><summary>Wie lange dauert ein Projekt?</summary><p>Eine Website braucht meist zwei bis sechs Wochen. Eine einzelne Automatisierung ist oft in wenigen Tagen live. Den genauen Zeitplan bekommen Sie mit dem Angebot.</p></details>
       <details><summary>Brauche ich technisches Wissen?</summary><p>Nein. Wir übernehmen Einrichtung, Anbindung und Tests und zeigen Ihrem Team, wie alles funktioniert.</p></details>
       <details><summary>Mit welchen Tools arbeiten Sie?</summary><p>Für Automatisierungen vor allem n8n, für KI-Funktionen Modelle wie OpenAI und Claude. Wir binden die Tools an, die Sie schon nutzen, zum Beispiel Google Workspace, Ihr CRM oder Instagram.</p></details>
@@ -104,9 +151,10 @@
     </div>
   </section>
 
-  <section data-mdim="0.12" class="contact" id="kontakt" data-shape="4" data-x="0" data-dim="0.45">
-    <div class="c-copy"><span class="idx">07 / Kontakt</span><h2>Let’s<br><em>talk.</em></h2><p>Erzählen Sie uns, was Ihnen Zeit kostet. Im Erstgespräch finden wir heraus, wo eine Website oder Automatisierung den größten Unterschied macht. Unverbindlich.</p><p class="direct">Lieber direkt schreiben? <a id="mail-link" href="#"></a></p></div>
-    <form id="form" novalidate>
+  <!-- 09 KONTAKT -->
+  <section class="flowsec contact" id="kontakt" data-label="Kontakt" data-shape="6" data-x0="0" data-x1="0" data-rot="1.2" data-dim="0.7">
+    <div class="c-copy rv"><span class="idx">08 — Kontakt</span><h2>Let’s <span class="out">talk.</span></h2><p>Erzählen Sie uns, was Ihnen Zeit kostet. Im Erstgespräch finden wir heraus, wo eine Website oder Automatisierung den größten Unterschied macht. Unverbindlich.</p><a class="mail" id="mail-link" href="#"></a></div>
+    <form id="form" class="rv" novalidate>
       <label>Name<input id="f-name" name="name" autocomplete="name" required></label>
       <label>E-Mail<input id="f-mail" name="email" type="email" autocomplete="email" required></label>
       <div class="pick"><label><input type="checkbox" name="thema" value="Website"><span>Website</span></label><label><input type="checkbox" name="thema" value="Automatisierung"><span>Automatisierung</span></label><label><input type="checkbox" name="thema" value="KI-Agent"><span>KI-Agent</span></label><label><input type="checkbox" name="thema" value="Check 199 €"><span>Check · 199 €</span></label></div>
@@ -119,11 +167,10 @@
 </main>
 
 <footer class="foot">
-  <div class="foot-mq" aria-hidden="true">DOP · Berlin · DOP · Berlin ·</div>
+  <div class="foot-big" aria-hidden="true"><span>DOP</span><span class="out">Berlin</span></div>
   <div class="foot-row"><span>© 2026 DOP · Berlin</span><nav aria-label="Rechtliches"><a href="impressum.html">Impressum</a><a href="datenschutz.html">Datenschutz</a></nav><a href="#top">Nach oben ↑</a></div>
 </footer>
 
-<script src="main.js" defer></script>
-<script type="module" src="particles.js"></script>
+<script type="module" src="app.js"></script>
 </body>
 </html>
