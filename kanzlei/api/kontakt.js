@@ -1,68 +1,85 @@
-// Kontaktformular auf Vercel (Serverless-Funktion).
-// Versand Variante A (eingerichtet): Cloudflare-Worker „kanzlei-kontakt“ (formular.kanzlei-erkan.com)
+// Kontaktformular (Vercel-Serverless-Funktion) → Cloudflare-Worker „kanzlei-kontakt“ → E-Mail an die Kanzlei.
+// Umgebungsvariablen in Vercel:
 //   FORM_MAIL_URL – https://formular.kanzlei-erkan.com
 //   FORM_SECRET   – gemeinsames Geheimnis (identisch im Worker hinterlegt)
-// Versand Variante B per Resend, sobald in Vercel diese Umgebungsvariablen gesetzt sind:
-//   RESEND_API_KEY  – API-Schlüssel von resend.com
-//   MAIL_TO         – Empfänger, z. B. kontakt@kanzlei-erkan.com
-//   MAIL_FROM       – Absender einer bei Resend verifizierten Domain, z. B. website@kanzlei-erkan.com
-// Ohne diese Angaben wird die Anfrage im Vercel-Log gespeichert (Projekt → Logs), damit nichts verloren geht.
+//
+// Sicherheit:
+// - nur POST, nur von den eigenen Domains (Origin-/Referer-Prüfung), Größenlimit
+// - Bot-Schutz: Honeypot-Feld + Mindest-Ausfüllzeit; Ratenbegrenzung pro IP im Worker
+// - alle Felder gekürzt, Steuerzeichen entfernt; einzeilige Felder ohne Zeilenumbrüche (keine Header-Injection)
+// - Inhalte der Anfragen werden NICHT geloggt (anwaltliche Verschwiegenheit)
 
-const clean = (v, max) => String(v ?? '').replace(/[\r\0]/g, '').trim().slice(0, max);
+const ALLOWED_HOSTS = new Set(['kanzlei-erkan.com', 'www.kanzlei-erkan.com', 'ali-erkan.vercel.app']);
+const MAX_BODY = 20_000;
+
+// eine Zeile: keine Steuerzeichen, keine Zeilenumbrüche, keine Unicode-Zeilentrenner
+const line = (v, max) => String(v ?? '').replace(/[\u0000-\u001f\u007f\u2028\u2029]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, max);
+// Fließtext: Zeilenumbrüche erlaubt, sonstige Steuerzeichen raus
+const block = (v, max) => String(v ?? '').replace(/\r\n?/g, '\n').replace(/[\u0000-\u0008\u000b-\u001f\u007f]/g, '').trim().slice(0, max);
+const pick = (v, list) => (list.includes(v) ? v : '');
+
+const send = (res, status, obj) => { res.statusCode = status; res.end(JSON.stringify(obj)); };
+
+function sameOrigin(req) {
+  const src = req.headers.origin || req.headers.referer || '';
+  try { return ALLOWED_HOSTS.has(new URL(src).hostname); } catch { return false; }
+}
 
 module.exports = async (req, res) => {
   res.setHeader('Content-Type', 'application/json; charset=utf-8');
-  if (req.method !== 'POST') { res.statusCode = 405; return res.end(JSON.stringify({ ok: false })); }
+  res.setHeader('Cache-Control', 'no-store');
+  res.setHeader('X-Content-Type-Options', 'nosniff');
+
+  if (req.method !== 'POST') { res.setHeader('Allow', 'POST'); return send(res, 405, { ok: false }); }
+  if (!sameOrigin(req)) return send(res, 403, { ok: false });
+  const ct = String(req.headers['content-type'] || '');
+  if (!/^application\/(x-www-form-urlencoded|json)\b/.test(ct)) return send(res, 415, { ok: false });
+  if (Number(req.headers['content-length'] || 0) > MAX_BODY) return send(res, 413, { ok: false });
 
   let body = req.body;
-  if (typeof body === 'string') { try { body = Object.fromEntries(new URLSearchParams(body)); } catch { body = {}; } }
-  body = body || {};
+  if (typeof body === 'string') {
+    if (body.length > MAX_BODY) return send(res, 413, { ok: false });
+    try { body = Object.fromEntries(new URLSearchParams(body)); } catch { body = {}; }
+  }
+  if (!body || typeof body !== 'object' || Array.isArray(body)) body = {};
 
-  if (body.website) { return res.end(JSON.stringify({ ok: true })); } // Honeypot: Bot
+  // Bots: Honeypot ausgefüllt oder Formular unrealistisch schnell abgeschickt → still „ok“, nichts senden
+  const t = Number(body.t);
+  if (body.website || (Number.isFinite(t) && t < 3000)) return send(res, 200, { ok: true });
 
   const d = {
-    name: clean(body.name, 120), email: clean(body.email, 200), phone: clean(body.phone, 60),
-    area: clean(body.area, 60), reply: clean(body.reply, 30), lang: clean(body.lang, 30), message: clean(body.message, 5000),
+    name: line(body.name, 120),
+    email: line(body.email, 200),
+    phone: line(body.phone, 40).replace(/[^\d+()\/\s.-]/g, ''),
+    area: pick(line(body.area, 30), ['Strafrecht', 'Verkehrsrecht', 'Sonstiges']),
+    reply: pick(line(body.reply, 20), ['E-Mail', 'Telefon', 'Video']),
+    lang: pick(line(body.lang, 20), ['Deutsch', 'Englisch', 'Türkisch']) || 'Deutsch',
+    message: block(body.message, 5000),
   };
-  const valid = d.name.length >= 2 && /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(d.email) && d.message.length >= 10 && body.privacy;
-  if (!valid || /[\n\r]/.test(d.name + d.email)) { res.statusCode = 422; return res.end(JSON.stringify({ ok: false, error: 'validation' })); }
+  const emailOk = d.email.length <= 200 && /^[^\s@<>"(),;:]+@[^\s@<>"(),;:]+\.[^\s@<>"(),;:]{2,}$/.test(d.email);
+  const valid = d.name.length >= 2 && emailOk && d.message.length >= 10 && (body.privacy === 'on' || body.privacy === true || body.privacy === 'true');
+  if (!valid) return send(res, 422, { ok: false, error: 'validation' });
 
   const text = `Neue Anfrage über die Website\n\nName: ${d.name}\nE-Mail: ${d.email}\nTelefon: ${d.phone || '–'}\n` +
-    `Rechtsgebiet: ${d.area || '–'}\nRückweg: ${d.reply || '–'}\nSprache der Website: ${d.lang || 'Deutsch'}\n\nNachricht:\n${d.message}\n`;
-
+    `Rechtsgebiet: ${d.area || '–'}\nRückweg: ${d.reply || '–'}\nSprache der Website: ${d.lang}\n\nNachricht:\n${d.message}\n`;
   const subject = `Anfrage: ${d.area || 'Website'} – ${d.name}`;
-  const { FORM_MAIL_URL, FORM_SECRET } = process.env;
-  if (FORM_MAIL_URL && FORM_SECRET) {
-    try {
-      const r = await fetch(FORM_MAIL_URL, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'x-form-secret': FORM_SECRET },
-        body: JSON.stringify({ subject, text, replyTo: d.email }),
-      });
-      if (!r.ok) throw new Error('worker ' + r.status + ' ' + (await r.text()).slice(0, 200));
-      return res.end(JSON.stringify({ ok: true }));
-    } catch (e) {
-      console.error('Mailversand fehlgeschlagen', e.message);
-      console.log('KONTAKTANFRAGE ' + JSON.stringify(d));
-      res.statusCode = 502; return res.end(JSON.stringify({ ok: false }));
-    }
-  }
 
-  const { RESEND_API_KEY, MAIL_TO, MAIL_FROM } = process.env;
-  if (RESEND_API_KEY && MAIL_TO && MAIL_FROM) {
-    try {
-      const r = await fetch('https://api.resend.com/emails', {
-        method: 'POST',
-        headers: { Authorization: `Bearer ${RESEND_API_KEY}`, 'Content-Type': 'application/json' },
-        body: JSON.stringify({ from: MAIL_FROM, to: [MAIL_TO], reply_to: d.email, subject, text }),
-      });
-      if (!r.ok) throw new Error('resend ' + r.status);
-      return res.end(JSON.stringify({ ok: true }));
-    } catch (e) {
-      console.error('Mailversand fehlgeschlagen', e.message);
-      res.statusCode = 502; return res.end(JSON.stringify({ ok: false }));
-    }
+  const { FORM_MAIL_URL, FORM_SECRET } = process.env;
+  if (!FORM_MAIL_URL || !FORM_SECRET) { console.error('Kontaktformular: FORM_MAIL_URL/FORM_SECRET fehlen'); return send(res, 503, { ok: false }); }
+
+  const ip = String(req.headers['x-real-ip'] || req.headers['x-forwarded-for'] || '').split(',')[0].trim();
+  try {
+    const r = await fetch(FORM_MAIL_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'x-form-secret': FORM_SECRET, 'x-client-ip': ip },
+      body: JSON.stringify({ subject, text, replyTo: d.email }),
+      signal: AbortSignal.timeout(10_000),
+    });
+    if (r.status === 429) return send(res, 429, { ok: false, error: 'rate' });
+    if (!r.ok) throw new Error('worker ' + r.status);
+    return send(res, 200, { ok: true });
+  } catch (e) {
+    console.error('Kontaktformular: Versand fehlgeschlagen –', e.message);   // ohne Inhalte
+    return send(res, 502, { ok: false });
   }
-  console.log('KONTAKTANFRAGE ' + JSON.stringify(d));
-  return res.end(JSON.stringify({ ok: true }));
 };

@@ -3,6 +3,7 @@
 // Aufruf: npm install && npm run build
 import { build, transform } from 'esbuild';
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
+import { createHash } from 'node:crypto';
 import { LANGS, translate } from './i18n.mjs';
 
 mkdirSync('assets/dist', { recursive: true });
@@ -34,4 +35,63 @@ writeFileSync('index.html', de);
 // 5) Englische und türkische Fassung aus der deutschen Seite erzeugen (Texte: i18n.mjs)
 for (const [lang, { file }] of Object.entries(LANGS)) writeFileSync(file, translate(de, lang));
 
-console.log('Build fertig: assets/dist/');
+// 6) Sicherheits-Header für Vercel (vercel.json) erzeugen.
+//    Content-Security-Policy ohne 'unsafe-inline': eingebettete <script>/<style>-Blöcke werden per SHA-256 freigegeben,
+//    die Hashes stammen aus genau den Dateien dieses Builds.
+const PAGES = ['index.html', ...Object.values(LANGS).map((l) => l.file), 'impressum.html', 'datenschutz.html'];
+const hashes = { script: new Set(), style: new Set() };
+const sha = (t) => `'sha256-${createHash('sha256').update(t, 'utf8').digest('base64')}'`;
+for (const f of PAGES) {
+  const h = readFileSync(f, 'utf8');
+  if (/\son[a-z]+\s*=\s*["']/i.test(h.replace(/<script[\s\S]*?<\/script>/gi, ''))) throw new Error(`${f}: Inline-Event-Handler (on…=) sind mit der CSP nicht erlaubt`);
+  if (/<[a-z][^>]*\sstyle\s*=\s*["']/i.test(h)) throw new Error(`${f}: style="…"-Attribute sind mit der CSP nicht erlaubt – Klasse verwenden`);
+  for (const [, attrs, body] of h.matchAll(/<script([^>]*)>([\s\S]*?)<\/script>/gi)) {
+    if (/\ssrc=/.test(attrs) || /type="application\/ld\+json"/.test(attrs)) continue;
+    hashes.script.add(sha(body));
+  }
+  for (const [, body] of h.matchAll(/<style[^>]*>([\s\S]*?)<\/style>/gi)) hashes.style.add(sha(body));
+}
+const csp = [
+  "default-src 'none'",
+  `script-src 'self' 'wasm-unsafe-eval' ${[...hashes.script].join(' ')}`,   // wasm: Meshopt-Decoder der 3D-Statue
+  `style-src 'self' ${[...hashes.style].join(' ')}`,
+  "img-src 'self' data: blob:",
+  "font-src 'self'",
+  "connect-src 'self'",
+  "manifest-src 'self'",
+  "base-uri 'none'",
+  "form-action 'self'",
+  "frame-ancestors 'none'",
+  "object-src 'none'",
+  'upgrade-insecure-requests',
+].join('; ');
+const securityHeaders = {
+  'Content-Security-Policy': csp,
+  'Strict-Transport-Security': 'max-age=63072000; includeSubDomains; preload',
+  'X-Content-Type-Options': 'nosniff',
+  'X-Frame-Options': 'DENY',
+  'Referrer-Policy': 'strict-origin-when-cross-origin',
+  'Permissions-Policy': 'accelerometer=(), autoplay=(), camera=(), display-capture=(), encrypted-media=(), fullscreen=(self), geolocation=(), gyroscope=(), hid=(), magnetometer=(), microphone=(), midi=(), payment=(), publickey-credentials-get=(), screen-wake-lock=(), serial=(), usb=(), xr-spatial-tracking=(), browsing-topics=()',
+  'Cross-Origin-Opener-Policy': 'same-origin',
+  'Cross-Origin-Resource-Policy': 'same-origin',
+  'Cross-Origin-Embedder-Policy': 'require-corp',
+  'Origin-Agent-Cluster': '?1',
+  'X-Permitted-Cross-Domain-Policies': 'none',
+  'X-DNS-Prefetch-Control': 'off',
+  'Access-Control-Allow-Origin': 'https://kanzlei-erkan.com',
+};
+// Nur die fertige Website ist öffentlich – Quellcode, Build-Dateien und Notizen liefern 404.
+const BLOCK = '^/(?:build\\.mjs|i18n\\.mjs|package(?:-lock)?\\.json|README\\.md|\\.git.*|\\.vercel.*|node_modules/.*|assets/(?:js|css|vendor)/.*)$';
+const vercel = {
+  $schema: 'https://openapi.vercel.sh/vercel.json',
+  routes: [
+    { src: '/(.*)', headers: securityHeaders, continue: true },
+    { src: '^/api/(.*)$', headers: { 'Cache-Control': 'no-store' }, continue: true },
+    { src: BLOCK, status: 404, dest: '/404.html' },
+    { handle: 'filesystem' },
+    { src: '/(.*)', status: 404, dest: '/404.html' },
+  ],
+};
+writeFileSync('vercel.json', JSON.stringify(vercel, null, 2) + '\n');
+
+console.log('Build fertig: assets/dist/ + vercel.json');
