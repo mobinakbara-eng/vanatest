@@ -3,6 +3,7 @@
 // Aufruf: npm install && npm run build
 import { build, transform } from 'esbuild';
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
+import { LANGS, translate } from './i18n.mjs';
 
 mkdirSync('assets/dist', { recursive: true });
 
@@ -27,6 +28,10 @@ const inline = css.code.replace(/url\(\.\.\/fonts\//g, 'url(assets/fonts/');
 const html = readFileSync('index.html', 'utf8');
 const re = /(<!-- CSS:START[^>]*-->)[\s\S]*?(<!-- CSS:END -->)/;
 if (!re.test(html)) throw new Error('CSS-Marker in index.html fehlen');
-writeFileSync('index.html', html.replace(re, `$1\n  <style>${inline}</style>\n  $2`));
+const de = html.replace(re, `$1\n  <style>${inline}</style>\n  $2`);
+writeFileSync('index.html', de);
+
+// 5) Englische und türkische Fassung aus der deutschen Seite erzeugen (Texte: i18n.mjs)
+for (const [lang, { file }] of Object.entries(LANGS)) writeFileSync(file, translate(de, lang));
 
 console.log('Build fertig: assets/dist/');
