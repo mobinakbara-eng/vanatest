@@ -65,6 +65,14 @@ h2{font-size:clamp(50px,7.6vw,132px)}
 .out{color:transparent;-webkit-text-stroke:1.5px var(--ink)}
 .split .w{display:inline-block;white-space:nowrap}
 .split .c{display:inline-block;will-change:transform,opacity}
+/* scene text plays its own entrance once the section is reached, and leaves upwards */
+.scene .split .w{overflow:hidden;vertical-align:top;padding:0 .03em .12em;margin-bottom:-.12em}
+.scene .split .c{transform:translate3d(0,112%,0) rotate(7deg);transform-origin:0 100%;opacity:0;transition:transform 1.05s cubic-bezier(.16,.84,.2,1),opacity .7s ease;transition-delay:calc(var(--i,0) * 20ms)}
+.scene.show .split .c{transform:none;opacity:1}
+.scene.gone .split .c{transform:translate3d(0,-112%,0) rotate(-4deg);opacity:0;transition-duration:.65s,.45s;transition-delay:calc(var(--i,0) * 8ms)}
+.scene .fx{opacity:0;transform:translate3d(0,46px,0);filter:blur(8px);transition:opacity .9s ease,transform 1.1s cubic-bezier(.16,.84,.2,1),filter .9s ease;transition-delay:calc(.35s + var(--j,0) * .12s)}
+.scene.show .fx{opacity:1;transform:none;filter:none}
+.scene.gone .fx{opacity:0;transform:translate3d(0,-30px,0);filter:blur(6px);transition-delay:calc(var(--j,0) * .04s)}
 
 /* scenes: tall sections with a pinned stage */
 .scene{position:relative;height:260vh}
@@ -108,7 +116,11 @@ h2{font-size:clamp(50px,7.6vw,132px)}
 /* projects: horizontal track */
 .work .stage{flex-direction:column;align-items:stretch;justify-content:center;gap:34px;padding:90px 0 40px}
 .work-head{padding:0 var(--pad)}
-.track{display:flex;gap:28px;padding:0 var(--pad);will-change:transform;width:max-content}
+.belt{overflow:hidden;-webkit-mask-image:linear-gradient(90deg,transparent,#000 5%,#000 95%,transparent);mask-image:linear-gradient(90deg,transparent,#000 5%,#000 95%,transparent)}
+.track{display:flex;width:max-content;animation:belt 55s linear infinite;will-change:transform}
+.track>*{margin-right:28px}
+.belt:hover .track{animation-play-state:paused}
+@keyframes belt{to{transform:translate3d(-50%,0,0)}}
 .card{position:relative;flex:none;width:min(560px,74vw);border-radius:18px;overflow:hidden;border:1px solid var(--line);background:#fff;transition:border-color .4s}
 .card img{width:100%;aspect-ratio:16/10;object-fit:cover;object-position:top;transition:transform 1s cubic-bezier(.2,.7,.1,1)}
 .card:hover{border-color:var(--gold)}.card:hover img{transform:scale(1.05)}
@@ -116,7 +128,8 @@ h2{font-size:clamp(50px,7.6vw,132px)}
 .card b{font:600 19px var(--disp);text-transform:uppercase;letter-spacing:.03em}.card span{font-size:13px;color:var(--mute);text-align:right}
 .card.more{display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:26px;padding:40px;aspect-ratio:16/10;background:linear-gradient(135deg,rgba(79,143,179,.14),rgba(13,16,20,.04))}
 .card.more p{font:700 clamp(36px,4vw,60px)/.95 var(--disp);text-transform:uppercase}
-.logos{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:20px 30px;padding:0 var(--pad)}
+.logos{display:flex;align-items:center;width:max-content;animation:belt 32s linear infinite reverse}
+.logos img{margin-right:64px}
 .logos img{height:30px;width:auto;filter:grayscale(1) contrast(1.1);mix-blend-mode:multiply;opacity:.6}
 
 /* normal flowing sections */
@@ -201,7 +214,8 @@ form .btn{justify-self:start}
   .nav{z-index:70}
   .hud{left:var(--pad);right:var(--pad);bottom:14px;justify-content:space-between}.hud i{flex:1}
   .scene{height:240vh}
-  .stage{align-items:flex-end;padding:0 var(--pad) calc(54px + env(safe-area-inset-bottom,0px))}
+  .stage{align-items:center;padding:76px var(--pad) calc(48px + env(safe-area-inset-bottom,0px))}
+  .scene .fx{filter:none}
   .stage:before{display:none}
   .txt,.hero .txt{width:100%;margin:0!important}
   h1{font-size:clamp(48px,15vw,84px)}
@@ -216,16 +230,16 @@ form .btn{justify-self:start}
   .tags{margin-top:16px}
   .chat{margin-top:16px;padding:12px}.m{font-size:14px}
   .bridge{font-size:clamp(24px,7.4vw,34px)}
-  .exp .stage{justify-content:flex-end;padding-bottom:70px;gap:26px}
+  .exp .stage{justify-content:center;padding:76px 0 56px;gap:26px}
   .exp .stage:before{height:70%}
   .cols4{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px 16px}
   .cols4 h3{font-size:17px;padding-bottom:8px;margin-bottom:6px}.cols4 p{font-size:13.5px;line-height:1.75}
   .work .stage{padding:84px 0 60px;justify-content:center;gap:24px}
   .work .stage:before{display:none}
-  .card{width:80vw}
+  .card{width:74vw}.track>*{margin-right:16px}
   .card div{flex-direction:column;align-items:flex-start;gap:2px;padding:10px 14px}.card span{text-align:left;font-size:12px}
   .card.more{padding:24px}
-  .logos{gap:16px 22px;justify-content:flex-start}.logos img{height:22px}
+  .logos img{height:22px;margin-right:40px}
   .calc{display:block;min-height:0;padding-top:18vh}
   .calc-in{grid-template-columns:minmax(0,1fr);gap:26px;width:100%}
   .calc-card .btn,form .btn{justify-self:stretch}

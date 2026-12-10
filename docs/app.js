@@ -84,10 +84,12 @@ hIn.addEventListener('input', calc); rIn.addEventListener('input', calc); calc()
 /* ================= scroll keys ================= */
 const sections = $$('main > section');
 const scenes = sections.filter(s => s.classList.contains('scene')).map(el => ({
-  el, chars: $$('.split .c', el), fx: $$('.fx', el), hero: el.classList.contains('hero'), work: el.classList.contains('work'), exp: el.classList.contains('exp'), id: el.id
+  el, chars: $$('.split .c', el).map((c, i) => (c.style.setProperty('--i', i), c)), fx: $$('.fx', el).map((f, j) => (f.style.setProperty('--j', j), f)), hero: el.classList.contains('hero'), work: el.classList.contains('work'), exp: el.classList.contains('exp'), id: el.id
 }));
 const track = $('#track'), workSec = $('#projekte');
 const bridges = $$('.bridge');
+// projects and client logos run on their own as two endless belts, in opposite directions
+[[track, 1], [$('#logos'), 3]].forEach(([row, n]) => { const orig = [...row.children]; for (let r = 0; r < n; r++) orig.forEach(c => { const d = c.cloneNode(true); d.setAttribute('aria-hidden', 'true'); d.querySelectorAll('a').forEach(a => a.tabIndex = -1); if (d.tagName === 'A') d.tabIndex = -1; row.append(d); }); });
 const flowLis = $$('#flow li'), chatMs = $$('#chat .m'), mq = $('#mq');
 const hudLabel = $('#hudLabel'), hudNum = $('#hudNum'), hudBar = $('#hudBar');
 let keys = [], docH = 1;
@@ -97,8 +99,7 @@ const measure = () => {
   root.style.setProperty('--vh', vh + 'px');
   portrait = vw / vh < .8 || vw <= 760;
   // projects: give the section enough height to scroll the whole track sideways
-  const over = Math.max(0, track.scrollWidth - vw);
-  workSec.style.height = (vh * (portrait ? 1.6 : 1.5) + over * 1.1) + 'px';
+  workSec.style.height = (vh * (portrait ? 1.9 : 2.1)) + 'px';
   let prevShape = 0, rotBase = 0;
   keys = sections.map(el => {
     const top = el.offsetTop, H = el.offsetHeight, scene = el.classList.contains('scene');
@@ -115,6 +116,15 @@ const measure = () => {
     rotBase += k.rot;
     return k;
   });
+  // every change between sections gets at least ~1.1 screens of scroll, so the dust has time to drift and gather
+  for (let i = 0; i < keys.length - 1; i++) {
+    const k = keys[i], n = keys[i + 1], need = vh * 1.1;
+    if (n.hs - k.he < need) {
+      const mid = (k.he + n.hs) / 2;
+      k.he = Math.max(k.hs + 1, Math.min(k.he, mid - need / 2));
+      n.hs = Math.min(n.he - 1, Math.max(n.hs, mid + need / 2));
+    }
+  }
   docH = document.documentElement.scrollHeight - vh;
 };
 
@@ -169,26 +179,17 @@ const updateText = (y, now) => {
     const el = sc.el, top = el.offsetTop, len = el.offsetHeight - vh;
     if (y < top - vh * 1.2 || y > top + el.offsetHeight + vh * .2) return; // off screen
     const q = clamp((y - top) / Math.max(1, len));
-    let a = smooth((q - .06) / .2), b = smooth((q - .6) / .14);
-    if (sc.hero) a = introT < 0 ? 0 : clamp((introT - .5) / 1.3);
-    if (sc.work) b = 0;
-    if (reduce) { a = 1; b = 0; }
-    setChars(sc.chars, a, b, blur);
-    setFx(sc.fx, a, b, blur);
+    const out = sc.work ? .9 : .62;
+    let shown = q > .03 && q < out;
+    if (sc.hero) shown = introT > .4 && q < out;
+    if (reduce) shown = true;
+    sc.el.classList.toggle('show', shown); sc.el.classList.toggle('gone', !reduce && q >= out);
+    const b = smooth((q - .6) / .14);
     if (sc.id === 'automation') flowLis.forEach((li, i) => li.classList.toggle('on', q > .22 + i * .09));
     if (sc.id === 'ki') chatMs.forEach((m, i) => { const t = smooth((q - .3 - i * .12) / .1) * (1 - b); m.style.opacity = t; m.style.transform = `translateY(${(1 - t) * 14}px)`; });
     if (sc.exp) {
       mq.style.transform = `translate3d(${lerp(15, -55, q)}%,0,0)`;
       mq.style.opacity = smooth(q / .12) * (1 - smooth((q - .86) / .12));
-    }
-    if (sc.work) {
-      const over = Math.max(0, track.scrollWidth - vw);
-      const t = smooth(clamp((q - .12) / .8));
-      track.style.transform = `translate3d(${-over * t}px,0,0)`;
-      [...track.children].forEach(c => {
-        const r = c.getBoundingClientRect(), mid = (r.left + r.width / 2) / vw - .5;
-        c.style.transform = reduce ? '' : `perspective(1200px) rotateY(${mid * -14}deg) scale(${1 - Math.abs(mid) * .08})`;
-      });
     }
   });
   // bridge sentences during the stardust moment
@@ -460,7 +461,7 @@ const buildM = (m, k, shape, x, rot, t) => {
   if (portrait && box[shape]) {
     const b = box[shape];
     sc = Math.min(viewW * .96 / b.w, viewH * .5 / b.h, 1);
-    py = viewH * .05 - b.cy * sc;
+    py = -b.cy * sc;
   }
   _p.set(portrait ? 0 : x * viewW, py, 0);
   _e.set(.15 + Math.sin(t * .2) * .1 + cs.rx * .25, (reduce ? 0 : rot) + Math.sin(t * .25) * .12 + cs.ry * .4, Math.sin(t * .15) * .04);
