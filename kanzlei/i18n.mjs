@@ -140,7 +140,7 @@ export const STRINGS = [
    'For consumers, the fee for a first consultation is capped by law (§ 34 RVG). I will tell you the exact amount in advance.',
    'Tüketiciler için ilk danışma ücreti yasal olarak sınırlandırılmıştır (§ 34 RVG). Kesin tutarı size önceden bildiririm.'],
   ['<span class="f-label">Rechtsschutz</span>', '<span class="f-label">Legal insurance</span>', '<span class="f-label">Hukuki koruma sigortası</span>'],
-  ['<div class="f-big">Deckungsanfrage</div>', '<div class="f-big">Cover request</div>', '<div class="f-big">Teminat talebi</div>'],
+  ['<div class="f-big">Deckungs&shy;anfrage</div>', '<div class="f-big">Cover request</div>', '<div class="f-big">Teminat talebi</div>'],
   ['Eine Verkehrsrechtsschutzversicherung übernimmt häufig die Kosten in Bußgeld- und Verkehrsstrafsachen. Ich kläre das direkt mit Ihrer Versicherung.',
    'Traffic legal expenses insurance often covers the costs in fine and traffic criminal cases. I clarify this directly with your insurer.',
    'Trafik hukuki koruma sigortası, para cezası ve trafik ceza davalarında masrafları çoğu zaman karşılar. Bunu doğrudan sigortanızla netleştiririm.'],
