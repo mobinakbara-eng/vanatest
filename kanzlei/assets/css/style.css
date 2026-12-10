@@ -505,3 +505,21 @@ fieldset.field { border: 0; padding: 0; margin: 0; }
 /* Solange der Datenschutz-Hinweis unten offen ist, macht der Button auf dem Handy Platz */
 @media (max-width: 760px) { .pn-open .wa-float { opacity: 0; pointer-events: none; transform: translateY(12px); } }
 @media (prefers-reduced-motion: reduce) { .wa-float { transition: none; } }
+
+/* Spalten bündig: Überschriften unterschiedlicher Länge verschieben die Texte nicht */
+@media (min-width: 901px) {
+  @supports (grid-template-rows: subgrid) {
+    .steps { grid-template-rows: auto auto 1fr; }
+    .step { display: grid; grid-row: span 3; grid-template-rows: subgrid; row-gap: 10px; align-content: start; }
+    .step h3 { align-self: end; }
+    .fees { grid-template-rows: auto auto 1fr; }
+    .fee { display: grid; grid-row: span 3; grid-template-rows: subgrid; row-gap: 0; }
+    .fee .f-big { align-self: end; }
+  }
+}
+.header-cta { white-space: nowrap; }
+.fee > * { min-width: 0; }
+@media (max-width: 1100px) {
+  .fees { grid-template-columns: 1fr; grid-template-rows: none; border-bottom: 0; }
+  .fee, .fee + .fee { display: flex; grid-row: auto; padding: 26px 0; border-left: 0; border-bottom: 1px solid var(--hair); }
+}
