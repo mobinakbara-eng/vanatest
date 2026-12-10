@@ -90,14 +90,15 @@
   document.querySelectorAll('.reveal').forEach((el) => {
     const sibs = [...el.parentElement.children].filter((c) => c.classList.contains('reveal'));
     const i = Math.min(sibs.indexOf(el), 5);
-    if (i > 0) el.style.setProperty('--reveal-delay', i * 120 + 'ms');
+    if (i > 0) el.style.setProperty('--reveal-delay', i * 90 + 'ms');
   });
 
   // Einblenden + aktiver Menüpunkt
   if ('IntersectionObserver' in window) {
     const io = new IntersectionObserver((entries) => {
-      for (const e of entries) if (e.isIntersecting) { e.target.classList.add('in-view'); io.unobserve(e.target); }
-    }, { rootMargin: '0px 0px -10% 0px', threshold: 0.12 });
+      // sichtbar ODER schon überscrollt (z. B. nach Sprung per Menü) → sofort fertig einblenden
+      for (const e of entries) if (e.isIntersecting || e.boundingClientRect.bottom < 0) { e.target.classList.add('in-view'); io.unobserve(e.target); }
+    }, { rootMargin: '0px 0px -6% 0px', threshold: 0 });
     document.querySelectorAll('.reveal, .step').forEach((el) => io.observe(el));
 
     const links = new Map([...document.querySelectorAll('.site-nav a[href^="#"]')].map((a) => [a.getAttribute('href').slice(1), a]));
@@ -203,12 +204,13 @@
       // und verschwindet, sobald der nächste Text beginnt.
       const kd = ease(seg(p, 0, 0.42));
       const dy = (vh * (vw < 760 ? 0.36 : 0.4) - (copyTop + copyH / 2)) * kd;
-      const fadeOut = 1 - ease(seg(p, 0.4, 0.52));
-      const cop = (1 - 0.5 * kd) * fadeOut * (1 - q);
+      // Ausblenden zeitbasiert (CSS-Übergang), damit nichts halb sichtbar „hängen“ bleibt
+      const out = p > 0.46 || q > 0.02;
+      copy.classList.toggle('is-out', out);
+      const cop = 1 - 0.5 * kd;
       copy.style.transform = 'translate3d(0,' + dy.toFixed(1) + 'px,0) scale(' + (1 - 0.3 * kd).toFixed(4) + ')';
       copy.style.filter = kd > 0.002 ? 'blur(' + ((touch ? 4 : 7) * kd).toFixed(2) + 'px)' : 'none';
       copy.style.opacity = cop.toFixed(3);
-      copy.style.visibility = cop < 0.01 ? 'hidden' : 'visible';
       copy.style.setProperty('--sub-op', String(1 - seg(p, 0, 0.12)));
       if (copyBtn) copyBtn.style.visibility = p > 0.12 ? 'hidden' : 'visible';
       st.setProperty('--deco-op', String(1 - seg(p, 0.02, 0.22)));
@@ -256,7 +258,7 @@
         // Bewegung beginnt sofort mit dem Erscheinen und läuft gleichmäßig bis zur Mitte (kein Halt unten)
         const mv = seg(p, 0.42, 0.8);
         textEl.style.transform = 'translate3d(-50%,' + mix(tStart, tMid, 1 - Math.pow(1 - mv, 1.6)).toFixed(1) + 'px,0)';
-        textEl.style.opacity = String(seg(p, 0.42, 0.52));
+        textEl.classList.toggle('is-in', p > 0.44);   // einmal auslösen, dann vollständig einblenden
         const n = Math.round(seg(p, 0.8, 0.98) * words.length);
         words.forEach((w, i) => w.classList.toggle('on', i < n));
       }
@@ -299,8 +301,8 @@
      ------------------------------------------------------------------ */
   if (!reduceMotion && 'IntersectionObserver' in window) {
     const seen = new IntersectionObserver((entries) => {
-      entries.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('in-view'); seen.unobserve(e.target); } });
-    }, { rootMargin: '0px 0px -12% 0px', threshold: 0.15 });
+      entries.forEach((e) => { if (e.isIntersecting || e.boundingClientRect.bottom < 0) { e.target.classList.add('in-view'); seen.unobserve(e.target); } });
+    }, { rootMargin: '0px 0px -6% 0px', threshold: 0 });
 
     // Überschriften
     document.querySelectorAll('main h2').forEach((h) => {
