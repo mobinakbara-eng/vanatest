@@ -1,0 +1,312 @@
+{
+  "name": "DOP Opportunity Hunter – Täglich",
+  "nodes": [
+    {
+      "id": "f467ecc4-f994-40ab-8c72-050d2b848349",
+      "name": "Every morning",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        300
+      ],
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "days",
+              "triggerAtHour": 7,
+              "triggerAtMinute": 13
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "b4f74e04-6765-49e1-a94e-26048f51b900",
+      "name": "Settings",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        220,
+        300
+      ],
+      "parameters": {
+        "jsCode": "// ─── DOP Opportunity Hunter · SETTINGS (edit here) ─────────────\nconst SETTINGS = {\n  company: 'DOP',\n  website: 'https://example.com',            // ← DOP website\n  sender: 'Ihr Name',                        // ← name under the proposals\n  phone: '+49 30 000000',                    // ← phone for the signature\n  reportTo: 'you@example.com',               // ← daily report goes here\n  reference: 'In unseren eigenen Betrieben (Immobilienverwaltung, Ferienwohnungen, Gastronomie) setzen wir solche Automatisierungen bereits täglich ein.',\n  minScore: 40,                              // only show opportunities with score ≥ this\n  lookbackDays: 3,                           // TED: notices published in the last N days\n  // EU tenders (TED): CPV codes for web, software, IT, internet, marketing\n  cpv: ['72000000', '72200000', '72210000', '72212000', '72212200', '72220000', '72222300', '72230000',\n        '72260000', '72262000', '72400000', '72413000', '72420000', '72421000', '79342000', '48000000'],\n  // Extra RSS feeds of published requests/tenders (add more anytime)\n  feeds: [\n    { source: 'Vergabeplattform Berlin', url: 'https://www.berlin.de/vergabeplattform/veroeffentlichungen/bekanntmachungen/feed.rss' },\n  ],\n};\n// ───────────────────────────────────────────────────────────────\n\nconst d = new Date(Date.now() - SETTINGS.lookbackDays * 86400000);\nconst from = d.toISOString().slice(0, 10).replace(/-/g, '');\nreturn [{ json: {\n  settings: SETTINGS,\n  tedBody: {\n    query: `classification-cpv IN (${SETTINGS.cpv.join(' ')}) AND buyer-country=DEU AND notice-type=cn-standard AND publication-date>=${from}`,\n    fields: ['publication-number', 'notice-title', 'buyer-name', 'description-lot', 'deadline-receipt-tender-date-lot',\n             'estimated-value-lot', 'estimated-value-cur-lot', 'place-of-performance-city-lot', 'publication-date'],\n    page: 1, limit: 100,\n  },\n}}];\n"
+      }
+    },
+    {
+      "id": "2910d03b-ba02-4501-a232-6735ba69e649",
+      "name": "Search EU tenders (TED)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        440,
+        300
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.ted.europa.eu/v3/notices/search",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json.tedBody) }}",
+        "options": {
+          "timeout": 60000
+        }
+      },
+      "onError": "continueRegularOutput",
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000
+    },
+    {
+      "id": "bf191685-8669-46dc-870d-e2dfbe28f2e9",
+      "name": "Parse EU tenders",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        660,
+        300
+      ],
+      "parameters": {
+        "jsCode": "// EU tenders (TED) → common opportunity format\nconst res = $input.first().json;\nif (res.error || !res.notices) {\n  return [{ json: { _error: `EU-Ausschreibungen (TED): ${res.error?.message || res.error || 'keine Antwort'}` } }];\n}\nconst first = (obj) => { if (!obj) return []; const v = obj.deu || obj.eng || Object.values(obj)[0]; return Array.isArray(v) ? v : [v]; };\nreturn res.notices.map(n => {\n  const dl = (n['deadline-receipt-tender-date-lot'] || [])[0];\n  const pub = n['publication-number'];\n  // TED title = \"Deutschland – <CPV category> – <real title>\"\n  const parts = String(first(n['notice-title'])[0] || pub).split(/\\s+[–-]\\s+/);\n  const category = parts.length >= 3 ? parts[1] : '';\n  const title = parts.length >= 3 ? parts.slice(2).join(' – ') : parts.slice(-1)[0];\n  return { json: {\n    id: `TED-${pub}`, source: 'EU-Ausschreibung (TED)', type: 'tender',\n    title, category,\n    description: first(n['description-lot']).join(' ').slice(0, 1500),\n    buyer: first(n['buyer-name'])[0] || '',\n    place: [...new Set(n['place-of-performance-city-lot'] || [])].join(', '),\n    deadline: dl ? new Date(dl.slice(0, 10) + 'T23:59:00' + (dl.slice(10) || '+01:00')).toISOString() : null,\n    value: n['estimated-value-lot'] ? parseFloat(n['estimated-value-lot'][0]) : null,\n    currency: (n['estimated-value-cur-lot'] || [])[0] || 'EUR',\n    url: n.links?.html?.DEU || n.links?.html?.ENG || `https://ted.europa.eu/de/notice/-/detail/${pub}`,\n  }};\n});\n"
+      },
+      "alwaysOutputData": true
+    },
+    {
+      "id": "2d5b3fbc-d243-40c3-9da6-e4f1685fffa6",
+      "name": "Feed list",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        880,
+        300
+      ],
+      "parameters": {
+        "jsCode": "// One item per RSS feed from the settings\nreturn $('Settings').first().json.settings.feeds.map(f => ({ json: f }));\n"
+      }
+    },
+    {
+      "id": "5369168d-d52b-4520-b38a-41f3725830e5",
+      "name": "Read RSS feeds",
+      "type": "n8n-nodes-base.rssFeedRead",
+      "typeVersion": 1.2,
+      "position": [
+        1100,
+        300
+      ],
+      "parameters": {
+        "url": "={{ $json.url }}",
+        "options": {}
+      },
+      "onError": "continueRegularOutput",
+      "retryOnFail": true,
+      "maxTries": 2,
+      "waitBetweenTries": 5000
+    },
+    {
+      "id": "02a965f1-2cc7-4165-9960-4c56467994e8",
+      "name": "Parse feeds",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1320,
+        300
+      ],
+      "parameters": {
+        "jsCode": "// RSS items → common opportunity format\nconst feeds = $('Feed list').all().map(i => i.json);\nconst out = [];\nfor (const item of $input.all()) {\n  const j = item.json;\n  const feed = feeds[item.pairedItem?.item ?? 0] || feeds[0] || {};\n  if (j.error || !j.title) {\n    if (j.error) out.push({ json: { _error: `${feed.source || 'RSS'}: ${j.error.message || j.error}` } });\n    continue;\n  }\n  const desc = String(j.contentSnippet || j.content || j.description || '').replace(/<[^>]+>/g, ' ').replace(/\\s+/g, ' ').trim();\n  const dl = desc.match(/frist:?\\s*(\\d{2})\\.(\\d{2})\\.(\\d{4})(?:,\\s*(\\d{2}):(\\d{2}))?/i);\n  const place = desc.match(/Ausführungsort:\\s*([^|]+?)(?:\\s+Ablauf|$)/i);\n  out.push({ json: {\n    id: `RSS-${j.guid || j.link}`, source: feed.source || 'RSS', type: 'tender',\n    title: j.title.trim(), description: desc.slice(0, 1500), buyer: '',\n    place: place ? place[1].trim() : '',\n    deadline: dl ? new Date(`${dl[3]}-${dl[2]}-${dl[1]}T${dl[4] || '23'}:${dl[5] || '59'}:00+01:00`).toISOString() : null,\n    value: null, currency: 'EUR', url: j.link,\n  }});\n}\nreturn out;\n"
+      },
+      "alwaysOutputData": true
+    },
+    {
+      "id": "49b281cb-bd45-4aea-8645-fa98cf4fed15",
+      "name": "Score + proposals",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1540,
+        300
+      ],
+      "parameters": {
+        "jsCode": "// ─── Shared: scoring + German proposal (DOP lead score model) ───\n// need +30 · budget +20 · fit +20 · allowed contact +15 · urgency +15\nconst RX = (s) => new RegExp(s, 'i');\nconst NEED = [\n  // [label, regex, points, category]\n  ['Website', RX('web\\\\s?seite|website|internet(auftritt|seite|präsenz)|homepage|landing\\\\s?page'), 12, 'web'],\n  ['Relaunch', RX('relaunch|neugestaltung|redesign'), 10, 'web'],\n  ['Webentwicklung', RX('web\\\\s?entwickl|webdesign|web-design|frontend|wordpress|typo3|\\\\bcms\\\\b|online-?shop|shopify'), 10, 'web'],\n  ['Automatisierung', RX('automatisier|automation|workflow|power automate|\\\\bn8n\\\\b|zapier|make\\\\.com|\\\\brpa\\\\b'), 12, 'auto'],\n  ['KI', RX('\\\\bki\\\\b|\\\\bki-|künstliche intelligenz|\\\\bai\\\\b|chat\\\\s?bot|\\\\bllm\\\\b|gpt|ki-?agent'), 12, 'auto'],\n  ['Digitalisierung', RX('digitalisierung|prozessdigitalisierung|e-?government|onlinezugang|ozg'), 8, 'auto'],\n  ['CRM / API', RX('\\\\bcrm\\\\b|\\\\bapi\\\\b|schnittstelle|integration|dashboard|reporting'), 8, 'auto'],\n  ['Portal / App', RX('portal|web-?app|\\\\bapp\\\\b|buchungssystem|terminbuchung|terminvergabe|formular'), 8, 'web'],\n  ['Partner / White-Label', RX('subunternehmer|white[\\\\s-]?label|agenturpartner|unterauftrag'), 10, 'partner'],\n];\nconst NEG = RX('\\\\bsap\\\\b|s/4hana|\\\\berp\\\\b|kubernetes|rechenzentrum|hardware|glasfaser|telefonanlage|firewall|\\\\bvpn\\\\b|server|lizenz|krankenhausinformations|medizinische informations|netzwerk(technik|komponenten)|druck(er|leistung)|fällung|reinigung|bauleistung|bauarbeiten|catering|gebäudeautomation|gebäudeleittechnik|gebäudetechnik|lüftung|heizung|klima|elektroinstallation|sanitär|brandschutz|aufzug|verkehrs|lichtsignal');\nconst INDUSTRY = RX('immobilie|hausverwaltung|wohnungs|ferienwohnung|hotel|beherbergung|tourismus|handwerk|gastronomie|café|cafe|restaurant|agentur');\nconst URGENT = RX('ab sofort|asap|dringend|kurzfristig|zeitnah');\n\nfunction scoreOpportunity(o) {\n  const text = `${o.title} ${o.description || ''}`;\n  const matched = NEED.filter(([, rx]) => rx.test(text));\n  const need = Math.min(30, matched.reduce((s, m) => s + m[2], 0));\n  const cats = new Set(matched.map(m => m[3]));\n\n  let budget = 5, budgetNote = 'unbekannt';\n  const rate = text.match(/(\\d{2,3})\\s?(?:€|eur|euro)\\s?(?:\\/|pro|je)?\\s?(?:h|std|stunde)/i);\n  if (o.value) {\n    budget = o.value >= 1500 && o.value <= 200000 ? 20 : 8;\n    budgetNote = `${Math.round(o.value).toLocaleString('de-DE')} ${o.currency || 'EUR'}`;\n  } else if (rate) { budget = 15; budgetNote = `${rate[1]} €/h`; }\n\n  let fit = 0;\n  if (cats.has('web')) fit += 8;\n  if (cats.has('auto')) fit += 8;\n  if (cats.has('partner')) fit += 8;\n  if (INDUSTRY.test(text)) fit += 8;\n  if (/berlin/i.test(`${text} ${o.place || ''}`)) fit += 4;\n  fit = Math.min(20, fit);\n\n  const legal = 15;   // published request / tender → replying is allowed (UWG §7)\n\n  let urgency = 8, daysLeft = null;\n  if (o.deadline) {\n    daysLeft = Math.ceil((new Date(o.deadline) - Date.now()) / 86400000);\n    if (daysLeft < 0) return null;                  // already closed\n    urgency = daysLeft <= 5 ? 5 : daysLeft <= 30 ? 15 : 8;\n  }\n  if (URGENT.test(text)) urgency = 15;\n\n  const negative = NEG.test(text) ? -25 : 0;\n  const score = need + budget + fit + legal + urgency + negative;\n  return { ...o, score, need, budget, fit, legal, urgency, negative,\n           matched: matched.map(m => m[0]), categories: [...cats], budgetNote, daysLeft };\n}\n\nfunction writeProposal(o, S) {\n  const c = new Set(o.categories);\n  const what = [\n    c.has('web') && 'eine moderne, schnelle und barrierearme Website bzw. Webanwendung',\n    c.has('auto') && 'die Automatisierung wiederkehrender Abläufe (z. B. mit n8n, Schnittstellen und KI)',\n    c.has('partner') && 'die technische Umsetzung als zuverlässiger Partner im Hintergrund (White-Label)',\n  ].filter(Boolean).join(' sowie ') || 'die digitale Umsetzung Ihres Vorhabens';\n  const subj = o.title.length > 110 ? o.title.slice(0, 110).replace(/\\s+\\S*$/, '') + ' …' : o.title;\n  return `Betreff: ${subj}\n\nSehr geehrte Damen und Herren,\n\nmit großem Interesse haben wir Ihre Ausschreibung „${o.title}“ gelesen. Genau hier liegt unser Schwerpunkt: ${what}.\n\n${S.company} ist ein Berliner Team für Webentwicklung, KI-Automatisierung und Digitalisierung. ${S.reference}\n\nSo würden wir vorgehen:\n1. Kurzes Abstimmungsgespräch (15–20 Minuten), um Ziele und Rahmenbedingungen zu klären\n2. Transparentes Festpreisangebot mit klar definiertem Leistungsumfang\n3. Umsetzung in Etappen, mit messbarem Ergebnis (z. B. eingesparte Stunden pro Woche)\n\nGerne senden wir Ihnen Referenzen und einen ersten Lösungsvorschlag.\n\nMit freundlichen Grüßen\n${S.sender}\n${S.company} · ${S.website} · ${S.phone}`;\n}\n// ───────────────────────────────────────────────────────────────\n\nconst S = $('Settings').first().json.settings;\nconst all = [];\nfor (const node of ['Parse EU tenders', 'Parse feeds']) {\n  try { all.push(...$(node).all().map(i => i.json)); } catch (e) { /* branch did not run */ }\n}\nconst store = $getWorkflowStaticData('global');\nstore.seen = store.seen || {};\nconst now = Date.now();\nfor (const [k, t] of Object.entries(store.seen)) if (now - t > 60 * 86400000) delete store.seen[k];\n\nconst fresh = all.filter(o => o.id && !o._error && !store.seen[o.id]);\nconst titles = new Set();\nconst ranked = fresh.map(scoreOpportunity).filter(o => o && o.need >= 10 && o.score >= S.minScore)\n  .filter(o => { const t = o.title.toLowerCase().replace(/\\W+/g, ''); if (titles.has(t)) return false; titles.add(t); return true; })\n  .sort((a, b) => b.score - a.score).slice(0, 40);\nfor (const o of fresh) store.seen[o.id] = now;      // every checked item counts as seen\nreturn ranked.map(o => ({ json: { ...o, proposal: writeProposal(o, S) } }));\n"
+      }
+    },
+    {
+      "id": "00b7126d-ff32-41f1-9289-2a7909125fa6",
+      "name": "Build report",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2200,
+        300
+      ],
+      "parameters": {
+        "jsCode": "// HTML email + CSV attachment\nconst S = $('Settings').first().json.settings;\nconst ops = $input.all().map(i => i.json);\nconst errors = [];\nfor (const node of ['Parse EU tenders', 'Parse feeds']) {\n  try { errors.push(...$(node).all().map(i => i.json._error).filter(Boolean)); } catch (e) {}\n}\nconst today = new Date().toISOString().slice(0, 10);\nconst esc = (s) => String(s ?? '').replace(/[&<>\"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '\"': '&quot;' }[c]));\nconst td = 'style=\"border-bottom:1px solid #ddd;padding:10px;vertical-align:top;font-size:13px\"';\nconst color = (s) => s >= 70 ? '#0a7d32' : s >= 55 ? '#b26a00' : '#555';\n\nconst rows = ops.map((o, i) => `<tr>\n<td ${td}><b>${i + 1}</b><br><span style=\"background:${color(o.score)};color:#fff;border-radius:10px;padding:2px 8px\">${o.score}</span>\n<br><small>Bedarf ${o.need} · Budget ${o.budget} · Fit ${o.fit} · Kontakt ${o.legal} · Zeit ${o.urgency}${o.negative ? ' · ' + o.negative : ''}</small></td>\n<td ${td}><a href=\"${esc(o.url)}\"><b>${esc(o.title)}</b></a><br><small>${esc(o.source)}${o.category ? \" · \" + esc(o.category) : \"\"}${o.buyer ? ' · ' + esc(o.buyer) : ''}${o.place ? ' · ' + esc(o.place) : ''}</small>\n<br>⏳ ${o.daysLeft != null ? `noch ${o.daysLeft} Tage` : 'Frist unbekannt'} · 💶 ${esc(o.budgetNote)}\n<br>${o.matched.map(m => `<span style=\"display:inline-block;background:#e8f0fe;color:#1a4fa0;border-radius:6px;padding:1px 6px;margin:2px\">${esc(m)}</span>`).join('')}</td>\n<td ${td}><details><summary>Anschreiben (DE)</summary><pre style=\"white-space:pre-wrap;font-family:inherit;background:#f6f6f6;padding:8px;border-radius:6px\">${esc(o.proposal)}</pre></details></td></tr>`).join('');\n\nconst html = `<div style=\"font-family:system-ui,sans-serif;color:#111\">\n<h2>🎯 ${S.company} Opportunity Hunter · ${today}</h2>\n<p><b>${ops.length}</b> neue passende Chancen (Score ≥ ${S.minScore}). Nur veröffentlichte Anfragen/Ausschreibungen, Antworten sind rechtlich unproblematisch.</p>\n${errors.length ? `<p style=\"color:#9b1c1c\">⚠️ Quellen mit Fehler: ${errors.map(esc).join(' · ')}</p>` : ''}\n<table style=\"border-collapse:collapse;width:100%\">${rows}</table>\n<p style=\"color:#777;font-size:12px\">Bei öffentlichen Ausschreibungen: Angebot nur über die Vergabeplattform einreichen und Eignungs-/Referenzanforderungen in den Unterlagen prüfen.</p></div>`;\n\nconst cols = ['score', 'title', 'source', 'buyer', 'place', 'daysLeft', 'budgetNote', 'matched', 'url', 'proposal'];\nconst cell = (v) => `\"${String(Array.isArray(v) ? v.join('; ') : v ?? '').replace(/\"/g, '\"\"')}\"`;\nconst csv = '﻿' + [cols.join(';'), ...ops.map(o => cols.map(c => cell(o[c])).join(';'))].join('\\n');\nreturn [{\n  json: { to: S.reportTo, subject: `🎯 ${ops.length} neue Chancen für ${S.company} – ${today}`, html },\n  binary: { data: { data: Buffer.from(csv, 'utf8').toString('base64'), mimeType: 'text/csv', fileName: `dop-chancen-${today}.csv`, fileExtension: 'csv' } },\n}];\n"
+      }
+    },
+    {
+      "id": "2628b59d-2137-4be1-8225-5175401e301e",
+      "name": "Email report",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        2420,
+        300
+      ],
+      "parameters": {
+        "fromEmail": "={{ $json.to }}",
+        "toEmail": "={{ $json.to }}",
+        "subject": "={{ $json.subject }}",
+        "emailFormat": "html",
+        "html": "={{ $json.html }}",
+        "options": {
+          "appendAttribution": false,
+          "attachments": "data"
+        }
+      }
+    },
+    {
+      "id": "490564cd-3bd2-4cfb-adad-e2e2c64bcbcf",
+      "name": "Save to Google Sheets (optional)",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        2200,
+        520
+      ],
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "mode": "url",
+          "value": ""
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "Chancen"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [],
+          "schema": []
+        },
+        "options": {}
+      },
+      "disabled": true
+    }
+  ],
+  "connections": {
+    "Every morning": {
+      "main": [
+        [
+          {
+            "node": "Settings",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Settings": {
+      "main": [
+        [
+          {
+            "node": "Search EU tenders (TED)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Search EU tenders (TED)": {
+      "main": [
+        [
+          {
+            "node": "Parse EU tenders",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parse EU tenders": {
+      "main": [
+        [
+          {
+            "node": "Feed list",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Feed list": {
+      "main": [
+        [
+          {
+            "node": "Read RSS feeds",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read RSS feeds": {
+      "main": [
+        [
+          {
+            "node": "Parse feeds",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parse feeds": {
+      "main": [
+        [
+          {
+            "node": "Score + proposals",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Score + proposals": {
+      "main": [
+        [
+          {
+            "node": "Build report",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Save to Google Sheets (optional)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build report": {
+      "main": [
+        [
+          {
+            "node": "Email report",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Europe/Berlin"
+  },
+  "active": false,
+  "pinData": {}
+}

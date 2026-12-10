@@ -1,0 +1,84 @@
+{
+  "name": "DOP Opportunity Hunter – Plattform-Alerts",
+  "nodes": [
+    {
+      "id": "a390d291-d268-40de-8324-9a088eb24a37",
+      "name": "New alert e-mail (IMAP)",
+      "type": "n8n-nodes-base.emailReadImap",
+      "typeVersion": 2.1,
+      "position": [
+        0,
+        300
+      ],
+      "parameters": {
+        "mailbox": "DOP-Alerts",
+        "postProcessAction": "read",
+        "format": "simple",
+        "options": {}
+      }
+    },
+    {
+      "id": "0602905a-38d4-494e-9cf6-1e243a267e77",
+      "name": "Score alert + proposal",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        260,
+        300
+      ],
+      "parameters": {
+        "jsCode": "// ─── DOP Opportunity Hunter · SETTINGS (edit here) ─────────────\nconst SETTINGS = {\n  company: 'DOP',\n  website: 'https://example.com',            // ← DOP website\n  sender: 'Ihr Name',                        // ← name under the proposals\n  phone: '+49 30 000000',                    // ← phone for the signature\n  reportTo: 'you@example.com',               // ← daily report goes here\n  reference: 'In unseren eigenen Betrieben (Immobilienverwaltung, Ferienwohnungen, Gastronomie) setzen wir solche Automatisierungen bereits täglich ein.',\n  minScore: 40,                              // only show opportunities with score ≥ this\n  lookbackDays: 3,                           // TED: notices published in the last N days\n  // EU tenders (TED): CPV codes for web, software, IT, internet, marketing\n  cpv: ['72000000', '72200000', '72210000', '72212000', '72212200', '72220000', '72222300', '72230000',\n        '72260000', '72262000', '72400000', '72413000', '72420000', '72421000', '79342000', '48000000'],\n  // Extra RSS feeds of published requests/tenders (add more anytime)\n  feeds: [\n    { source: 'Vergabeplattform Berlin', url: 'https://www.berlin.de/vergabeplattform/veroeffentlichungen/bekanntmachungen/feed.rss' },\n  ],\n};\n// ───────────────────────────────────────────────────────────────\n\n// ─── Shared: scoring + German proposal (DOP lead score model) ───\n// need +30 · budget +20 · fit +20 · allowed contact +15 · urgency +15\nconst RX = (s) => new RegExp(s, 'i');\nconst NEED = [\n  // [label, regex, points, category]\n  ['Website', RX('web\\\\s?seite|website|internet(auftritt|seite|präsenz)|homepage|landing\\\\s?page'), 12, 'web'],\n  ['Relaunch', RX('relaunch|neugestaltung|redesign'), 10, 'web'],\n  ['Webentwicklung', RX('web\\\\s?entwickl|webdesign|web-design|frontend|wordpress|typo3|\\\\bcms\\\\b|online-?shop|shopify'), 10, 'web'],\n  ['Automatisierung', RX('automatisier|automation|workflow|power automate|\\\\bn8n\\\\b|zapier|make\\\\.com|\\\\brpa\\\\b'), 12, 'auto'],\n  ['KI', RX('\\\\bki\\\\b|\\\\bki-|künstliche intelligenz|\\\\bai\\\\b|chat\\\\s?bot|\\\\bllm\\\\b|gpt|ki-?agent'), 12, 'auto'],\n  ['Digitalisierung', RX('digitalisierung|prozessdigitalisierung|e-?government|onlinezugang|ozg'), 8, 'auto'],\n  ['CRM / API', RX('\\\\bcrm\\\\b|\\\\bapi\\\\b|schnittstelle|integration|dashboard|reporting'), 8, 'auto'],\n  ['Portal / App', RX('portal|web-?app|\\\\bapp\\\\b|buchungssystem|terminbuchung|terminvergabe|formular'), 8, 'web'],\n  ['Partner / White-Label', RX('subunternehmer|white[\\\\s-]?label|agenturpartner|unterauftrag'), 10, 'partner'],\n];\nconst NEG = RX('\\\\bsap\\\\b|s/4hana|\\\\berp\\\\b|kubernetes|rechenzentrum|hardware|glasfaser|telefonanlage|firewall|\\\\bvpn\\\\b|server|lizenz|krankenhausinformations|medizinische informations|netzwerk(technik|komponenten)|druck(er|leistung)|fällung|reinigung|bauleistung|bauarbeiten|catering|gebäudeautomation|gebäudeleittechnik|gebäudetechnik|lüftung|heizung|klima|elektroinstallation|sanitär|brandschutz|aufzug|verkehrs|lichtsignal');\nconst INDUSTRY = RX('immobilie|hausverwaltung|wohnungs|ferienwohnung|hotel|beherbergung|tourismus|handwerk|gastronomie|café|cafe|restaurant|agentur');\nconst URGENT = RX('ab sofort|asap|dringend|kurzfristig|zeitnah');\n\nfunction scoreOpportunity(o) {\n  const text = `${o.title} ${o.description || ''}`;\n  const matched = NEED.filter(([, rx]) => rx.test(text));\n  const need = Math.min(30, matched.reduce((s, m) => s + m[2], 0));\n  const cats = new Set(matched.map(m => m[3]));\n\n  let budget = 5, budgetNote = 'unbekannt';\n  const rate = text.match(/(\\d{2,3})\\s?(?:€|eur|euro)\\s?(?:\\/|pro|je)?\\s?(?:h|std|stunde)/i);\n  if (o.value) {\n    budget = o.value >= 1500 && o.value <= 200000 ? 20 : 8;\n    budgetNote = `${Math.round(o.value).toLocaleString('de-DE')} ${o.currency || 'EUR'}`;\n  } else if (rate) { budget = 15; budgetNote = `${rate[1]} €/h`; }\n\n  let fit = 0;\n  if (cats.has('web')) fit += 8;\n  if (cats.has('auto')) fit += 8;\n  if (cats.has('partner')) fit += 8;\n  if (INDUSTRY.test(text)) fit += 8;\n  if (/berlin/i.test(`${text} ${o.place || ''}`)) fit += 4;\n  fit = Math.min(20, fit);\n\n  const legal = 15;   // published request / tender → replying is allowed (UWG §7)\n\n  let urgency = 8, daysLeft = null;\n  if (o.deadline) {\n    daysLeft = Math.ceil((new Date(o.deadline) - Date.now()) / 86400000);\n    if (daysLeft < 0) return null;                  // already closed\n    urgency = daysLeft <= 5 ? 5 : daysLeft <= 30 ? 15 : 8;\n  }\n  if (URGENT.test(text)) urgency = 15;\n\n  const negative = NEG.test(text) ? -25 : 0;\n  const score = need + budget + fit + legal + urgency + negative;\n  return { ...o, score, need, budget, fit, legal, urgency, negative,\n           matched: matched.map(m => m[0]), categories: [...cats], budgetNote, daysLeft };\n}\n\nfunction writeProposal(o, S) {\n  const c = new Set(o.categories);\n  const what = [\n    c.has('web') && 'eine moderne, schnelle und barrierearme Website bzw. Webanwendung',\n    c.has('auto') && 'die Automatisierung wiederkehrender Abläufe (z. B. mit n8n, Schnittstellen und KI)',\n    c.has('partner') && 'die technische Umsetzung als zuverlässiger Partner im Hintergrund (White-Label)',\n  ].filter(Boolean).join(' sowie ') || 'die digitale Umsetzung Ihres Vorhabens';\n  const subj = o.title.length > 110 ? o.title.slice(0, 110).replace(/\\s+\\S*$/, '') + ' …' : o.title;\n  return `Betreff: ${subj}\n\nSehr geehrte Damen und Herren,\n\nmit großem Interesse haben wir Ihre Ausschreibung „${o.title}“ gelesen. Genau hier liegt unser Schwerpunkt: ${what}.\n\n${S.company} ist ein Berliner Team für Webentwicklung, KI-Automatisierung und Digitalisierung. ${S.reference}\n\nSo würden wir vorgehen:\n1. Kurzes Abstimmungsgespräch (15–20 Minuten), um Ziele und Rahmenbedingungen zu klären\n2. Transparentes Festpreisangebot mit klar definiertem Leistungsumfang\n3. Umsetzung in Etappen, mit messbarem Ergebnis (z. B. eingesparte Stunden pro Woche)\n\nGerne senden wir Ihnen Referenzen und einen ersten Lösungsvorschlag.\n\nMit freundlichen Grüßen\n${S.sender}\n${S.company} · ${S.website} · ${S.phone}`;\n}\n// ───────────────────────────────────────────────────────────────\n\n// One alert e-mail (freelancermap, freelance.de, Kleinanzeigen, Malt, …) → scored opportunity\nconst out = [];\nfor (const item of $input.all()) {\nconst m = item.json;\nconst from = String(m.from?.value?.[0]?.address || m.from?.text || m.from || '').toLowerCase();\nconst mailHtml = String(m.textHtml || m.html || '');\nconst text = String(m.textPlain || m.text || mailHtml.replace(/<[^>]+>/g, ' ')).replace(/\\s+/g, ' ').trim();\nconst PLATFORMS = ['freelancermap', 'freelance.de', 'kleinanzeigen', 'malt', 'upwork', 'gulp', 'projectmatch', 'twago', 'fiverr', 'xing', 'linkedin'];\nconst platform = PLATFORMS.find(p => from.includes(p) || text.toLowerCase().includes(p)) || from.split('@')[1] || 'E-Mail';\nconst links = [...new Set((mailHtml + ' ' + text).match(/https?:\\/\\/[^\\s\"'<>)]+/g) || [])]\n  .filter(u => !/unsubscribe|abmelden|settings|einstellungen|privacy|datenschutz|impressum|\\.(png|jpe?g|gif)/i.test(u));\nconst opp = scoreOpportunity({\n  id: `MAIL-${m.metadata?.[\"message-id\"] || m[\"message-id\"] || m.date || m.subject}`, source: `Plattform-Alert (${platform})`, type: 'platform',\n  title: String(m.subject || 'Neue Projektanfrage'), description: text.slice(0, 3000),\n  buyer: '', place: '', deadline: null, value: null, url: links[0] || '',\n});\nif (!opp || opp.need < 10 || opp.score < SETTINGS.minScore) continue;\nconst proposal = writeProposal(opp, SETTINGS);\nconst esc = (x) => String(x ?? '').replace(/[&<>\"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '\"': '&quot;' }[c]));\nconst html = `<div style=\"font-family:system-ui,sans-serif\"><h2>🔥 Score ${opp.score}: ${esc(opp.title)}</h2>\n<p>${esc(opp.source)} · 💶 ${esc(opp.budgetNote)} · Passt zu: ${opp.matched.map(esc).join(', ')}</p>\n<p>${links.slice(0, 8).map(u => `<a href=\"${esc(u)}\">${esc(u.slice(0, 80))}</a>`).join('<br>')}</p>\n<h3>Anschreiben (DE)</h3><pre style=\"white-space:pre-wrap;font-family:inherit;background:#f6f6f6;padding:10px;border-radius:8px\">${esc(proposal)}</pre></div>`;\nout.push({ json: { ...opp, links: links.slice(0, 8), proposal, html, to: SETTINGS.reportTo,\n  subject: `🔥 ${opp.score} · ${opp.title.slice(0, 90)}` } });\n}\nreturn out;\n"
+      }
+    },
+    {
+      "id": "b4c6274c-cd88-42ba-aeb0-7e19bc11e35d",
+      "name": "Email me the hot lead",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        520,
+        300
+      ],
+      "parameters": {
+        "fromEmail": "={{ $json.to }}",
+        "toEmail": "={{ $json.to }}",
+        "subject": "={{ $json.subject }}",
+        "emailFormat": "html",
+        "html": "={{ $json.html }}",
+        "options": {
+          "appendAttribution": false
+        }
+      }
+    }
+  ],
+  "connections": {
+    "New alert e-mail (IMAP)": {
+      "main": [
+        [
+          {
+            "node": "Score alert + proposal",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Score alert + proposal": {
+      "main": [
+        [
+          {
+            "node": "Email me the hot lead",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Europe/Berlin"
+  },
+  "active": false,
+  "pinData": {}
+}

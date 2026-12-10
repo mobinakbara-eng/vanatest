@@ -1,3 +1,5 @@
+> 🆕 **DOP Opportunity Hunter** (پروژه‌ها و مناقصه‌های منتشرشده در آلمان، با امتیاز و Anschreiben آلمانی): راهنما در [`OPPORTUNITY-HUNTER.md`](OPPORTUNITY-HUNTER.md)
+
 # 🎯 Dope Lead Finder — نسخهٔ n8n
 
 همان ابزار پیدا کردن مشتری، این بار به شکل یک **workflow در n8n**. هر مرحله را روی بوم n8n می‌بینید و می‌توانید عوضش کنید.
