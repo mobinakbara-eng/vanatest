@@ -109,6 +109,9 @@ const measure = () => {
     const shape = el.dataset.shape !== undefined ? +el.dataset.shape : prevShape;
     prevShape = shape;
     const k = { el, top, H, hs, he, shape, dust, x0: +(el.dataset.x0 || 0), x1: +(el.dataset.x1 || el.dataset.x0 || 0), rot: +(el.dataset.rot || 0) * .5, rotBase, dim: +((portrait && el.dataset.mdim) || el.dataset.dim || 1), label: el.dataset.label || '' };
+    // phone: the shape gets the empty band between the nav and the top of this section's text
+    const stg = el.querySelector('.stage'), first = stg && stg.firstElementChild;
+    k.band = scene && first && !el.classList.contains('work') ? Math.max(first.offsetTop + 6, vh * .3) : vh * .52;
     rotBase += k.rot;
     return k;
   });
@@ -120,18 +123,18 @@ const measure = () => {
 // f runs 0 to 1 and the shader lets every grain crumble off A, fall like sand and settle into B from the bottom up.
 const stateAt = y => {
   const k0 = keys[0];
-  const s = { a: k0.shape, b: k0.shape, f: 0, dA: k0.dust, dB: k0.dust, dust: k0.dust, xA: k0.x0, xB: k0.x0, rA: 0, rB: 0, dim: k0.dim, bridge: -1, bridgeT: 0, label: k0.label, idx: 0 };
+  const s = { a: k0.shape, b: k0.shape, f: 0, dA: k0.dust, dB: k0.dust, dust: k0.dust, xA: k0.x0, xB: k0.x0, rA: 0, rB: 0, kA: 0, kB: 0, dim: k0.dim, bridge: -1, bridgeT: 0, label: k0.label, idx: 0 };
   for (let i = 0; i < keys.length; i++) {
     const k = keys[i], n = keys[i + 1];
     if (y <= k.he || !n) {
       const t = k.he > k.hs ? clamp((y - k.hs) / (k.he - k.hs)) : 0, x = lerp(k.x0, k.x1, t), r = k.rot * (t - .5);
-      Object.assign(s, { a: k.shape, b: k.shape, f: 0, dA: k.dust, dB: k.dust, dust: k.dust, xA: x, xB: x, rA: r, rB: r, dim: k.dim, label: k.label, idx: i });
+      Object.assign(s, { a: k.shape, b: k.shape, f: 0, dA: k.dust, dB: k.dust, dust: k.dust, xA: x, xB: x, rA: r, rB: r, dim: k.dim, label: k.label, idx: i, kA: i, kB: i });
       return s;
     }
     if (y < n.hs) {
       const f = clamp((y - k.he) / Math.max(1, n.hs - k.he));
       Object.assign(s, { a: k.shape, b: n.shape, f, dA: k.dust, dB: n.dust, dust: lerp(k.dust, n.dust, smooth(f)), xA: k.x1, xB: n.x0, rA: k.rot * .5, rB: -n.rot * .5,
-        dim: lerp(k.dim, n.dim, smooth(f)), label: f < .5 ? k.label : n.label, idx: f < .5 ? i : i + 1 });
+        dim: lerp(k.dim, n.dim, smooth(f)), label: f < .5 ? k.label : n.label, idx: f < .5 ? i : i + 1, kA: i, kB: i + 1 });
       if (i < bridges.length) { s.bridge = i; s.bridgeT = f; }
       return s;
     }
@@ -331,82 +334,35 @@ const scene = new THREE.Scene();
 const cam = new THREE.PerspectiveCamera(40, 1, .1, 100); cam.position.z = 8.5;
 let geo = null, uni = null, viewW = 1, viewH = 1, gScale = 1;
 
+let shapes = [], box = [], P = null, R1, RK, DU, F7, F17, F91;
 if (renderer) {
   renderer.setPixelRatio(dpr); renderer.setClearColor(0xf7f7f5, 1);
-  const shapes = [await logoShape(), laptopShape(), gearsShape(), bubbleShape(), globeShape(), barsArray(barScale, new Float32Array(N * 3)), towerShape()].map(byHeight);
+  shapes = [await logoShape(), laptopShape(), gearsShape(), bubbleShape(), globeShape(), barsArray(barScale, new Float32Array(N * 3)), towerShape()].map(byHeight);
+  box = shapes.map(a => { let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9; for (let i = 0; i < N; i++) { const x = a[i * 3], y = a[i * 3 + 1]; if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; } return { w: x1 - x0, h: y1 - y0, cy: (y0 + y1) / 2 }; });
   seed = 5;
+  R1 = new Float32Array(N); RK = new Float32Array(N); DU = new Float32Array(N * 3); F7 = new Float32Array(N); F17 = new Float32Array(N); F91 = new Float32Array(N);
+  for (let i = 0; i < N; i++) {
+    R1[i] = rnd(); RK[i] = i / N; DU[i * 3] = rnd() * 2 - 1; DU[i * 3 + 1] = rnd() * 2 - 1; DU[i * 3 + 2] = rnd() * 2 - 1;
+    F7[i] = rnd(); F17[i] = rnd(); F91[i] = rnd();
+  }
   geo = new THREE.BufferGeometry();
-  shapes.forEach((s, i) => geo.setAttribute('s' + i, new THREE.BufferAttribute(s, 3)));
-  geo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(N * 3), 3));
-  const r1 = new Float32Array(N), dust = new Float32Array(N * 3);
-  for (let i = 0; i < N; i++) { r1[i] = rnd(); dust[i * 3] = rnd() * 2 - 1; dust[i * 3 + 1] = rnd() * 2 - 1; dust[i * 3 + 2] = rnd() * 2 - 1; }
-  geo.setAttribute('rnd', new THREE.BufferAttribute(r1, 1));
-  const rk = new Float32Array(N); for (let i = 0; i < N; i++) rk[i] = i / N;
-  geo.setAttribute('rank', new THREE.BufferAttribute(rk, 1));
-  geo.setAttribute('dust', new THREE.BufferAttribute(dust, 3));
-  uni = {
-    uA: { value: 0 }, uB: { value: 0 }, uF: { value: 0 }, uDA: { value: 0 }, uDB: { value: 0 }, uSky: { value: 1 },
-    uMA: { value: new THREE.Matrix4() }, uMB: { value: new THREE.Matrix4() },
-    uView: { value: new THREE.Vector2(5, 3) }, uTime: { value: 0 }, uSize: { value: small ? 2.7 : 2.5 }, uDpr: { value: dpr },
-    uAlpha: { value: 1 }, uMouse: { value: new THREE.Vector2(99, 99) }
-  };
+  P = new Float32Array(N * 3);
+  geo.setAttribute('position', new THREE.BufferAttribute(P, 3).setUsage(THREE.DynamicDrawUsage));
+  geo.setAttribute('rnd', new THREE.BufferAttribute(R1, 1));
+  uni = { uSize: { value: small ? 2.3 : 2.5 }, uDpr: { value: dpr }, uAlpha: { value: 1 } };
   const mat = new THREE.ShaderMaterial({
     uniforms: uni, transparent: true, depthWrite: false, depthTest: false, blending: THREE.NormalBlending,
+    // the sand itself is moved on the CPU (see sandStep), so it looks the same on every phone and GPU
     vertexShader: `
-      attribute vec3 s0; attribute vec3 s1; attribute vec3 s2; attribute vec3 s3; attribute vec3 s4; attribute vec3 s5; attribute vec3 s6;
-      attribute float rnd; attribute float rank; attribute vec3 dust;
-      uniform float uA, uB, uF, uDA, uDB, uSky, uTime, uSize, uDpr; uniform vec2 uView, uMouse; uniform mat4 uMA, uMB;
+      attribute float rnd; uniform float uSize, uDpr;
       varying vec3 vCol; varying float vA;
-      vec3 sh(float i){ if(i<.5) return s0; if(i<1.5) return s1; if(i<2.5) return s2; if(i<3.5) return s3; if(i<4.5) return s4; if(i<5.5) return s5; return s6; }
-      // the resting place between sculptures: a low dune of sand along the bottom edge, with a thin trickle still falling
-      vec3 dune(){
-        float x = dust.x * uView.x * 1.04;
-        if (rnd > .93) {
-          float span = uView.y * 2. + 1.4;
-          float y = uView.y + .7 - mod(uTime * (.22 + fract(rnd * 37.) * .3) + (dust.y + 1.) * span, span);
-          return vec3(x + sin(uTime * .6 + rnd * 40.) * .06, y, 0.);
-        }
-        float h = .55 + .3 * sin(x * .8 + 1.3) + .18 * sin(x * 2.1 + .4);
-        return vec3(x, -uView.y + .04 + pow(rank, 1.6) * h * .95, dust.z * .25);
-      }
       void main(){
-        float top = uView.y + .8, bot = -uView.y - .8, span = top - bot;
-        vec3 pA = uSky > .5 ? vec3(dust.x * uView.x * 1.1, top, 0.) : uDA > .5 ? dune() : (uMA * vec4(sh(uA), 1.)).xyz;
-        vec3 pB = uDB > .5 ? dune() : (uMB * vec4(sh(uB), 1.)).xyz;
-        if (uSky > .5) pA = vec3(pB.x + (fract(rnd * 17.) - .5) * .3, top, 0.);
-        float nyB = clamp((pB.y + uView.y) / (2. * uView.y), 0., 1.);
-        // every grain gets its own short slot: the next shape is filled from its base upwards,
-        // so at any moment only a thin stream of grains is in the air and the old shape thins out grain by grain
-        float slot = clamp(rank * .9 + fract(rnd * 7.) * .1, 0., 1.);
-        float dur = .2;
-        float u = clamp((uF - slot * (1. - dur)) / dur, 0., 1.);
-        float fl = sin(u * 3.14159);
-        vec3 p = pA;
-        if (u > 0.) {
-          // sand only ever falls straight down. If the grain has to move sideways or upwards,
-          // it drops out of the bottom of the screen and rains back in from the top above its target.
-          float wrap = (pB.y > pA.y - .05 || abs(pB.x - pA.x) > .5) ? 1. : 0.;
-          float dOut = pA.y - bot, D = wrap > .5 ? dOut + (top - pB.y) : pA.y - pB.y;
-          float e = u * u * (3. - 2. * u);
-          float d = D * mix(e, u * u, .35);
-          d = min(d, D);
-          float y, x;
-          if (wrap > .5) { if (d < dOut) { y = pA.y - d; x = pA.x; } else { y = top - (d - dOut); x = pB.x; } }
-          else { y = pA.y - d; x = mix(pA.x, pB.x, e); }
-          x += fl * (fract(rnd * 91.) - .5) * .12;
-          p = vec3(x, y, mix(pA.z, pB.z, e) * (1. - fl));
-          if (u >= 1.) p = pB;
-        }
-        p += vec3(sin(uTime * .7 + rnd * 50.), cos(uTime * .6 + rnd * 40.), 0.) * .008;
-        vec2 d = p.xy - uMouse; float md = length(d);
-        p.xy += normalize(d + 1e-4) * smoothstep(1.3, 0., md) * .45 * (1. - fl);
-        vec4 mv = viewMatrix * vec4(p, 1.);
+        vec4 mv = viewMatrix * vec4(position, 1.);
         gl_Position = projectionMatrix * mv;
         gl_PointSize = min(uSize * (.6 + rnd * .8) * uDpr * (9. / -mv.z), 30. * uDpr);
-        // DOP colours: near-black ink, slate, and a few grains of the cool DOP blue
         float c = fract(rnd * 53.);
         vCol = c > .9 ? vec3(.36, .6, .74) : c > .7 ? vec3(.3, .34, .4) : vec3(.05, .063, .078);
-        vA = (.72 + rnd * .28) * smoothstep(-.8, -3.2, mv.z) * (1. + fl * .3);
+        vA = (.72 + rnd * .28) * smoothstep(-.8, -3.2, mv.z);
       }`,
     fragmentShader: `
       uniform float uAlpha; varying vec3 vCol; varying float vA;
@@ -420,13 +376,62 @@ if (renderer) {
   const pts = new THREE.Points(geo, mat); pts.frustumCulled = false; scene.add(pts);
 }
 
+// One frame of sand. f runs 0..1 between shape A and shape B. Grain i sits at the same relative height in every shape
+// (byHeight), and gets a short slot by that height: the bottom of A pours out first and lands as the base of B.
+// Sand only falls straight down; a grain that has to move sideways or up leaves through the bottom edge
+// and rains back in from the top, right above its target.
+const mA = new THREE.Matrix4(), mB = new THREE.Matrix4();
+const dune = (i, t, o) => {
+  const hw = viewW / 2, hh = viewH / 2, x = DU[i * 3] * hw * 1.04;
+  if (R1[i] > .93) {
+    const span = hh * 2 + 1.4;
+    o[0] = x + Math.sin(t * .6 + R1[i] * 40) * .06; o[1] = hh + .7 - (((t * (.22 + F17[i] * .3) + (DU[i * 3 + 1] + 1) * span) % span)); o[2] = 0; return;
+  }
+  const h = .55 + .3 * Math.sin(x * .8 + 1.3) + .18 * Math.sin(x * 2.1 + .4);
+  o[0] = x; o[1] = -hh + .04 + Math.pow(RK[i], 1.6) * h * .95; o[2] = DU[i * 3 + 2] * .25;
+};
+const xf = (S, e, i, o) => {
+  const x = S[i * 3], y = S[i * 3 + 1], z = S[i * 3 + 2];
+  o[0] = e[0] * x + e[4] * y + e[8] * z + e[12]; o[1] = e[1] * x + e[5] * y + e[9] * z + e[13]; o[2] = e[2] * x + e[6] * y + e[10] * z + e[14];
+};
+const pa = [0, 0, 0], pb = [0, 0, 0];
+function sandStep(o, t) {
+  const hh = viewH / 2, top = hh + .8, bot = -hh - .8, span = top - bot, dur = .2;
+  const SA = shapes[o.a], SB = shapes[o.b], eA = mA.elements, eB = mB.elements, F = o.f;
+  const mx = mouse.wx, my = mouse.wy;
+  for (let i = 0; i < N; i++) {
+    if (o.dB) dune(i, t, pb); else xf(SB, eB, i, pb);
+    const u = F <= 0 ? 0 : clamp((F - (RK[i] * .9 + F7[i] * .1) * (1 - dur)) / dur);
+    let x, y, z;
+    if (u >= 1) { x = pb[0]; y = pb[1]; z = pb[2]; }
+    else {
+      if (o.sky) { pa[0] = pb[0] + (F17[i] - .5) * .3; pa[1] = top; pa[2] = 0; }
+      else if (o.dA) dune(i, t, pa); else xf(SA, eA, i, pa);
+      if (u <= 0) { x = pa[0]; y = pa[1]; z = pa[2]; }
+      else {
+        const e = u * u * (3 - 2 * u), fl = Math.sin(u * Math.PI);
+        const wrap = pb[1] > pa[1] - .05 || Math.abs(pb[0] - pa[0]) > .5;
+        const dOut = pa[1] - bot, D = wrap ? dOut + (top - pb[1]) : pa[1] - pb[1];
+        const d = Math.min(D, D * (e * .65 + u * u * .35));
+        if (wrap) { if (d < dOut) { y = pa[1] - d; x = pa[0]; } else { y = top - (d - dOut); x = pb[0]; } }
+        else { y = pa[1] - d; x = pa[0] + (pb[0] - pa[0]) * e; }
+        x += fl * (F91[i] - .5) * .12;
+        z = (pa[2] + (pb[2] - pa[2]) * e) * (1 - fl);
+      }
+    }
+    const dx = x - mx, dy = y - my, md = Math.sqrt(dx * dx + dy * dy);
+    if (md < 1.3 && md > 1e-4) { const k = (1 - smooth(md / 1.3)) * .45 / md; x += dx * k; y += dy * k; }
+    P[i * 3] = x; P[i * 3 + 1] = y; P[i * 3 + 2] = z;
+  }
+  geo.attributes.position.needsUpdate = true;
+}
+
 const resize = () => {
   measure();
   if (!renderer) return;
   renderer.setSize(vw, vh, false);
   cam.aspect = vw / vh; cam.updateProjectionMatrix();
   viewH = 2 * Math.tan(THREE.MathUtils.degToRad(cam.fov / 2)) * cam.position.z; viewW = viewH * cam.aspect;
-  uni.uView.value.set(viewW / 2, viewH / 2);
   gScale = portrait ? Math.min(.9, viewW / 6.4) : Math.min(1.12, viewW / 10.5);
 };
 addEventListener('resize', resize);
@@ -441,14 +446,21 @@ if (document.readyState === 'complete') setTimeout(() => { loaded = true; }, 300
 setTimeout(() => { loaded = true; }, 6000);
 
 /* ================= main loop ================= */
-let sy = scrollY, curState = stateAt(sy), last = performance.now(), intro = reduce ? 1 : 0;
+let lastW = innerWidth, lastH = innerHeight, sy = scrollY, curState = stateAt(sy), last = performance.now(), intro = reduce ? 1 : 0;
 const cs = { rx: 0, ry: 0, dim: 1 };
 const _p = new THREE.Vector3(), _q = new THREE.Quaternion(), _e = new THREE.Euler(), _s = new THREE.Vector3();
-// world matrix of a sculpture: where it sits, how far it has turned, plus a slow idle sway and the mouse tilt
-const buildM = (m, x, rot, t) => {
-  _p.set(portrait ? 0 : x * viewW, portrait ? viewH * .2 : 0, 0);
+// world matrix of a sculpture: where it sits, how far it has turned, plus a slow idle sway and the mouse tilt.
+// On a phone it is centred in the free band above the text of its section and scaled to fit that band.
+const buildM = (m, k, shape, x, rot, t) => {
+  let sc = gScale, py = 0;
+  if (portrait && box[shape]) {
+    const navPx = 74, band = Math.max(40, k.band - navPx), b = box[shape];
+    sc = Math.min(viewW * .86 / b.w, (band / vh) * viewH * .9 / b.h, 1);
+    py = (.5 - (navPx + band / 2) / vh) * viewH - b.cy * sc;
+  }
+  _p.set(portrait ? 0 : x * viewW, py, 0);
   _e.set(.15 + Math.sin(t * .2) * .1 + cs.rx * .25, (reduce ? 0 : rot) + Math.sin(t * .25) * .12 + cs.ry * .4, Math.sin(t * .15) * .04);
-  _q.setFromEuler(_e); _s.setScalar(gScale);
+  _q.setFromEuler(_e); _s.setScalar(sc);
   return m.compose(_p, _q, _s);
 };
 const mouse = { x: 0, y: 0, wx: 99, wy: 99 };
@@ -473,26 +485,21 @@ function frame(now) {
   if (finePointer) { cur.x += (cur.tx - cur.x) * .2; cur.y += (cur.ty - cur.y) * .2; cursor.style.transform = `translate3d(${cur.x}px,${cur.y}px,0)`; }
 
   if (renderer) {
+    if (innerWidth !== lastW || innerHeight !== lastH) { lastW = innerWidth; lastH = innerHeight; resize(); }
     const s = curState;
     if (introT >= 0) intro = Math.min(1, intro + dt * (reduce ? 10 : .34));
     if (s.f > 0) intro = 1; // someone scrolled during the intro: skip it
-    if (barsDirty) { barsArray(barScale, geo.attributes.s5.array); geo.attributes.s5.needsUpdate = true; barsDirty = false; }
+    if (barsDirty) { barsArray(barScale, shapes[5]); barsDirty = false; }
     const kk = 1 - Math.pow(.02, dt), t = now / 1000;
     cs.rx += (mouse.y - cs.rx) * kk; cs.ry += (mouse.x - cs.ry) * kk;
-    buildM(uni.uMA.value, s.xA, s.rA, t); buildM(uni.uMB.value, s.xB, s.rB, t);
-    if (intro < 1) {
-      // first visit: the sand rains in from above and settles into the logo
-      uni.uSky.value = 1; uni.uB.value = s.a; uni.uDB.value = s.dA; uni.uMB.value.copy(uni.uMA.value);
-      uni.uF.value = introT < 0 ? 0 : intro;
-    } else {
-      uni.uSky.value = 0; uni.uA.value = s.a; uni.uB.value = s.b; uni.uDA.value = s.dA; uni.uDB.value = s.dB;
-      uni.uF.value = reduce ? (s.f < .5 ? 0 : 1) : s.f;
-      if (uni.uF.value >= 1) { uni.uA.value = s.b; uni.uDA.value = s.dB; uni.uMA.value.copy(uni.uMB.value); uni.uF.value = 0; }
-    }
-    uni.uTime.value = t;
+    const kA = keys[s.kA] || keys[0], kB = keys[s.kB] || keys[0];
+    buildM(mA, kA, s.a, s.xA, s.rA, t); buildM(mB, kB, s.b, s.xB, s.rB, t);
+    let o;
+    if (intro < 1) { mB.copy(mA); o = { a: s.a, b: s.a, dA: 0, dB: s.dA, sky: 1, f: introT < 0 ? 0 : intro }; }
+    else o = { a: s.a, b: s.b, dA: s.dA, dB: s.dB, sky: 0, f: reduce ? (s.f < .5 ? 0 : 1) : s.f };
+    sandStep(o, t);
     cs.dim += (s.dim * (portrait ? 1 - s.dust * .35 : 1) - cs.dim) * kk;
     uni.uAlpha.value = cs.dim;
-    uni.uMouse.value.set(mouse.wx, mouse.wy);
     renderer.render(scene, cam);
   }
   requestAnimationFrame(frame);
