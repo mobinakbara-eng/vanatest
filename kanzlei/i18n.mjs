@@ -13,6 +13,9 @@ export const LANGS = { en: { file: 'en.html' }, tr: { file: 'tr.html' } };
 export const STRINGS = [
   ['<html lang="de" class="no-js">', '<html lang="en" class="no-js">', '<html lang="tr" class="no-js">'],
   [SW_DE, SW_EN, SW_TR, 2],
+  ['<link rel="canonical" href="https://kanzlei-erkan.com/">\n  <meta property="og:url" content="https://kanzlei-erkan.com/">',
+   '<link rel="canonical" href="https://kanzlei-erkan.com/en.html">\n  <meta property="og:url" content="https://kanzlei-erkan.com/en.html">',
+   '<link rel="canonical" href="https://kanzlei-erkan.com/tr.html">\n  <meta property="og:url" content="https://kanzlei-erkan.com/tr.html">'],
   ['<title>Rechtsanwalt Ali Erkan · Strafrecht & Verkehrsrecht Berlin</title>',
    '<title>Ali Erkan, Lawyer in Berlin · Criminal & Traffic Law</title>',
    '<title>Avukat Ali Erkan · Berlin’de Ceza ve Trafik Hukuku</title>'],

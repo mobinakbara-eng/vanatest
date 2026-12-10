@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://kanzlei-erkan.com/sitemap.xml
