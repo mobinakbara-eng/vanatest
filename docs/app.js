@@ -100,6 +100,42 @@ const track = $('#track'), workSec = $('#projekte');
 const bridges = $$('.bridge');
 // projects and client logos run on their own as two endless belts, in opposite directions
 [[track, 1], [$('#logos'), 3]].forEach(([row, n]) => { const orig = [...row.children]; for (let r = 0; r < n; r++) orig.forEach(c => { const d = c.cloneNode(true); d.setAttribute('aria-hidden', 'true'); d.querySelectorAll('a').forEach(a => a.tabIndex = -1); if (d.tagName === 'A') d.tabIndex = -1; row.append(d); }); });
+// Project belt: drifts slowly on its own, and can be moved by hand with the arrow buttons or by dragging.
+// A card that was dragged does not open; a plain click opens the project website.
+{
+  const belt = $('#workBelt'), prevB = $('#prevP'), nextB = $('#nextP');
+  let pos = 0, target = null, last = 0, hold = 0, hover = false, drag = null, moved = false, visible = false;
+  const half = () => track.scrollWidth / 2;
+  const step = () => { const c = track.children[0]; return c ? c.getBoundingClientRect().width + parseFloat(getComputedStyle(c).marginRight) : 300; };
+  const speed = () => reduce ? 0 : half() / 55; // px per second, one full round in 55 s
+  const wrap = v => { const h = half(); return h ? ((v % h) + h) % h : 0; };
+  const go = dir => { target = (target ?? pos) + dir * step(); hold = performance.now() + 4000; };
+  prevB.addEventListener('click', () => go(-1));
+  nextB.addEventListener('click', () => go(1));
+  belt.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') hover = true; });
+  belt.addEventListener('pointerleave', () => { hover = false; });
+  track.addEventListener('pointerdown', e => { if (e.button) return; drag = { x: e.clientX, p: pos, id: e.pointerId }; moved = false; target = null; });
+  addEventListener('pointermove', e => {
+    if (!drag || e.pointerId !== drag.id) return;
+    const dx = e.clientX - drag.x;
+    if (!moved && Math.abs(dx) > 6) { moved = true; track.classList.add('drag'); try { track.setPointerCapture(drag.id); } catch (_) {} }
+    if (moved) pos = drag.p - dx;
+  });
+  const end = () => { if (!drag) return; drag = null; track.classList.remove('drag'); hold = performance.now() + 4000; };
+  addEventListener('pointerup', end); addEventListener('pointercancel', end);
+  track.addEventListener('click', e => { if (moved) { e.preventDefault(); e.stopPropagation(); moved = false; } }, true);
+  new IntersectionObserver(es => { visible = es[0].isIntersecting; }).observe(belt);
+  const tick = now => {
+    const dt = Math.min(.05, (now - (last || now)) / 1000); last = now;
+    if (visible) {
+      if (target !== null) { const d = target - pos; pos += d * Math.min(1, dt * 7); if (Math.abs(d) < .5) { pos = target; target = null; } }
+      else if (!drag && !hover && now > hold) pos += speed() * dt;
+      track.style.transform = `translate3d(${-wrap(pos)}px,0,0)`;
+    }
+    requestAnimationFrame(tick);
+  };
+  requestAnimationFrame(tick);
+}
 const flowLis = $$('#flow li'), chatMs = $$('#chat .m'), mq = $('#mq');
 const hudLabel = $('#hudLabel'), hudNum = $('#hudNum'), hudBar = $('#hudBar');
 let keys = [], docH = 1;
