@@ -6,6 +6,10 @@
 <title>DOP Berlin · Websites, Automatisierung, KI</title>
 <meta name="claude:search" content="Helle Agentur-Website für ein Berliner Studio für Webentwicklung und KI-Automatisierung. Schwarze Partikel-Skulpturen lösen sich beim Scrollen in Staub auf und formen das nächste Motiv; mit Ersparnis-Rechner, Projekt-Laufband und Kontaktformular.">
 <meta name="description" content="DOP ist ein Berliner Studio für Webentwicklung, n8n-Automatisierung und KI-Agenten.">
+<link rel="canonical" href="https://dop-agency.com/">
+<link rel="alternate" hreflang="de" href="https://dop-agency.com/">
+<link rel="alternate" hreflang="en" href="https://dop-agency.com/en/">
+<link rel="alternate" hreflang="x-default" href="https://dop-agency.com/">
 <link rel="icon" href="assets/dop-logo.svg" type="image/svg+xml">
 <link rel="preload" href="fonts/oswald.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/chakra-500.woff2" as="font" type="font/woff2" crossorigin>
@@ -25,14 +29,13 @@
 <header class="nav">
   <a class="brand" href="#top" aria-label="DOP Startseite"><img src="assets/dop-logo.svg" alt="DOP" width="58" height="28"></a>
   <nav class="links" aria-label="Hauptnavigation"><a href="#websites">Websites</a><a href="#automation">Automatisierung</a><a href="#ki">KI-Agenten</a><a href="#projekte">Projekte</a><a href="#rechner">Rechner</a></nav>
-  <a class="talk" href="#kontakt">Let’s talk</a>
-  <button class="menu" id="menu" type="button" aria-label="Menü öffnen" aria-expanded="false"><span></span><span></span></button>
+  <div class="nr"><a class="lang" href="/en/" hreflang="en" lang="en" aria-label="English version">EN</a><a class="talk" href="#kontakt">Kontakt</a>
+  <button class="menu" id="menu" type="button" aria-label="Menü öffnen" aria-expanded="false"><span></span><span></span></button></div>
 </header>
 <nav class="sheet" id="sheet" aria-label="Mobile Navigation">
   <a href="#websites"><small>01</small>Websites</a><a href="#automation"><small>02</small>Automatisierung</a><a href="#ki"><small>03</small>KI-Agenten</a><a href="#projekte"><small>04</small>Projekte</a><a href="#rechner"><small>05</small>Rechner</a><a href="#kontakt"><small>06</small>Kontakt</a>
 </nav>
 
-<div class="hud" aria-hidden="true"><span id="hudLabel">Intro</span><i><b id="hudBar"></b></i><span id="hudNum">00</span></div>
 <div class="bridges" aria-hidden="true">
   <p class="bridge" data-after="0">Wir verbinden <b>Design</b> und <b>Technologie</b>, damit Ihr Betrieb wächst.</p>
   <p class="bridge" data-after="1">Und dann arbeitet Ihre Website weiter. <b>Auch nachts.</b></p>
@@ -50,7 +53,6 @@
         <p class="lead fx">Wir bauen <b>Websites, die verkaufen</b>, und <b>Prozesse, die sich selbst erledigen</b>. An der Schnittstelle von Design, Technologie und KI.</p>
         <div class="ctas fx"><a class="btn" href="#kontakt">Erstgespräch buchen <span>→</span></a><a class="btn ghost" href="#rechner">Ersparnis berechnen</a></div>
       </div>
-      <div class="cue" aria-hidden="true"><i></i>Scrollen</div>
     </div>
   </section>
 
@@ -158,7 +160,7 @@
 
   <!-- 09 KONTAKT -->
   <section class="flowsec contact" id="kontakt" data-label="Kontakt" data-shape="6" data-x0="0" data-x1="0" data-rot="1.2" data-dim="0.7" data-mdim="0.32">
-    <div class="c-copy rv"><span class="idx">08 — Kontakt</span><h2>Let’s <span class="out">talk.</span></h2><p>Erzählen Sie uns, was Ihnen Zeit kostet. Im Erstgespräch finden wir heraus, wo eine Website oder Automatisierung den größten Unterschied macht. Unverbindlich.</p><a class="mail" id="mail-link" href="#"></a></div>
+    <div class="c-copy rv"><span class="idx">08 — Kontakt</span><h2>Sprechen <span class="out">wir.</span></h2><p>Erzählen Sie uns, was Ihnen Zeit kostet. Im Erstgespräch finden wir heraus, wo eine Website oder Automatisierung den größten Unterschied macht. Unverbindlich.</p><a class="mail" id="mail-link" href="#"></a></div>
     <form id="form" class="rv" novalidate>
       <label>Name<input id="f-name" name="name" autocomplete="name" required></label>
       <label>E-Mail<input id="f-mail" name="email" type="email" autocomplete="email" required></label>

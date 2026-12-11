@@ -39,6 +39,8 @@ html:not(.loading) .loader{opacity:0;visibility:hidden}
 .links a{opacity:.7;transition:opacity .3s}.links a:hover{opacity:1}
 .talk{font:600 14px var(--ui);padding:10px 20px;border:1px solid var(--ink);border-radius:99px;transition:background .3s,color .3s}.talk:hover{background:var(--ink);color:var(--bg)}
 .menu{display:none}
+.nr{display:flex;align-items:center;gap:14px}
+.lang{font:600 13px var(--ui);letter-spacing:.06em;padding:10px 4px;opacity:.7;transition:opacity .3s}.lang:hover{opacity:1}
 .sheet{position:fixed;inset:0;z-index:55;display:flex;flex-direction:column;justify-content:center;padding:0 var(--pad);background:rgba(247,247,245,.98);clip-path:circle(0 at calc(100% - 42px) 42px);transition:clip-path .8s cubic-bezier(.7,0,.2,1)}
 .sheet.open{clip-path:circle(150% at calc(100% - 42px) 42px)}
 .sheet a{display:flex;align-items:baseline;gap:16px;font:600 clamp(40px,11vw,72px)/1.12 var(--disp);text-transform:uppercase;transform:translateY(30px);opacity:0;transition:transform .6s,opacity .6s}
@@ -48,9 +50,8 @@ html:not(.loading) .loader{opacity:0;visibility:hidden}
 .sheet a:nth-child(even){color:transparent;-webkit-text-stroke:1.2px var(--ink)}
 
 /* HUD: chapter + progress */
-.hud{position:fixed;right:var(--pad);bottom:26px;z-index:40;display:flex;align-items:center;gap:12px;font:500 12px var(--ui);color:var(--mute);text-transform:uppercase;letter-spacing:.12em}
-.hud i{display:block;width:90px;height:1px;background:var(--line)}.hud b{display:block;height:100%;width:0;background:var(--gold)}
-.hud span:last-child{color:var(--ink)}
+
+
 
 /* bridge lines shown while particles are dust */
 .bridges{position:fixed;inset:0;z-index:3;pointer-events:none;display:grid;place-items:center}
@@ -60,8 +61,8 @@ html:not(.loading) .loader{opacity:0;visibility:hidden}
 /* type */
 .idx{display:block;font:500 13px var(--ui);color:var(--gold);letter-spacing:.08em;margin-bottom:20px}
 h1,h2{font-family:var(--disp);font-weight:700;text-transform:uppercase;letter-spacing:-.005em;line-height:.9}
-h1{font-size:clamp(58px,9.6vw,168px)}
-h2{font-size:clamp(50px,7.6vw,132px)}
+h1{font-size:min(clamp(58px,9.6vw,168px),12.5vh)}
+h2{font-size:min(clamp(50px,7.6vw,132px),11.5vh)}
 .out{color:transparent;-webkit-text-stroke:1.5px var(--ink)}
 .split .w{display:inline-block;white-space:nowrap}
 .split .c{display:inline-block;will-change:transform,opacity}
@@ -76,7 +77,7 @@ h2{font-size:clamp(50px,7.6vw,132px)}
 
 /* scenes: tall sections with a pinned stage */
 .scene{position:relative;height:260vh}
-.stage{position:sticky;top:0;height:100vh;height:var(--vh);overflow:hidden;display:flex;align-items:center;padding:0 var(--pad)}
+.stage{position:sticky;top:0;height:100vh;height:var(--vh);overflow:hidden;display:flex;align-items:center;padding:84px var(--pad) 32px}
 .txt{width:min(560px,44%);position:relative}
 .scene.right .txt{margin-left:auto}
 .hero .txt{width:min(760px,56%)}
@@ -89,8 +90,6 @@ h2{font-size:clamp(50px,7.6vw,132px)}
 .btn.ghost{background:rgba(247,247,245,.5);color:var(--ink);border-color:var(--line);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
 .btn.ghost:hover{border-color:var(--ink);background:rgba(247,247,245,.8)}
 .btn span{transition:transform .3s}.btn:hover span{transform:translateX(4px)}
-.cue{position:absolute;left:var(--pad);bottom:28px;display:flex;align-items:center;gap:12px;font:500 12px var(--ui);color:var(--mute);text-transform:uppercase;letter-spacing:.15em}
-.cue i{width:1px;height:46px;background:linear-gradient(var(--gold),transparent);animation:cue 2s infinite}
 @keyframes cue{0%{transform:scaleY(0);transform-origin:top}50%{transform:scaleY(1);transform-origin:top}51%{transform-origin:bottom}100%{transform:scaleY(0);transform-origin:bottom}}
 .tags{list-style:none;display:flex;flex-wrap:wrap;gap:8px;margin-top:28px}
 .tags li{font:500 13px var(--ui);padding:8px 14px;border:1px solid var(--line);border-radius:99px;background:rgba(247,247,245,.7)}
@@ -114,13 +113,14 @@ h2{font-size:clamp(50px,7.6vw,132px)}
 .cols4 p{color:var(--mute);font-size:15px;line-height:2}
 
 /* projects: horizontal track */
-.work .stage{flex-direction:column;align-items:stretch;justify-content:center;gap:34px;padding:90px 0 40px}
+.work .stage{flex-direction:column;align-items:stretch;justify-content:center;gap:clamp(14px,3vh,34px);padding:84px 0 28px}
+.work .stage>*{flex-shrink:0}
 .work-head{padding:0 var(--pad)}
 .belt{overflow:hidden;-webkit-mask-image:linear-gradient(90deg,transparent,#000 5%,#000 95%,transparent);mask-image:linear-gradient(90deg,transparent,#000 5%,#000 95%,transparent)}
 .track{display:flex;width:max-content;will-change:transform;touch-action:pan-y;cursor:grab}.track.drag{cursor:grabbing}.track img{-webkit-user-drag:none;user-select:none}
 .track>*{margin-right:28px}
 @keyframes belt{to{transform:translate3d(-50%,0,0)}}
-.card{position:relative;flex:none;width:min(560px,74vw);border-radius:18px;overflow:hidden;border:1px solid var(--line);background:#fff;transition:border-color .4s}
+.card{position:relative;flex:none;width:min(560px,74vw,max(250px,calc((var(--vh) - 380px) * 1.6)));border-radius:18px;overflow:hidden;border:1px solid var(--line);background:#fff;transition:border-color .4s}
 .card img{width:100%;height:auto;aspect-ratio:16/10;object-fit:cover;object-position:top;transition:transform 1s cubic-bezier(.2,.7,.1,1)}
 .card:hover{border-color:var(--gold)}.card:hover img{transform:scale(1.05)}
 .card div{position:absolute;left:14px;right:14px;bottom:14px;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 18px;border-radius:12px;background:rgba(255,255,255,.86);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
@@ -174,7 +174,7 @@ details p{padding:0 40px 26px 0;max-width:620px}
 
 /* contact */
 .contact{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(30px,5vw,80px);align-items:center;min-height:100vh}
-.contact h2{font-size:clamp(80px,13vw,220px)}
+.contact h2{font-size:min(clamp(80px,13vw,220px),19vh)}
 .c-copy p{max-width:440px;margin-top:26px}
 .mail{display:inline-block;margin-top:26px;font:600 clamp(22px,2.6vw,34px) var(--disp);border-bottom:1px solid var(--gold)}
 form{display:grid;gap:18px;padding:clamp(22px,3vw,36px);border:1px solid var(--line);border-radius:24px;background:rgba(255,255,255,.78);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
@@ -211,8 +211,7 @@ form .btn{justify-self:start}
   .menu[aria-expanded=true] span:first-child{transform:translateY(3.8px) rotate(45deg)}
   .menu[aria-expanded=true] span:last-child{transform:translateY(-3.8px) rotate(-45deg)}
   .nav{z-index:70}
-  .hud{display:none}
-  .scene{height:240vh}
+    .scene{height:240vh}
   .stage{align-items:center;padding:76px var(--pad) calc(48px + env(safe-area-inset-bottom,0px))}
   .scene .fx{filter:none}
   /* the canvas repaints every frame, so live blur behind cards costs a lot on phones: use solid panels instead */
@@ -227,8 +226,7 @@ form .btn{justify-self:start}
   .lead{font-size:16px!important}
   .ctas{margin-top:22px}.ctas .btn{flex:1 1 auto;padding:15px 18px}
   .idx{margin-bottom:12px}
-  .cue{display:none}
-  .flow{margin-top:16px}.flow li{padding:8px 0;font-size:14px}
+    .flow{margin-top:16px}.flow li{padding:8px 0;font-size:14px}
   .tags{margin-top:16px}
   .chat{margin-top:16px;padding:12px}.m{font-size:14px}
   .bridge{font-size:clamp(24px,7.4vw,34px)}
@@ -238,7 +236,7 @@ form .btn{justify-self:start}
   .cols4 h3{font-size:17px;padding-bottom:8px;margin-bottom:6px}.cols4 p{font-size:13.5px;line-height:1.75}
   .work .stage{padding:84px 0 60px;justify-content:center;gap:24px}
   .work .stage:before{display:none}
-  .card{width:74vw}.track>*{margin-right:16px}
+  .card{width:min(74vw,max(240px,calc((var(--vh) - 360px) * 1.6)))}.track>*{margin-right:16px}
   .card div{flex-direction:column;align-items:flex-start;gap:2px;padding:10px 14px}.card span{text-align:left;font-size:12px}
   .card.more{padding:24px}
   .logos img{height:22px;margin-right:40px}
@@ -266,3 +264,8 @@ form .btn{justify-self:start}
 .bn:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
 @media (hover:hover){.bn:hover{background:var(--ink);color:#fff;border-color:var(--ink)}}
 .card.more p .out{font-size:inherit;color:transparent;text-align:inherit}
+
+/* short landscape screens (small tablets, laptops): keep the step list compact so the text block fits under the nav */
+@media (max-height:700px) and (min-width:761px){.flow{margin-top:16px}.flow li{padding:6px 0;font-size:14px}}
+/* footer word mark always fits the screen width */
+.foot-big{font-size:min(19vw,360px)}

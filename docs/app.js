@@ -1,9 +1,21 @@
 // DOP · scroll-driven particle site
 // One smoothed scroll value drives everything: the pinned scenes, the text, the bridges and the particle sculptures.
 
-const CONTACT_EMAIL = 'kontakt@dop.example'; // change here, it updates everywhere
+const CONTACT_EMAIL = 'contact@dop-agency.com'; // change here, it updates everywhere
 
 const root = document.documentElement;
+const EN = root.lang === 'en';
+const T = EN ? {
+  menuClose: 'Close menu', menuOpen: 'Open menu', noName: 'Please enter your name.', badMail: 'Please check the email address, for example name@company.com.',
+  thanks: 'Thank you! Your request has arrived.', sending: 'Sending …', thanks24: 'Thank you! Your request has arrived. We will get back to you within 24 hours.',
+  fail: m => `Sending did not work. Your email program opens with the message ready. If not, write to us at ${m}.`, subject: 'Request via DOP – ', open: 'open',
+  lName: 'Name', lMail: 'Email', lTopic: 'Topic', locale: 'en-GB', hrs: ' hrs', back: ' hours your team gets back', in5: 'In 5 years: ',
+} : {
+  menuClose: 'Menü schließen', menuOpen: 'Menü öffnen', noName: 'Bitte tragen Sie Ihren Namen ein.', badMail: 'Bitte prüfen Sie die E-Mail-Adresse, zum Beispiel name@firma.de.',
+  thanks: 'Danke! Ihre Anfrage ist angekommen.', sending: 'Wird gesendet …', thanks24: 'Danke! Ihre Anfrage ist angekommen. Wir melden uns innerhalb von 24 Stunden.',
+  fail: m => `Das Senden hat nicht geklappt. Ihr E-Mail-Programm öffnet sich mit der fertigen Nachricht. Falls nicht, schreiben Sie uns an ${m}.`, subject: 'Anfrage über DOP – ', open: 'offen',
+  lName: 'Name', lMail: 'E-Mail', lTopic: 'Thema', locale: 'de-DE', hrs: ' Std.', back: ' Stunden, die Ihr Team zurückbekommt', in5: 'In 5 Jahren: ',
+};
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const finePointer = matchMedia('(hover: hover) and (pointer: fine)').matches;
 const $ = s => document.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -35,7 +47,7 @@ $$('.split').forEach(el => {
 /* ================= small UI ================= */
 const mail = $('#mail-link'); mail.textContent = CONTACT_EMAIL; mail.href = 'mailto:' + CONTACT_EMAIL;
 const menu = $('#menu'), sheet = $('#sheet');
-const setMenu = open => { menu.setAttribute('aria-expanded', open); menu.setAttribute('aria-label', open ? 'Menü schließen' : 'Menü öffnen'); sheet.classList.toggle('open', open); };
+const setMenu = open => { menu.setAttribute('aria-expanded', open); menu.setAttribute('aria-label', open ? T.menuClose : T.menuOpen); sheet.classList.toggle('open', open); };
 menu.addEventListener('click', () => setMenu(menu.getAttribute('aria-expanded') !== 'true'));
 sheet.addEventListener('click', e => { if (e.target.closest('a')) setMenu(false); });
 addEventListener('keydown', e => { if (e.key === 'Escape') setMenu(false); });
@@ -57,35 +69,35 @@ const form = $('#form'), err = $('#err'), ok = $('#ok'), fName = $('#f-name'), f
 form.addEventListener('submit', async e => {
   e.preventDefault();
   if (sendBtn.disabled) return;
-  if (!fName.value.trim()) { err.textContent = 'Bitte tragen Sie Ihren Namen ein.'; fName.focus(); return; }
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(fMail.value.trim())) { err.textContent = 'Bitte prüfen Sie die E-Mail-Adresse, zum Beispiel name@firma.de.'; fMail.focus(); return; }
-  const d = new FormData(form), topics = d.getAll('thema'), themen = topics.join(', ') || 'offen';
-  if ((d.get('website') || '').trim()) { form.reset(); ok.style.display = 'block'; ok.textContent = 'Danke! Ihre Anfrage ist angekommen.'; return; }
-  const row = { name: d.get('name').trim().slice(0, 120), email: d.get('email').trim().slice(0, 200), topics, message: (d.get('nachricht') || '').trim().slice(0, 4000) || null, source: location.hostname || 'dop-agency.com' };
-  sendBtn.disabled = true; err.textContent = ''; ok.style.display = 'block'; ok.textContent = 'Wird gesendet …';
+  if (!fName.value.trim()) { err.textContent = T.noName; fName.focus(); return; }
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(fMail.value.trim())) { err.textContent = T.badMail; fMail.focus(); return; }
+  const d = new FormData(form), topics = d.getAll('thema'), themen = topics.join(', ') || T.open;
+  if ((d.get('website') || '').trim()) { form.reset(); ok.style.display = 'block'; ok.textContent = T.thanks; return; }
+  const row = { name: d.get('name').trim().slice(0, 120), email: d.get('email').trim().slice(0, 200), topics, message: (d.get('nachricht') || '').trim().slice(0, 4000) || null, source: (location.hostname || 'dop-agency.com') + (EN ? '/en' : '') };
+  sendBtn.disabled = true; err.textContent = ''; ok.style.display = 'block'; ok.textContent = T.sending;
   try {
     const r = await fetch(SB_URL + '/rest/v1/contact_messages', { method: 'POST', headers: { apikey: SB_KEY, 'Content-Type': 'application/json', Prefer: 'return=minimal' }, body: JSON.stringify(row) });
     if (!r.ok) throw new Error(r.status);
     form.reset();
-    ok.textContent = 'Danke! Ihre Anfrage ist angekommen. Wir melden uns innerhalb von 24 Stunden.';
+    ok.textContent = T.thanks24;
   } catch (x) {
-    const body = `Name: ${row.name}\nE-Mail: ${row.email}\nThema: ${themen}\n\n${row.message || ''}`;
-    ok.textContent = `Das Senden hat nicht geklappt. Ihr E-Mail-Programm öffnet sich mit der fertigen Nachricht. Falls nicht, schreiben Sie uns an ${CONTACT_EMAIL}.`;
-    location.href = `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent('Anfrage über DOP – ' + themen)}&body=${encodeURIComponent(body)}`;
+    const body = `${T.lName}: ${row.name}\n${T.lMail}: ${row.email}\n${T.lTopic}: ${themen}\n\n${row.message || ''}`;
+    ok.textContent = T.fail(CONTACT_EMAIL);
+    location.href = `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(T.subject + themen)}&body=${encodeURIComponent(body)}`;
   } finally { sendBtn.disabled = false; }
 });
 
 /* ================= calculator ================= */
 const hIn = $('#h'), rIn = $('#r');
-const eur = n => Math.round(n).toLocaleString('de-DE') + ' €';
+const eur = n => Math.round(n).toLocaleString(T.locale) + ' €';
 let barScale = .45, barsDirty = true;
 const calc = () => {
   const hours = +hIn.value * 48, year = hours * +rIn.value;
-  $('#hOut').textContent = hIn.value + ' Std.';
+  $('#hOut').textContent = hIn.value + T.hrs;
   $('#rOut').textContent = eur(+rIn.value);
   $('#yOut').textContent = eur(year);
-  $('#tOut').textContent = hours.toLocaleString('de-DE') + ' Stunden, die Ihr Team zurückbekommt';
-  $('#fOut').textContent = 'In 5 Jahren: ' + eur(year * 5);
+  $('#tOut').textContent = hours.toLocaleString(T.locale) + T.back;
+  $('#fOut').textContent = T.in5 + eur(year * 5);
   [hIn, rIn].forEach(i => i.style.setProperty('--p', ((i.value - i.min) / (i.max - i.min) * 100) + '%'));
   barScale = clamp(Math.sqrt(year / 60000), .22, 1); barsDirty = true;
 };
@@ -137,7 +149,6 @@ const bridges = $$('.bridge');
   requestAnimationFrame(tick);
 }
 const flowLis = $$('#flow li'), chatMs = $$('#chat .m'), mq = $('#mq');
-const hudLabel = $('#hudLabel'), hudNum = $('#hudNum'), hudBar = $('#hudBar');
 let keys = [], docH = 1;
 
 const measure = () => {
@@ -232,9 +243,6 @@ const updateText = (y, now) => {
     br.style.transform = `translate3d(0,${(1 - o) * 20}px,0) scale(${.96 + o * .04})`;
     br.style.filter = blur && o < 1 ? `blur(${(1 - o) * 10}px)` : 'none';
   });
-  if (hudLabel._v !== s.label) hudLabel.textContent = hudLabel._v = s.label;
-  const num = String(s.idx + 1).padStart(2, '0'); if (hudNum._v !== num) hudNum.textContent = hudNum._v = num;
-  const pw = (clamp(y / docH) * 100).toFixed(1) + '%'; if (hudBar._v !== pw) hudBar.style.width = hudBar._v = pw;
 };
 
 /* ================= particles ================= */

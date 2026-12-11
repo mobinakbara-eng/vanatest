@@ -47,13 +47,23 @@ js = run(f'{SRC}/app.js', '--minify', '--format=esm', '--target=es2022', '--load
 open(f'{OUT}/app.js', 'w').write(js)
 ver['app.js'] = h8(js.encode())
 
-html = open(f'{SRC}/index.html').read()
-html = versioned(html)
-html = html.replace('<link rel="stylesheet" href="style.css">', f'<style>{css}</style>')
-html = html.replace('href="app.js"', f'href="app.js?v={ver["app.js"]}"').replace('src="app.js"', f'src="app.js?v={ver["app.js"]}"')
-html = re.sub(r'>\s+<', '><', html)          # drop whitespace between tags
-html = re.sub(r'<!--(?!\[).*?-->', '', html, flags=re.S)
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import i18n_en
+
+def page(html):
+    html = versioned(html)
+    html = html.replace('<link rel="stylesheet" href="style.css">', f'<style>{css}</style>')
+    html = html.replace('href="app.js"', f'href="app.js?v={ver["app.js"]}"').replace('src="app.js"', f'src="app.js?v={ver["app.js"]}"')
+    html = re.sub(r'>\s+<', '><', html)          # drop whitespace between tags
+    return re.sub(r'<!--(?!\[).*?-->', '', html, flags=re.S)
+
+de_src = open(f'{SRC}/index.html').read()
+html = page(de_src)
 open(f'{OUT}/index.html', 'w').write(html)
+os.makedirs(f'{OUT}/en')                      # English page: same build, translated, paths from the site root
+open(f'{OUT}/en/index.html', 'w').write(i18n_en.absolute_paths(page(i18n_en.translate(de_src))))
+for f in ('impressum.html', 'datenschutz.html'):   # legal pages (German), standalone
+    open(f'{OUT}/{f}', 'w').write(re.sub(r'>\s+<', '><', open(f'{SRC}/{f}').read()))
 
 preloads = re.findall(r'<link rel="(preload|modulepreload)" href="([^"]+)"([^>]*)>', html)
 link_hdr = ', '.join(
@@ -96,8 +106,9 @@ export default {
     if (url.hostname.startsWith('www.')) { url.hostname = url.hostname.slice(4); return Response.redirect(url.toString(), 301); }
     if (req.method !== 'GET' && req.method !== 'HEAD') return new Response('Method not allowed', { status: 405, headers: { allow: 'GET, HEAD' } });
     let p = decodeURIComponent(url.pathname); if (p.endsWith('/')) p += 'index.html';
+    if (p === '/en') { url.pathname = '/en/'; return Response.redirect(url.toString(), 301); }
     let f = F[p], status = 200;
-    if (!f) { if (/\\.[a-z0-9]+$/i.test(p)) return new Response('Not found', { status: 404, headers: SEC }); p = '/index.html'; f = F[p]; }
+    if (!f) { if (/\\.[a-z0-9]+$/i.test(p)) return new Response('Not found', { status: 404, headers: SEC }); p = p.startsWith('/en/') ? '/en/index.html' : '/index.html'; f = F[p]; }
     const html = p.endsWith('.html');
     const h = new Headers(SEC);
     h.set('content-type', f.t);
