@@ -94,9 +94,9 @@ MT = {'.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.
       '.svg': 'image/svg+xml', '.webp': 'image/webp', '.woff2': 'font/woff2', '.png': 'image/png', '.jpg': 'image/jpeg',
       '.txt': 'text/plain; charset=utf-8', '.xml': 'application/xml'}
 TEXT = ('.html', '.css', '.js', '.svg', '.txt', '.xml')
-# Content-Security-Policy: everything from this site, the form may talk to Supabase, nothing may frame the page
+# Content-Security-Policy: everything from this site (the form posts to /api/contact on this site), nothing may frame the page
 CSP = ("default-src 'none'; script-src 'self'; style-src 'self' %s; img-src 'self' data:; font-src 'self'; "
-       "connect-src 'self' https://jlonnylkrwrhpqihcxuu.supabase.co; manifest-src 'self'; base-uri 'none'; form-action 'self' mailto:; "
+       "connect-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'self' mailto:; "
        "frame-ancestors 'none'; object-src 'none'; worker-src 'none'; require-trusted-types-for 'script'; trusted-types 'none'; upgrade-insecure-requests")
 files, total = {}, {'raw': 0, 'br': 0}
 for dp, _, fs in os.walk(OUT):
@@ -135,8 +135,9 @@ const SEC = {
   'cross-origin-resource-policy': 'same-origin',
   'x-permitted-cross-domain-policies': 'none',
 };
+/*CONTACT*/
 export default {
-  async fetch(req) {
+  async fetch(req, env) {
     const url = new URL(req.url);
     if (url.hostname.startsWith('mta-sts.')) {   // MTA-STS (RFC 8461): mail to this domain must arrive over TLS at the Cloudflare MX hosts
       if (url.pathname !== '/.well-known/mta-sts.txt') return new Response('Not found', { status: 404, headers: SEC });
@@ -144,6 +145,7 @@ export default {
     }
     const go = to => new Response(null, { status: 301, headers: { ...SEC, location: to } });
     if (url.hostname.startsWith('www.')) { url.hostname = url.hostname.slice(4); return go(url.toString()); }
+    if (url.pathname === '/api/contact') return contact(req, env, url);
     if (req.method !== 'GET' && req.method !== 'HEAD') return new Response('Method not allowed', { status: 405, headers: { ...SEC, allow: 'GET, HEAD' } });
     let p; try { p = decodeURIComponent(url.pathname); } catch { return new Response('Bad request', { status: 400, headers: SEC }); }
     if (p.endsWith('/')) p += 'index.html';
@@ -169,6 +171,48 @@ export default {
   },
 };
 ''' % (json.dumps(files, separators=(',', ':')), json.dumps(link_hdr))
+CONTACT_JS = r'''// Contact form (SECURITY.md 3): same-origin JSON POST -> validated -> stored in Supabase (RLS + rate limit there)
+// -> notification mail through Cloudflare Email Routing (binding MAIL, recipient in secret NOTIFY_TO, never in the repo)
+const SB_URL = 'https://jlonnylkrwrhpqihcxuu.supabase.co', SB_KEY = 'sb_publishable_w3HJcvf3XMi2Y2J0mMFu5A_QapvaL2G';
+const MAIL_RE = /^[^\s@<>"',;]+@[^\s@<>"',;]+\.[^\s@<>"',;]+$/;
+const b64 = s => { const u = new TextEncoder().encode(s); let t = ''; for (let i = 0; i < u.length; i += 0x8000) t += String.fromCharCode(...u.subarray(i, i + 0x8000)); return btoa(t); };
+const oneLine = s => String(s).replace(/[\r\n\t\0]+/g, ' ').trim();
+async function contact(req, env, url) {
+  const j = (o, status) => new Response(JSON.stringify(o), { status, headers: { ...SEC, 'content-type': 'application/json', 'cache-control': 'no-store' } });
+  if (req.method !== 'POST') return new Response('Method not allowed', { status: 405, headers: { ...SEC, allow: 'POST' } });
+  if (req.headers.get('origin') !== url.origin) return j({ ok: false }, 403);
+  if (!(req.headers.get('content-type') || '').startsWith('application/json')) return j({ ok: false }, 415);
+  const raw = await req.text();
+  if (raw.length > 12000) return j({ ok: false }, 413);
+  let d; try { d = JSON.parse(raw); } catch { return j({ ok: false }, 400); }
+  if (!d || typeof d !== 'object') return j({ ok: false }, 400);
+  if (typeof d.website === 'string' && d.website.trim()) return j({ ok: true }, 200);     // honeypot: pretend success
+  const str = (v, max) => typeof v === 'string' ? v.trim().slice(0, max) : '';
+  const name = oneLine(str(d.name, 120)), email = str(d.email, 200), message = str(d.message, 4000) || null;
+  const topics = Array.isArray(d.topics) ? d.topics.filter(t => typeof t === 'string').slice(0, 6).map(t => oneLine(t.slice(0, 60))) : [];
+  const source = oneLine(str(d.source, 100)) || url.hostname;
+  if (!name || !MAIL_RE.test(email)) return j({ ok: false }, 400);
+  const row = { name, email, topics, message, source };
+  let r;
+  try {
+    r = await fetch(SB_URL + '/rest/v1/contact_messages', { method: 'POST', headers: { apikey: SB_KEY, 'content-type': 'application/json', prefer: 'return=minimal' }, body: JSON.stringify(row) });
+  } catch { return j({ ok: false }, 502); }
+  if (!r.ok) return j({ ok: false }, r.status === 400 || r.status === 429 ? 429 : 502);  // 400 = rate limit / check failed in the database
+  if (env && env.MAIL && env.NOTIFY_TO) {
+    try {
+      const { EmailMessage } = await import('cloudflare:email');
+      const from = 'formular@dop-agency.com', subj = 'Neue Anfrage: ' + name + (topics.length ? ' (' + topics.join(', ') + ')' : '');
+      const text = 'Name: ' + name + '\nE-Mail: ' + email + '\nThemen: ' + (topics.join(', ') || '-') + '\nSeite: ' + source + '\n\n' + (message || '') + '\n\n-- \nGespeichert in Supabase (contact_messages). Antworten: einfach auf diese Mail antworten.\n';
+      const mime = ['From: DOP Website <' + from + '>', 'To: <' + env.NOTIFY_TO + '>', 'Reply-To: ' + '<' + email + '>',
+        'Subject: =?UTF-8?B?' + b64(subj) + '?=', 'Date: ' + new Date().toUTCString(), 'Message-ID: <' + crypto.randomUUID() + '@dop-agency.com>',
+        'MIME-Version: 1.0', 'Content-Type: text/plain; charset=utf-8', 'Content-Transfer-Encoding: base64', '', b64(text).replace(/.{76}/g, '$&\r\n')].join('\r\n');
+      await env.MAIL.send(new EmailMessage(from, env.NOTIFY_TO, mime));
+    } catch (e) { console.error('notify mail failed', String(e)); }   // the request is stored anyway
+  }
+  return j({ ok: true }, 200);
+}
+'''
+worker = worker.replace('/*CONTACT*/', CONTACT_JS, 1)
 open(f'{S}/worker.mjs', 'w').write(worker)
 # security gate (SECURITY.md): a build that breaks a security rule must not be deployed
 if subprocess.run(['node', os.path.join(os.path.dirname(os.path.abspath(__file__)), 'security_check.mjs'), f'{S}/worker.mjs', f'{SRC}/app.js']).returncode:

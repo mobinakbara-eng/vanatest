@@ -62,8 +62,7 @@ if (!reduce && 'IntersectionObserver' in window) {
   $$('.rv').forEach((el, i) => { el.style.transitionDelay = (i % 4) * 90 + 'ms'; io.observe(el); });
 } else $$('.rv').forEach(el => el.classList.add('in'));
 
-// form: saves the request in Supabase; falls back to the mail program if that fails
-const SB_URL = 'https://jlonnylkrwrhpqihcxuu.supabase.co', SB_KEY = 'sb_publishable_w3HJcvf3XMi2Y2J0mMFu5A_QapvaL2G';
+// form: posts to /api/contact on this site (stored in Supabase + mail to us); falls back to the mail program if that fails
 const form = $('#form'), err = $('#err'), ok = $('#ok'), fName = $('#f-name'), fMail = $('#f-mail'), sendBtn = form.querySelector('button[type=submit]');
 [fName, fMail].forEach(i => i.addEventListener('input', () => { err.textContent = ''; }));
 form.addEventListener('submit', async e => {
@@ -76,7 +75,7 @@ form.addEventListener('submit', async e => {
   const row = { name: d.get('name').trim().slice(0, 120), email: d.get('email').trim().slice(0, 200), topics, message: (d.get('nachricht') || '').trim().slice(0, 4000) || null, source: (location.hostname || 'dop-agency.com') + (EN ? '/en' : '') };
   sendBtn.disabled = true; err.textContent = ''; ok.style.display = 'block'; ok.textContent = T.sending;
   try {
-    const r = await fetch(SB_URL + '/rest/v1/contact_messages', { method: 'POST', headers: { apikey: SB_KEY, 'Content-Type': 'application/json', Prefer: 'return=minimal' }, body: JSON.stringify(row) });
+    const r = await fetch('/api/contact', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(row) });
     if (!r.ok) throw new Error(r.status);
     form.reset();
     ok.textContent = T.thanks24;

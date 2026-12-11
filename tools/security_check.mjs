@@ -7,7 +7,7 @@ import { pathToFileURL } from 'node:url';
 const [workerPath, appPath] = process.argv.slice(2);
 const w = (await import(pathToFileURL(workerPath).href + '?' + Date.now())).default;
 const SITE = 'https://dop-agency.com';
-const ALLOWED_CONNECT = ['https://jlonnylkrwrhpqihcxuu.supabase.co'];
+const ALLOWED_CONNECT = [];   // the page talks only to its own origin (form -> /api/contact)
 const fails = [];
 const fail = (where, msg) => fails.push(`${where}: ${msg}`);
 const get = (u, init) => w.fetch(new Request(u, init));
@@ -95,6 +95,16 @@ const expect = async (label, req, status, extra) => {
 };
 await expect('POST /', new Request(SITE + '/', { method: 'POST', body: 'x' }), 405);
 await expect('DELETE /', new Request(SITE + '/', { method: 'DELETE' }), 405);
+const api = (body, headers) => new Request(SITE + '/api/contact', { method: 'POST', body, headers: { 'content-type': 'application/json', origin: SITE, ...headers } });
+await expect('GET /api/contact', new Request(SITE + '/api/contact'), 405);
+await expect('api: foreign origin', api('{}', { origin: 'https://evil.example' }), 403);
+await expect('api: no origin', new Request(SITE + '/api/contact', { method: 'POST', body: '{}', headers: { 'content-type': 'application/json' } }), 403);
+await expect('api: wrong type', api('{}', { 'content-type': 'text/plain' }), 415);
+await expect('api: too big', api('{"m":"' + 'x'.repeat(13000) + '"}'), 413);
+await expect('api: bad json', api('{nope'), 400);
+await expect('api: missing name', api(JSON.stringify({ email: 'a@b.de' })), 400);
+await expect('api: header injection mail', api(JSON.stringify({ name: 'x', email: 'a@b.de\r\nBcc: c@d.de' })), 400);
+await expect('api: honeypot', api(JSON.stringify({ name: 'x', email: 'a@b.de', website: 'spam' })), 200);
 await expect('bad %-encoding', new Request(SITE + '/%E0%A4%A'), 400);
 await expect('missing file', new Request(SITE + '/wp-login.php'), 404);
 await expect('missing page', new Request(SITE + '/gibt-es-nicht'), 404, async r => { const t = await r.clone().text(); checkCsp('404 page', r.headers.get('content-security-policy'), t); checkHtml('404 page', t); });

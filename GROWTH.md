@@ -97,11 +97,13 @@ Orders:
 git fetch origin claude/kind-dijkstra-g9uzbp && git checkout claude/kind-dijkstra-g9uzbp   # latest state of the site
 python3 tools/build_worker.py docs /tmp/dop-build                                         # must print "security check passed"
 # deploy (Cloudflare credentials are injected by the environment's proxy):
-cd /tmp/dop-build && printf '{"main_module":"worker.mjs","compatibility_date":"2026-12-01"}' > wmeta.json && \
+cp tools/worker-metadata.json /tmp/dop-build/wmeta.json && cd /tmp/dop-build && \
 curl -s -X PUT -H "Authorization: Bearer proxy-injected" \
   "https://api.cloudflare.com/client/v4/accounts/7c999ab495ee1da3ae7b4d3fce3e22e1/workers/scripts/dop-site" \
   -F "metadata=@wmeta.json;type=application/json" -F "worker.mjs=@worker.mjs;filename=worker.mjs;type=application/javascript+module"
 ```
+
+- **Always deploy with `tools/worker-metadata.json`.** It keeps the mail binding and the `NOTIFY_TO` secret that the contact form needs. Without it, the form stops sending notification emails.
 
 - **New landing page:** add a file `docs/pages/<slug>.html`; its format is described in the header of `tools/pages.py`. It automatically gets the layout, JSON-LD, the sitemap entry and footer links. Also link it from the home page footer (`.foot-links` in `docs/index.html`).
 - **Quality bar:**

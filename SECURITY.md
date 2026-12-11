@@ -34,7 +34,7 @@ Reporting a security problem: contact@dop-agency.com (see `/.well-known/security
 
 | Header | Value |
 |---|---|
-| Content-Security-Policy | `default-src 'none'; script-src 'self'; style-src 'self' <hashes>; img-src 'self' data:; font-src 'self'; connect-src 'self' <supabase>; base-uri 'none'; form-action 'self' mailto:; frame-ancestors 'none'; object-src 'none'; worker-src 'none'; require-trusted-types-for 'script'; trusted-types 'none'; upgrade-insecure-requests` |
+| Content-Security-Policy | `default-src 'none'; script-src 'self'; style-src 'self' <hashes>; img-src 'self' data:; font-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'self' mailto:; frame-ancestors 'none'; object-src 'none'; worker-src 'none'; require-trusted-types-for 'script'; trusted-types 'none'; upgrade-insecure-requests` |
 | Strict-Transport-Security | `max-age=63072000; includeSubDomains; preload` |
 | X-Frame-Options | `DENY` |
 | X-Content-Type-Options | `nosniff` |
@@ -48,6 +48,13 @@ Worker behaviour:
 - Malformed URLs get 400. Unknown files get 404. These error responses still carry the security headers and the CSP; the 404 body is `/404.html` (noindex, no ETag).
 - `/slug` redirects with 301 to `/slug/` when `/slug/index.html` exists; `/en` goes to `/en/`.
 - `www.` redirects with 301 to the domain without `www`.
+- **Contact form API `/api/contact`** (the only place that accepts POST):
+  - It requires same-origin `Origin`, `application/json` and ≤ 12 KB. It validates all fields and refuses CR/LF in mail headers.
+  - The honeypot returns a fake success.
+  - The worker stores the request in Supabase with the publishable key; RLS and the rate-limit trigger still apply.
+  - Then it sends a notification email through the Cloudflare `send_email` binding `MAIL` to the secret `NOTIFY_TO`. That address is never in the repository.
+  - Deploy only with `tools/worker-metadata.json`, which keeps the binding and the secret.
+  - The page itself talks to no other host: CSP `connect-src 'self'`.
 - `mta-sts.dop-agency.com` serves only the MTA-STS policy.
 - **Renew `security.txt` before it expires.** Its `Expires:` date is set in build_worker.py. The check fails 30 days before that date.
 
