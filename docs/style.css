@@ -265,3 +265,4 @@ form .btn{justify-self:start}
 .bn{width:48px;height:48px;border-radius:50%;border:1px solid var(--line);background:rgba(255,255,255,.9);color:var(--ink);font:600 18px var(--ui);cursor:pointer;transition:background .3s,color .3s,border-color .3s}
 .bn:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
 @media (hover:hover){.bn:hover{background:var(--ink);color:#fff;border-color:var(--ink)}}
+.card.more p .out{font-size:inherit;color:transparent;text-align:inherit}
