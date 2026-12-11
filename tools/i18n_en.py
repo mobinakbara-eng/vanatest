@@ -128,8 +128,8 @@ PAIRS = [
     ('<span>KI-Agent</span>', '<span>AI agent</span>'),
     ('<label>Nachricht<textarea name="nachricht" rows="3" placeholder="Wir beantworten jeden Tag 40 gleiche Anfragen per Hand."></textarea></label>',
      '<label>Message<textarea name="nachricht" rows="3" placeholder="Every day we answer the same 40 enquiries by hand."></textarea></label>'),
-    ('Mit dem Absenden speichern wir Ihre Angaben, um Ihre Anfrage zu beantworten. Keine Weitergabe, kein Newsletter.',
-     'When you send this, we store your details to answer your request. No sharing, no newsletter.'),
+    ('Mit dem Absenden speichern wir Ihre Angaben, um Ihre Anfrage zu beantworten. Keine Weitergabe, kein Newsletter. Mehr dazu im <a href="datenschutz.html">Datenschutz</a>.',
+     'When you send this, we store your details to answer your request. No sharing, no newsletter. Details in our <a href="/datenschutz.html" hreflang="de">privacy policy</a> (German).'),
     ('Anfrage senden <span>→</span>', 'Send request <span>→</span>'),
     # footer
     ('aria-label="Rechtliches"><a href="impressum.html">Impressum</a><a href="datenschutz.html">Datenschutz</a>',

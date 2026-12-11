@@ -269,3 +269,5 @@ form .btn{justify-self:start}
 @media (max-height:700px) and (min-width:761px){.flow{margin-top:16px}.flow li{padding:6px 0;font-size:14px}}
 /* footer word mark always fits the screen width */
 .foot-big{font-size:min(19vw,360px)}
+
+.note a{text-decoration:underline}
