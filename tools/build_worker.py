@@ -1,0 +1,121 @@
+#!/usr/bin/env python3
+"""Build the DOP site for production and pack it into one Cloudflare Worker.
+
+Steps (following web.dev / Chrome / Cloudflare guidance):
+  * minify JS and CSS (esbuild), inline the CSS into the HTML (saves a round trip before first paint)
+  * subset fonts were made beforehand into build/*.woff2
+  * every asset URL gets ?v=<content hash>, so the Worker can mark it immutable for a year
+  * text files are pre-compressed with Brotli (q11) and gzip (9); the Worker picks one per request
+  * HTML gets a strong ETag (304 on revisit), Link preload headers, security headers
+"""
+import base64, gzip, hashlib, json, os, re, shutil, subprocess, sys
+import brotli
+
+# usage: python3 tools/build_worker.py <site dir, e.g. docs> <work dir>
+#   work dir needs: build/*.woff2 (subset fonts, see FONT_SUBSET below) and esb/node_modules/.bin/esbuild
+# FONT_SUBSET: pyftsubset <font> --flavor=woff2 --layout-features='*' \
+#   --unicodes="U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2190-2193,U+2212,U+2215"
+# Output: <work dir>/worker.mjs, uploaded as the Cloudflare Worker "dop-site" (routes: dop-agency.com, www.dop-agency.com)
+SRC, S = os.path.abspath(sys.argv[1]), os.path.abspath(sys.argv[2])
+OUT = f'{S}/deploy'
+ESB = f'{S}/esb/node_modules/.bin/esbuild'
+
+shutil.rmtree(OUT, ignore_errors=True)
+os.makedirs(OUT)
+shutil.copytree(f'{SRC}/assets', f'{OUT}/assets')
+os.makedirs(f'{OUT}/fonts')
+for f in os.listdir(f'{S}/build'):
+    if f.endswith('.woff2'):
+        shutil.copy(f'{S}/build/{f}', f'{OUT}/fonts/{f}')
+
+h8 = lambda b: hashlib.sha256(b).hexdigest()[:10]
+ver = {}
+for dp, _, fs in os.walk(OUT):
+    for f in fs:
+        p = os.path.join(dp, f)
+        ver[os.path.relpath(p, OUT)] = h8(open(p, 'rb').read())
+
+def versioned(text):
+    # assets/... and fonts/... references -> add ?v=hash
+    return re.sub(r'(?<![\w/.-])((?:assets|fonts)/[\w./-]+\.(?:webp|svg|woff2|png|jpg))',
+                  lambda m: f'{m.group(1)}?v={ver[m.group(1)]}' if m.group(1) in ver else m.group(1), text)
+
+run = lambda src, *a: subprocess.run((ESB,) + a, input=open(src).read(), check=True, capture_output=True, text=True).stdout
+css = run(f'{SRC}/style.css', '--minify', '--loader=css', '--log-level=error')
+css = versioned(css)
+js = run(f'{SRC}/app.js', '--minify', '--format=esm', '--target=es2022', '--loader=js', '--log-level=error')
+open(f'{OUT}/app.js', 'w').write(js)
+ver['app.js'] = h8(js.encode())
+
+html = open(f'{SRC}/index.html').read()
+html = versioned(html)
+html = html.replace('<link rel="stylesheet" href="style.css">', f'<style>{css}</style>')
+html = html.replace('href="app.js"', f'href="app.js?v={ver["app.js"]}"').replace('src="app.js"', f'src="app.js?v={ver["app.js"]}"')
+html = re.sub(r'>\s+<', '><', html)          # drop whitespace between tags
+html = re.sub(r'<!--(?!\[).*?-->', '', html, flags=re.S)
+open(f'{OUT}/index.html', 'w').write(html)
+
+preloads = re.findall(r'<link rel="(preload|modulepreload)" href="([^"]+)"([^>]*)>', html)
+link_hdr = ', '.join(
+    f'</{h}>; rel={r}' + ('; as=font; type="font/woff2"; crossorigin' if 'as="font"' in rest else '')
+    for r, h, rest in preloads)
+
+MT = {'.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8',
+      '.svg': 'image/svg+xml', '.webp': 'image/webp', '.woff2': 'font/woff2', '.png': 'image/png', '.jpg': 'image/jpeg',
+      '.txt': 'text/plain; charset=utf-8', '.xml': 'application/xml'}
+TEXT = ('.html', '.css', '.js', '.svg', '.txt', '.xml')
+files, total = {}, {'raw': 0, 'br': 0}
+for dp, _, fs in os.walk(OUT):
+    for f in fs:
+        p = os.path.join(dp, f); rel = '/' + os.path.relpath(p, OUT); ext = os.path.splitext(f)[1]
+        raw = open(p, 'rb').read()
+        e = {'t': MT.get(ext, 'application/octet-stream'), 'e': '"' + h8(raw) + '"', 'raw': base64.b64encode(raw).decode()}
+        if ext in TEXT:
+            e['br'] = base64.b64encode(brotli.compress(raw, quality=11)).decode()
+            e['gz'] = base64.b64encode(gzip.compress(raw, 9, mtime=0)).decode()
+            total['br'] += len(base64.b64decode(e['br']))
+        else:
+            total['br'] += len(raw)
+        total['raw'] += len(raw)
+        files[rel] = e
+
+worker = '''const F = %s;
+const LINK = %s;
+const cache = new Map();
+const bytes = s => { let b = cache.get(s); if (!b) { const d = atob(s); b = new Uint8Array(d.length); for (let i = 0; i < d.length; i++) b[i] = d.charCodeAt(i); cache.set(s, b); } return b; };
+const SEC = {
+  'strict-transport-security': 'max-age=31536000; includeSubDomains',
+  'x-content-type-options': 'nosniff',
+  'referrer-policy': 'strict-origin-when-cross-origin',
+  'permissions-policy': 'camera=(), microphone=(), geolocation=(), interest-cohort=()',
+  'x-frame-options': 'SAMEORIGIN',
+};
+export default {
+  async fetch(req) {
+    const url = new URL(req.url);
+    if (url.hostname.startsWith('www.')) { url.hostname = url.hostname.slice(4); return Response.redirect(url.toString(), 301); }
+    if (req.method !== 'GET' && req.method !== 'HEAD') return new Response('Method not allowed', { status: 405, headers: { allow: 'GET, HEAD' } });
+    let p = decodeURIComponent(url.pathname); if (p.endsWith('/')) p += 'index.html';
+    let f = F[p], status = 200;
+    if (!f) { if (/\\.[a-z0-9]+$/i.test(p)) return new Response('Not found', { status: 404, headers: SEC }); p = '/index.html'; f = F[p]; }
+    const html = p.endsWith('.html');
+    const h = new Headers(SEC);
+    h.set('content-type', f.t);
+    h.set('etag', f.e);
+    h.set('vary', 'accept-encoding');
+    h.set('cache-control', html ? 'public, max-age=0, must-revalidate' : (url.searchParams.has('v') ? 'public, max-age=31536000, immutable' : 'public, max-age=86400'));
+    if (html) h.set('link', LINK);
+    const inm = req.headers.get('if-none-match');
+    if (inm && inm.split(/,\\s*/).some(x => x.replace(/^W\\//, '') === f.e)) return new Response(null, { status: 304, headers: h });
+    const ae = (req.cf && req.cf.clientAcceptEncoding) || req.headers.get('accept-encoding') || '';
+    let body = f.raw, enc = null;
+    if (f.br && /\\bbr\\b/.test(ae)) { body = f.br; enc = 'br'; } else if (f.gz && /\\bgzip\\b/.test(ae)) { body = f.gz; enc = 'gzip'; }
+    if (enc) h.set('content-encoding', enc);
+    return new Response(req.method === 'HEAD' ? null : bytes(body), { status, headers: h, encodeBody: enc ? 'manual' : 'automatic' });
+  },
+};
+''' % (json.dumps(files, separators=(',', ':')), json.dumps(link_hdr))
+open(f'{S}/worker.mjs', 'w').write(worker)
+print(f"files {len(files)}  raw {total['raw']//1024} KB  over the wire (br) {total['br']//1024} KB  worker {len(worker)//1024} KB")
+print('html', len(html), 'br', len(brotli.compress(html.encode(), quality=11)), '| js', len(js), 'br', len(brotli.compress(js.encode(), quality=11)))
+print('link:', link_hdr)

@@ -208,17 +208,21 @@ let seed = 11;
 const rnd = () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
 const gauss = () => (rnd() + rnd() + rnd() - 1.5) / 1.5;
 // sorts a shape's grains from bottom to top (with a little noise), so grain i sits at about the same height in every shape
+// Sort grains bottom-to-top (with a little jitter) so each grain sits at a similar height in every shape.
+// Packs a quantised key and the grain index into one float, so the native numeric sort needs no comparator.
 const byHeight = o => {
-  const n = o.length / 3, idx = new Array(n);
-  for (let k = 0; k < n; k++) idx[k] = [o[k * 3 + 1] + Math.sin(k * 12.9898) * .12, o[k * 3], o[k * 3 + 1], o[k * 3 + 2]];
-  idx.sort((a, b) => a[0] - b[0]);
-  for (let k = 0; k < n; k++) { o[k * 3] = idx[k][1]; o[k * 3 + 1] = idx[k][2]; o[k * 3 + 2] = idx[k][3]; }
+  const n = o.length / 3, keys = new Float64Array(n), c = o.slice();
+  for (let k = 0; k < n; k++) keys[k] = Math.round((c[k * 3 + 1] + Math.sin(k * 12.9898) * .12 + 20) * 1e5) * 32768 + k;
+  keys.sort();
+  for (let k = 0; k < n; k++) { const j = keys[k] % 32768; o[k * 3] = c[j * 3]; o[k * 3 + 1] = c[j * 3 + 1]; o[k * 3 + 2] = c[j * 3 + 2]; }
   return o;
 };
+// let the browser paint and handle input between heavy steps
+const yieldFrame = () => new Promise(r => requestAnimationFrame(() => setTimeout(r, 0)));
 const fill = fn => { const o = new Float32Array(N * 3); for (let k = 0; k < N; k++) { const p = fn(k); o[k * 3] = p[0]; o[k * 3 + 1] = p[1]; o[k * 3 + 2] = p[2]; } return o; };
 
 async function logoShape() {
-  const img = new Image(); img.src = 'assets/dop-logo.svg'; await img.decode();
+  const img = new Image(); img.src = $('.brand img').src; // same (cached) file as the header logo await img.decode();
   const W = 400, H = 196, c = document.createElement('canvas'); c.width = W; c.height = H;
   const x = c.getContext('2d'); x.drawImage(img, 0, 0, W, H);
   const d = x.getImageData(0, 0, W, H).data, pts = [];
@@ -333,10 +337,20 @@ const FOV = 40, CAMZ = 8.5;
 let viewW = 1, viewH = 1, gScale = 1, prog = null, bufP = null, bufV = null, uProj, uSize, uDpr, uAlpha, maxPt = 64;
 const proj = new Float32Array(16);
 
-let shapes = [], box = [], P = null, V = null, R1, RK, DU, F7, F17, F91;
+let shapesReady = false, shapes = [], box = [], P = null, V = null, R1, RK, DU, F7, F17, F91;
 if (renderer) {
-  shapes = [await logoShape(), laptopShape(), gearsShape(), bubbleShape(), globeShape(), barsArray(barScale, new Float32Array(N * 3)), towerShape()].map(byHeight);
-  box = shapes.map(a => { let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9; for (let i = 0; i < N; i++) { const x = a[i * 3], y = a[i * 3 + 1]; if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; } return { w: x1 - x0, h: y1 - y0, cy: (y0 + y1) / 2 }; });
+  await yieldFrame(); // first paint (loader, text) before the heavy shape work
+  const bbox = a => { let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9; for (let i = 0; i < N; i++) { const x = a[i * 3], y = a[i * 3 + 1]; if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; } return { w: x1 - x0, h: y1 - y0, cy: (y0 + y1) / 2 }; };
+  // Only the logo is needed for the first screen. The other shapes are built afterwards, one per frame;
+  // until a shape is ready its slot shows the logo.
+  const logo = byHeight(await logoShape());
+  shapes = Array(7).fill(logo); box = Array(7).fill(bbox(logo));
+  const makers = [laptopShape, gearsShape, bubbleShape, globeShape, () => barsArray(barScale, new Float32Array(N * 3)), towerShape];
+  (async () => {
+    while (root.classList.contains('loading')) await yieldFrame(); // keep the loader smooth first
+    for (let i = 0; i < makers.length; i++) { await yieldFrame(); const s = byHeight(makers[i]()); shapes[i + 1] = s; box[i + 1] = bbox(s); }
+    shapesReady = true; barsDirty = true;
+  })();
   seed = 5;
   R1 = new Float32Array(N); RK = new Float32Array(N); DU = new Float32Array(N * 3); F7 = new Float32Array(N); F17 = new Float32Array(N); F91 = new Float32Array(N);
   for (let i = 0; i < N; i++) {
@@ -451,9 +465,9 @@ resize();
 
 /* ================= loader ================= */
 const pct = $('#pct'), ldbar = $('#ldbar'); let p = 0, loaded = false; const t0 = performance.now();
-addEventListener('load', () => setTimeout(() => { loaded = true; }, reduce ? 0 : 120));
-if (document.readyState === 'complete') setTimeout(() => { loaded = true; }, 120);
-setTimeout(() => { loaded = true; }, 6000);
+// The shapes are ready once we get here; wait only for the display fonts (not for images further down the page).
+const fontsReady = document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve();
+Promise.race([fontsReady, new Promise(r => setTimeout(r, 2500))]).then(() => { loaded = true; });
 
 /* ================= main loop ================= */
 let lastW = innerWidth, lastH = innerHeight, sy = scrollY, curState = stateAt(sy), last = performance.now(), intro = reduce ? 1 : 0;
@@ -486,8 +500,8 @@ function frame(now) {
   // loader
   if (root.classList.contains('loading')) {
     const target = loaded ? 100 : Math.min(92, (now - t0) / 16);
-    p += (target - p) * .1; pct.textContent = Math.round(p); ldbar.style.width = p + '%';
-    if (loaded && p > 99.5) { pct.textContent = 100; root.classList.remove('loading'); introT = 0; }
+    p += (target - p) * (loaded ? .35 : .12); pct.textContent = Math.round(p); ldbar.style.width = p + '%';
+    if (loaded && p > 99) { pct.textContent = 100; root.classList.remove('loading'); introT = 0; }
   } else if (introT >= 0) introT += dt;
 
   // smoothed scroll gives the scrubbed, weighty feel
@@ -503,7 +517,7 @@ function frame(now) {
     const s = curState;
     if (introT >= 0) intro = Math.min(1, intro + dt * (reduce ? 10 : .34));
     if (s.f > 0) intro = 1; // someone scrolled during the intro: skip it
-    if (barsDirty) { barsArray(barScale, shapes[5]); barsDirty = false; }
+    if (barsDirty && shapesReady) { barsArray(barScale, shapes[5]); barsDirty = false; }
     const kk = 1 - Math.pow(.02, dt), t = now / 1000;
     cs.rx += (mouse.y - cs.rx) * kk; cs.ry += (mouse.x - cs.ry) * kk;
     const kA = keys[s.kA] || keys[0], kB = keys[s.kB] || keys[0];
