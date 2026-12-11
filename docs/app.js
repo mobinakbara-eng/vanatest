@@ -50,18 +50,29 @@ if (!reduce && 'IntersectionObserver' in window) {
   $$('.rv').forEach((el, i) => { el.style.transitionDelay = (i % 4) * 90 + 'ms'; io.observe(el); });
 } else $$('.rv').forEach(el => el.classList.add('in'));
 
-// form: opens the mail program with a prepared message
-const form = $('#form'), err = $('#err'), ok = $('#ok'), fName = $('#f-name'), fMail = $('#f-mail');
+// form: saves the request in Supabase; falls back to the mail program if that fails
+const SB_URL = 'https://jlonnylkrwrhpqihcxuu.supabase.co', SB_KEY = 'sb_publishable_w3HJcvf3XMi2Y2J0mMFu5A_QapvaL2G';
+const form = $('#form'), err = $('#err'), ok = $('#ok'), fName = $('#f-name'), fMail = $('#f-mail'), sendBtn = form.querySelector('button[type=submit]');
 [fName, fMail].forEach(i => i.addEventListener('input', () => { err.textContent = ''; }));
-form.addEventListener('submit', e => {
+form.addEventListener('submit', async e => {
   e.preventDefault();
+  if (sendBtn.disabled) return;
   if (!fName.value.trim()) { err.textContent = 'Bitte tragen Sie Ihren Namen ein.'; fName.focus(); return; }
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(fMail.value.trim())) { err.textContent = 'Bitte prüfen Sie die E-Mail-Adresse, zum Beispiel name@firma.de.'; fMail.focus(); return; }
-  const d = new FormData(form), themen = d.getAll('thema').join(', ') || 'offen';
-  const body = `Name: ${d.get('name')}\nE-Mail: ${d.get('email')}\nThema: ${themen}\n\n${d.get('nachricht') || ''}`;
-  ok.style.display = 'block';
-  ok.textContent = `Ihr E-Mail-Programm öffnet sich mit der fertigen Nachricht. Falls nicht, schreiben Sie uns an ${CONTACT_EMAIL}.`;
-  location.href = `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent('Anfrage über DOP – ' + themen)}&body=${encodeURIComponent(body)}`;
+  const d = new FormData(form), topics = d.getAll('thema'), themen = topics.join(', ') || 'offen';
+  if ((d.get('website') || '').trim()) { form.reset(); ok.style.display = 'block'; ok.textContent = 'Danke! Ihre Anfrage ist angekommen.'; return; }
+  const row = { name: d.get('name').trim().slice(0, 120), email: d.get('email').trim().slice(0, 200), topics, message: (d.get('nachricht') || '').trim().slice(0, 4000) || null, source: location.hostname || 'dop-agency.com' };
+  sendBtn.disabled = true; err.textContent = ''; ok.style.display = 'block'; ok.textContent = 'Wird gesendet …';
+  try {
+    const r = await fetch(SB_URL + '/rest/v1/contact_messages', { method: 'POST', headers: { apikey: SB_KEY, 'Content-Type': 'application/json', Prefer: 'return=minimal' }, body: JSON.stringify(row) });
+    if (!r.ok) throw new Error(r.status);
+    form.reset();
+    ok.textContent = 'Danke! Ihre Anfrage ist angekommen. Wir melden uns innerhalb von 24 Stunden.';
+  } catch (x) {
+    const body = `Name: ${row.name}\nE-Mail: ${row.email}\nThema: ${themen}\n\n${row.message || ''}`;
+    ok.textContent = `Das Senden hat nicht geklappt. Ihr E-Mail-Programm öffnet sich mit der fertigen Nachricht. Falls nicht, schreiben Sie uns an ${CONTACT_EMAIL}.`;
+    location.href = `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent('Anfrage über DOP – ' + themen)}&body=${encodeURIComponent(body)}`;
+  } finally { sendBtn.disabled = false; }
 });
 
 /* ================= calculator ================= */

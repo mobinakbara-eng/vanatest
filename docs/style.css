@@ -257,3 +257,6 @@ form .btn{justify-self:start}
   *,*:before,*:after{animation:none!important;transition:none!important}
   .rv{opacity:1;transform:none;filter:none}
 }
+
+.hp{position:absolute!important;left:-9999px;width:1px;height:1px;overflow:hidden}
+#form .note{font-size:12px;opacity:.6;margin:0}
