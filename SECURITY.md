@@ -55,6 +55,10 @@ Worker behaviour:
   - Then it sends a notification email through the Cloudflare `send_email` binding `MAIL` to the secret `NOTIFY_TO`. That address is never in the repository.
   - Deploy only with `tools/worker-metadata.json`, which keeps the binding and the secret.
   - The page itself talks to no other host: CSP `connect-src 'self'`.
+  - **Confirmation to the sender:**
+    - The worker sends only the address and the language to the Google Apps Script web app in the DOP Gmail account (`tools/gmail/confirm.gs`; the Worker secrets `CONFIRM_URL` and `CONFIRM_TOKEN`).
+    - The script sends a fixed text with no advertising (BGH VI ZR 134/15), and at most once per address per hour.
+    - Never add user-written text or advertising to it. Never commit the real token.
 - `mta-sts.dop-agency.com` serves only the MTA-STS policy.
 - **Renew `security.txt` before it expires.** Its `Expires:` date is set in build_worker.py. The check fails 30 days before that date.
 

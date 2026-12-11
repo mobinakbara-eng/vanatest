@@ -137,7 +137,7 @@ const SEC = {
 };
 /*CONTACT*/
 export default {
-  async fetch(req, env) {
+  async fetch(req, env, ctx) {
     const url = new URL(req.url);
     if (url.hostname.startsWith('mta-sts.')) {   // MTA-STS (RFC 8461): mail to this domain must arrive over TLS at the Cloudflare MX hosts
       if (url.pathname !== '/.well-known/mta-sts.txt') return new Response('Not found', { status: 404, headers: SEC });
@@ -145,7 +145,7 @@ export default {
     }
     const go = to => new Response(null, { status: 301, headers: { ...SEC, location: to } });
     if (url.hostname.startsWith('www.')) { url.hostname = url.hostname.slice(4); return go(url.toString()); }
-    if (url.pathname === '/api/contact') return contact(req, env, url);
+    if (url.pathname === '/api/contact') return contact(req, env, url, ctx);
     if (req.method !== 'GET' && req.method !== 'HEAD') return new Response('Method not allowed', { status: 405, headers: { ...SEC, allow: 'GET, HEAD' } });
     let p; try { p = decodeURIComponent(url.pathname); } catch { return new Response('Bad request', { status: 400, headers: SEC }); }
     if (p.endsWith('/')) p += 'index.html';
@@ -177,7 +177,7 @@ const SB_URL = 'https://jlonnylkrwrhpqihcxuu.supabase.co', SB_KEY = 'sb_publisha
 const MAIL_RE = /^[^\s@<>"',;]+@[^\s@<>"',;]+\.[^\s@<>"',;]+$/;
 const b64 = s => { const u = new TextEncoder().encode(s); let t = ''; for (let i = 0; i < u.length; i += 0x8000) t += String.fromCharCode(...u.subarray(i, i + 0x8000)); return btoa(t); };
 const oneLine = s => String(s).replace(/[\r\n\t\0]+/g, ' ').trim();
-async function contact(req, env, url) {
+async function contact(req, env, url, ctx) {
   const j = (o, status) => new Response(JSON.stringify(o), { status, headers: { ...SEC, 'content-type': 'application/json', 'cache-control': 'no-store' } });
   if (req.method !== 'POST') return new Response('Method not allowed', { status: 405, headers: { ...SEC, allow: 'POST' } });
   if (req.headers.get('origin') !== url.origin) return j({ ok: false }, 403);
@@ -198,7 +198,8 @@ async function contact(req, env, url) {
     r = await fetch(SB_URL + '/rest/v1/contact_messages', { method: 'POST', headers: { apikey: SB_KEY, 'content-type': 'application/json', prefer: 'return=minimal' }, body: JSON.stringify(row) });
   } catch { return j({ ok: false }, 502); }
   if (!r.ok) return j({ ok: false }, r.status === 400 || r.status === 429 ? 429 : 502);  // 400 = rate limit / check failed in the database
-  if (env && env.MAIL && env.NOTIFY_TO) {
+  const jobs = [];
+  if (env && env.MAIL && env.NOTIFY_TO) jobs.push((async () => {
     try {
       const { EmailMessage } = await import('cloudflare:email');
       const from = 'formular@dop-agency.com', subj = 'Neue Anfrage: ' + name + (topics.length ? ' (' + topics.join(', ') + ')' : '');
@@ -208,7 +209,14 @@ async function contact(req, env, url) {
         'MIME-Version: 1.0', 'Content-Type: text/plain; charset=utf-8', 'Content-Transfer-Encoding: base64', '', b64(text).replace(/.{76}/g, '$&\r\n')].join('\r\n');
       await env.MAIL.send(new EmailMessage(from, env.NOTIFY_TO, mime));
     } catch (e) { console.error('notify mail failed', String(e)); }   // the request is stored anyway
-  }
+  })());
+  // confirmation to the sender: Google Apps Script web app in the DOP Gmail account sends a fixed text from contact@
+  // (only the address and the language go there; no user text, so the form can't be abused to mail arbitrary content)
+  if (env && env.CONFIRM_URL && env.CONFIRM_TOKEN) jobs.push(fetch(env.CONFIRM_URL, { method: 'POST', headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ token: env.CONFIRM_TOKEN, to: email, lang: source.endsWith('/en') ? 'en' : 'de' }) })
+    .then(r => { if (!r.ok) console.error('confirmation failed', r.status); }, e => console.error('confirmation failed', String(e))));
+  const all = Promise.all(jobs);
+  if (ctx && ctx.waitUntil) ctx.waitUntil(all); else await all;
   return j({ ok: true }, 200);
 }
 '''
