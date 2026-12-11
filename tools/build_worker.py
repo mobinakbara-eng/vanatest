@@ -153,6 +153,10 @@ export default {
 };
 ''' % (json.dumps(files, separators=(',', ':')), json.dumps(link_hdr))
 open(f'{S}/worker.mjs', 'w').write(worker)
+# security gate (SECURITY.md): a build that breaks a security rule must not be deployed
+if subprocess.run(['node', os.path.join(os.path.dirname(os.path.abspath(__file__)), 'security_check.mjs'), f'{S}/worker.mjs', f'{SRC}/app.js']).returncode:
+    os.remove(f'{S}/worker.mjs')
+    sys.exit('build stopped: security check failed, worker.mjs removed')
 print(f"files {len(files)}  raw {total['raw']//1024} KB  over the wire (br) {total['br']//1024} KB  worker {len(worker)//1024} KB")
 print('html', len(html), 'br', len(brotli.compress(html.encode(), quality=11)), '| js', len(js), 'br', len(brotli.compress(js.encode(), quality=11)))
 print('link:', link_hdr)
