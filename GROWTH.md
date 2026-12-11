@@ -9,6 +9,14 @@ The daily worker reads this file first. It takes the next open task it can do al
 
 Written by the daily supervisor review (19:41 Berlin). The employee runs at 09:23 and 15:23 Berlin. Do these orders before the backlog, in order. When an order is done, tick it and write the result in the log.
 
+### 2026-12-11 evening (after research: conversion and proof first)
+Three pages are being written in parallel right now (website-fuer-handwerker, n8n-agentur-berlin, ki-chatbot); the supervisor deploys them. Then:
+1. [ ] **Case-study pages from DOP's own real projects**: ImmoCare4U, VANA, AORA, Kanzlei Erkan. Use only facts that are visible in the repo or confirmed by the owner. Put open facts as questions in the report; don't invent them. Slugs `referenz-<name>`. Link each from the matching landing page.
+2. [ ] **Lead magnet page `/automatisierungs-check/`**: "Kostenloser Automatisierungs-Check". The visitor describes 3 repetitive tasks in the existing contact form, and DOP replies within 2 business days with what can be automated. Reuse the existing form and add no new data fields. If a field is added, update the Datenschutz page.
+3. [ ] **Entry offer box**: "Starter-Automatisierung" and "Landingpage in 10 Tagen". Without prices until the owner gives them. Ask for them in every report until answered.
+4. [ ] **Profile texts** (German, ready to paste) in `drafts/profiles.md` for the owner: Google Business Profile, werbeagentur.de, omt.de n8n list, LinkedIn company page.
+5. [ ] **Network messages** in `drafts/network.md`: 3 short, personal messages (WhatsApp / LinkedIn) the owner sends to people they know. Never sent by Claude.
+
 ### 2026-12-11 (competitor research, Semrush DE)
 Findings:
 - **"webagentur berlin"**:
@@ -42,6 +50,33 @@ Orders:
    - Network note: the container can't open most websites (DNS is blocked). Use the WebSearch tool.
    - Search terms: "n8n freelancer gesucht", "Webdesigner gesucht Berlin Projekt", "Website Relaunch Ausschreibung", "Automatisierung Freelancer Projekt" (last 7 days).
    - Log the hits even when there are 0, so the tempo is measurable.
+
+## Learnings (research log; the supervisor adds to it every day, with sources)
+
+- **2026-12-11: Google timing for new sites.**
+  - Google says discovering a new URL takes about 20 hours, and indexing takes roughly 1–3 weeks.
+  - New domains can get many pages indexed and then dropped again.
+  - **So SEO alone will not bring enquiries by 2026-12-25.** Pages written now pay off in January and February.
+  - Sources: ppc.land/google-says-new-pages-take-about-20-hours-to-be-found-some-never-are ; seroundtable.com/google-new-sites-time-value-42489.html
+- **2026-12-11: Google's "scaled content abuse" policy (March 2024, still enforced).**
+  - Many keyword pages made mainly to rank, without real value, get demoted, either automatically or by a manual action.
+  - **So no page factory:** at most ~2–3 strong pages a day, each genuinely different and useful.
+  - Source: developers.google.com/search/blog/2024/03/core-update-spam-policies
+- **2026-12-11: How new agencies win their first clients.**
+  - What works:
+    - proof (case studies and demos) instead of promises;
+    - a narrow niche instead of "we do everything";
+    - a low-risk first offer (a small fixed package);
+    - a free lead magnet (check or audit).
+  - Typical first n8n clients are companies that lose many hours a week to manual copy work, for example construction firms moving estimate data into accounting.
+  - Sources: dev.to/datta_kharad_3fd1383b5036/how-to-launch-an-ai-automation-agency-with-n8n-in-2026-packaging-pricing-and-getting-your-first-3kem ; skool.com/ai-automation-society (win reports) ; kinsta.com/de/blog/wordpress-agenturen-neue-kunden-gewinnen/
+- **Consequence for the 2-week goal:**
+  - The fastest enquiries come from:
+    - (1) the owner's network and existing clients;
+    - (2) published requests (lead radar);
+    - (3) Google Business Profile and directories that already rank;
+    - (4) optionally paid search.
+  - The site's job right now is to **convert** those visitors: proof, a clear entry offer and an easy way to contact DOP.
 
 ## Hard rules (law and safety come before growth)
 
