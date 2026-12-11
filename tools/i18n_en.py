@@ -10,9 +10,14 @@ import sys
 PAIRS = [
     # head
     ('<html lang="de"', '<html lang="en"'),
-    ('<title>DOP Berlin · Websites, Automatisierung, KI</title>', '<title>DOP Berlin · Websites, Automation, AI</title>'),
-    ('content="DOP ist ein Berliner Studio für Webentwicklung, n8n-Automatisierung und KI-Agenten."',
-     'content="DOP is a Berlin studio for web development, n8n automation and AI agents."'),
+    ('<title>Webagentur Berlin für Websites &amp; KI-Automatisierung | DOP</title>', '<title>DOP · Berlin web agency for websites &amp; AI automation</title>'),
+    ('<meta property="og:locale" content="de_DE">', '<meta property="og:locale" content="en_GB">'),
+    ('<meta property="og:title" content="DOP · Webagentur Berlin für Websites &amp; KI-Automatisierung">', '<meta property="og:title" content="DOP · Berlin web agency for websites &amp; AI automation">'),
+    ('<meta property="og:description" content="Schnelle Websites, n8n-Automatisierung und KI-Agenten aus Berlin. Weniger Handarbeit, mehr Anfragen.">', '<meta property="og:description" content="Fast websites, n8n automation and AI agents from Berlin. Less manual work, more enquiries.">'),
+    ('<meta property="og:url" content="https://dop-agency.com/">', '<meta property="og:url" content="https://dop-agency.com/en/">'),
+    ('<nav class="foot-links" aria-label="Leistungen">', '<nav class="foot-links" aria-label="Services (German)" lang="de">'),
+    ('content="DOP ist eine Webagentur in Berlin für schnelle Websites, n8n-Automatisierung und KI-Agenten. Weniger Handarbeit, mehr Anfragen. Kostenloses Erstgespräch."',
+     'content="DOP is a Berlin web agency for fast websites, n8n automation and AI agents. Less manual work, more enquiries. Free first call."'),
     ('Helle Agentur-Website für ein Berliner Studio für Webentwicklung und KI-Automatisierung. Schwarze Partikel-Skulpturen lösen sich beim Scrollen in Staub auf und formen das nächste Motiv; mit Ersparnis-Rechner, Projekt-Laufband und Kontaktformular.',
      'Light agency website for a Berlin studio for web development and AI automation. Black particle sculptures turn to dust on scroll and form the next motif; with a savings calculator, a project belt and a contact form.'),
     ('<link rel="canonical" href="https://dop-agency.com/">', '<link rel="canonical" href="https://dop-agency.com/en/">'),

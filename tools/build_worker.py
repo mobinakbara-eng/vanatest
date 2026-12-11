@@ -9,24 +9,32 @@ Steps (following web.dev / Chrome / Cloudflare guidance):
   * HTML gets a strong ETag (304 on revisit), Link preload headers, security headers
 """
 import base64, gzip, hashlib, json, os, re, shutil, subprocess, sys
-import brotli
+try:
+    import brotli
+except ImportError:                            # fresh machine: install the one Python dependency
+    subprocess.run([sys.executable, '-m', 'pip', 'install', '--quiet', 'brotli'], check=True)
+    import brotli
 
 # usage: python3 tools/build_worker.py <site dir, e.g. docs> <work dir>
-#   work dir needs: build/*.woff2 (subset fonts, see FONT_SUBSET below) and esb/node_modules/.bin/esbuild
+#   work dir: any empty folder; esbuild is installed there on first use, subset fonts come from tools/fonts-subset/ (made with FONT_SUBSET below)
 # FONT_SUBSET: pyftsubset <font> --flavor=woff2 --layout-features='*' \
 #   --unicodes="U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2190-2193,U+2212,U+2215"
 # Output: <work dir>/worker.mjs, uploaded as the Cloudflare Worker "dop-site" (routes: dop-agency.com, www.dop-agency.com)
 SRC, S = os.path.abspath(sys.argv[1]), os.path.abspath(sys.argv[2])
 OUT = f'{S}/deploy'
 ESB = f'{S}/esb/node_modules/.bin/esbuild'
+TOOLS = os.path.dirname(os.path.abspath(__file__))
+FONTS = f'{TOOLS}/fonts-subset'                # subset fonts are kept in the repo, so any fresh session can build
+if not os.path.exists(ESB):                    # esbuild is installed on first use into the work dir
+    subprocess.run(['npm', 'install', '--silent', '--prefix', f'{S}/esb', 'esbuild@0.24.2'], check=True)
 
 shutil.rmtree(OUT, ignore_errors=True)
 os.makedirs(OUT)
 shutil.copytree(f'{SRC}/assets', f'{OUT}/assets')
 os.makedirs(f'{OUT}/fonts')
-for f in os.listdir(f'{S}/build'):
+for f in os.listdir(FONTS):
     if f.endswith('.woff2'):
-        shutil.copy(f'{S}/build/{f}', f'{OUT}/fonts/{f}')
+        shutil.copy(f'{FONTS}/{f}', f'{OUT}/fonts/{f}')
 
 h8 = lambda b: hashlib.sha256(b).hexdigest()[:10]
 ver = {}
@@ -57,7 +65,8 @@ def page(html):
     html = re.sub(r'>\s+<', '><', html)          # drop whitespace between tags
     return re.sub(r'<!--(?!\[).*?-->', '', html, flags=re.S)
 
-de_src = open(f'{SRC}/index.html').read()
+import pages as P, datetime                   # landing pages (docs/pages/*.html), sitemap, robots.txt, 404 page
+de_src = open(f'{SRC}/index.html').read().replace('</head>', P.ld(P.home_schema()) + '\n</head>', 1)
 html = page(de_src)
 open(f'{OUT}/index.html', 'w').write(html)
 os.makedirs(f'{OUT}/en')                      # English page: same build, translated, paths from the site root
@@ -66,6 +75,13 @@ os.makedirs(f'{OUT}/.well-known')              # RFC 9116: where to report a sec
 open(f'{OUT}/.well-known/security.txt', 'w').write(
     'Contact: mailto:contact@dop-agency.com\nExpires: 2027-12-31T23:00:00.000Z\nPreferred-Languages: de, en\n'
     'Canonical: https://dop-agency.com/.well-known/security.txt\n')
+lp = P.load(SRC)
+for pg in lp:
+    os.makedirs(f'{OUT}/{pg["slug"]}')
+    open(f'{OUT}/{pg["slug"]}/index.html', 'w').write(re.sub(r'>\s+<', '><', P.render_page(pg, lp)))
+open(f'{OUT}/404.html', 'w').write(re.sub(r'>\s+<', '><', P.render_404(lp)))
+open(f'{OUT}/sitemap.xml', 'w').write(P.sitemap(lp, datetime.date.today().isoformat()))
+open(f'{OUT}/robots.txt', 'w').write(P.ROBOTS)
 for f in ('impressum.html', 'datenschutz.html'):   # legal pages (German), standalone
     open(f'{OUT}/{f}', 'w').write(re.sub(r'>\s+<', '><', open(f'{SRC}/{f}').read()))
 
@@ -91,7 +107,7 @@ for dp, _, fs in os.walk(OUT):
         if ext == '.html':                   # CSP for this page: only its own inline <style> blocks, by hash; no inline script at all
             hs = ' '.join("'sha256-%s'" % base64.b64encode(hashlib.sha256(m.encode()).digest()).decode()
                           for m in re.findall(r'<style>(.*?)</style>', raw.decode(), re.S))
-            assert not re.search(r'<script(?![^>]*\bsrc=)', raw.decode()), f'inline script in {rel}'
+            assert not re.search(r'<script(?![^>]*\b(?:src=|type="application/ld\+json"))', raw.decode()), f'inline script in {rel}'
             e['c'] = CSP % hs
         if ext in TEXT:
             e['br'] = base64.b64encode(brotli.compress(raw, quality=11)).decode()
@@ -134,16 +150,17 @@ export default {
     if (p === '/en') { url.pathname = '/en/'; return go(url.toString()); }
     if (p.includes('..') || p.includes('\\0')) return new Response('Bad request', { status: 400, headers: SEC });
     let f = F[p], status = 200;
-    if (!f) { if (/\\.[a-z0-9]+$/i.test(p)) return new Response('Not found', { status: 404, headers: SEC }); p = p.startsWith('/en/') ? '/en/index.html' : '/index.html'; f = F[p]; }
+    if (!f && !p.endsWith('/index.html') && F[p + '/index.html']) { url.pathname = p + '/'; return go(url.toString()); }  // /seite -> /seite/
+    if (!f) { p = '/404.html'; f = F[p]; status = 404; }   // real 404 (no soft-404s for search engines)
     const html = p.endsWith('.html');
     const h = new Headers(SEC);
     h.set('content-type', f.t);
-    h.set('etag', f.e);
+    if (status === 200) h.set('etag', f.e);
     h.set('vary', 'accept-encoding');
     h.set('cache-control', html ? 'public, max-age=0, must-revalidate' : (url.searchParams.has('v') ? 'public, max-age=31536000, immutable' : 'public, max-age=86400'));
     if (html) { h.set('link', LINK); h.set('content-security-policy', f.c); }
     const inm = req.headers.get('if-none-match');
-    if (inm && inm.split(/,\\s*/).some(x => x.replace(/^W\\//, '') === f.e)) return new Response(null, { status: 304, headers: h });
+    if (status === 200 && inm && inm.split(/,\\s*/).some(x => x.replace(/^W\\//, '') === f.e)) return new Response(null, { status: 304, headers: h });
     const ae = (req.cf && req.cf.clientAcceptEncoding) || req.headers.get('accept-encoding') || '';
     let body = f.raw, enc = null;
     if (f.br && /\\bbr\\b/.test(ae)) { body = f.br; enc = 'br'; } else if (f.gz && /\\bgzip\\b/.test(ae)) { body = f.gz; enc = 'gzip'; }

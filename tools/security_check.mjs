@@ -42,7 +42,10 @@ const checkCsp = (where, csp, html) => {
 };
 
 const checkHtml = (where, html) => {
-  if (/<script(?![^>]*\bsrc=)[^>]*>/i.test(html)) fail(where, 'inline <script>');
+  if (/<script(?![^>]*\b(?:src=|type="application\/ld\+json"))[^>]*>/i.test(html)) fail(where, 'inline <script>');
+  for (const m of html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)) {   // structured data: must be pure JSON
+    try { JSON.parse(m[1]); } catch { fail(where, 'JSON-LD block is not valid JSON'); }
+  }
   if (/\son[a-z]+\s*=\s*["']/i.test(html)) fail(where, 'inline event handler (onclick=...)');
   if (/\sstyle\s*=\s*["']/i.test(html)) fail(where, 'inline style="" attribute');
   if (/<iframe|<object|<embed/i.test(html)) fail(where, 'iframe/object/embed');
@@ -63,7 +66,10 @@ const checkHtml = (where, html) => {
 };
 
 // 1. every page and file
-const pages = ['/', '/en/', '/impressum.html', '/datenschutz.html'];
+const sm = await (await get(SITE + '/sitemap.xml')).text();
+const pages = [...new Set([...sm.matchAll(/<loc>https:\/\/dop-agency\.com([^<]*)<\/loc>/g)].map(m => m[1]).concat(['/impressum.html', '/datenschutz.html']))];
+if (pages.length < 4) fail('sitemap.xml', 'missing or empty');
+if (!/Sitemap: https:\/\/dop-agency\.com\/sitemap\.xml/.test(await (await get(SITE + '/robots.txt')).text())) fail('robots.txt', 'missing sitemap line');
 for (const p of pages) {
   const r = await get(SITE + p);
   if (r.status !== 200) { fail(p, `status ${r.status}`); continue; }
@@ -85,12 +91,15 @@ for (const u of js.match(/https?:\/\/[\w.-]+/g) || []) if (!ALLOWED_CONNECT.incl
 // 3. Worker behaviour
 const expect = async (label, req, status, extra) => {
   const r = await w.fetch(req); if (r.status !== status) fail(label, `expected ${status}, got ${r.status}`);
-  else { checkHeaders(label, r); if (extra) extra(r); }
+  else { checkHeaders(label, r); if (extra) await extra(r); }
 };
 await expect('POST /', new Request(SITE + '/', { method: 'POST', body: 'x' }), 405);
 await expect('DELETE /', new Request(SITE + '/', { method: 'DELETE' }), 405);
 await expect('bad %-encoding', new Request(SITE + '/%E0%A4%A'), 400);
 await expect('missing file', new Request(SITE + '/wp-login.php'), 404);
+await expect('missing page', new Request(SITE + '/gibt-es-nicht'), 404, async r => { const t = await r.clone().text(); checkCsp('404 page', r.headers.get('content-security-policy'), t); checkHtml('404 page', t); });
+for (const p of pages.filter(p => p.length > 1 && p.endsWith('/') && p !== '/en/'))
+  await expect(p.slice(0, -1) + ' redirect', new Request(SITE + p.slice(0, -1)), 301);
 await expect('www redirect', new Request('https://www.dop-agency.com/x'), 301, r => { if (r.headers.get('location') !== SITE + '/x') fail('www redirect', 'wrong target'); });
 const mta = await (await get('https://mta-sts.dop-agency.com/.well-known/mta-sts.txt')).text();
 if (!/mode: enforce/.test(mta) || !/mx: route1\.mx\.cloudflare\.net/.test(mta)) fail('mta-sts', 'policy missing or not enforce');

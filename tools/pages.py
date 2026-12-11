@@ -1,0 +1,187 @@
+#!/usr/bin/env python3
+"""Landing pages, sitemap, robots.txt and the 404 page for dop-agency.com.
+
+Each page is one file in docs/pages/<slug>.html:
+
+    title: <title tag, ~55 chars, main keyword first>
+    description: <meta description, ~150 chars>
+    kicker: <small line above the h1>
+    h1: <h1, may contain <span class="out">…</span>>
+    lead: <intro paragraph>
+    ---
+    <body HTML: <section>…</section> blocks, FAQ as <details><summary>Q</summary><p>A</p></details>>
+
+The page is served at /<slug>/. Rules from SECURITY.md apply: no inline script (JSON-LD is data, built here),
+no style="" attributes, nothing loaded from other sites.
+"""
+import html as H, json, os, re
+
+SITE = 'https://dop-agency.com'
+ORG = {
+    '@type': 'ProfessionalService', '@id': SITE + '/#org', 'name': 'DOP', 'url': SITE + '/',
+    'logo': SITE + '/assets/dop-logo.svg', 'image': SITE + '/assets/og-dop.png', 'email': 'contact@dop-agency.com',
+    'description': 'Berliner Studio für Websites, n8n-Automatisierung und KI-Agenten.',
+    'address': {'@type': 'PostalAddress', 'addressLocality': 'Berlin', 'addressCountry': 'DE'},
+    'areaServed': [{'@type': 'City', 'name': 'Berlin'}, {'@type': 'Country', 'name': 'Deutschland'}],
+    'knowsLanguage': ['de', 'en', 'fa'],
+}
+
+CSS = '''
+@font-face{font-family:"Oswald";src:url(/fonts/oswald.woff2) format("woff2");font-weight:200 700;font-display:swap}
+@font-face{font-family:"Chakra";src:url(/fonts/chakra-500.woff2) format("woff2");font-weight:500;font-display:swap}
+@font-face{font-family:"Chakra";src:url(/fonts/chakra-600.woff2) format("woff2");font-weight:600;font-display:swap}
+:root{color-scheme:light;--bg:#f7f7f5;--ink:#0d1014;--mute:#5d6672;--blue:#2f78a3;--line:rgba(13,16,20,.14);--card:#fff;
+--pad:clamp(20px,4.2vw,64px);--disp:"Oswald","Arial Narrow",sans-serif;--ui:"Chakra",system-ui,sans-serif}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--ink);font:17px/1.7 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased}
+a{color:inherit}img{display:block;max-width:100%;height:auto}
+.out{color:transparent;-webkit-text-stroke:1.4px var(--ink)}
+header{position:sticky;top:0;z-index:5;display:flex;align-items:center;justify-content:space-between;gap:20px;padding:16px var(--pad);background:rgba(247,247,245,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+header nav{display:flex;gap:clamp(14px,2vw,30px);font:500 14px var(--ui)}
+header nav a{text-decoration:none;opacity:.7}header nav a:hover,header nav a[aria-current]{opacity:1}
+.btn{display:inline-flex;align-items:center;gap:10px;font:600 15px var(--ui);padding:14px 26px;border-radius:99px;background:var(--ink);color:var(--bg);text-decoration:none;border:1px solid var(--ink)}
+.btn.ghost{background:none;color:var(--ink)}
+.btn.sm{padding:9px 18px;font-size:14px}
+main{max-width:1120px;margin:0 auto;padding:0 var(--pad)}
+.hero{padding:clamp(56px,10vh,120px) 0 clamp(40px,6vh,70px)}
+.kick{font:500 13px var(--ui);color:var(--blue);letter-spacing:.14em;text-transform:uppercase;margin-bottom:18px}
+h1{font:600 clamp(44px,7.4vw,104px)/.98 var(--disp);text-transform:uppercase;letter-spacing:-.01em;max-width:15ch}
+.lead{font-size:clamp(18px,1.6vw,21px);color:#2b3138;max-width:62ch;margin:26px 0 32px}
+.ctas{display:flex;flex-wrap:wrap;gap:12px}
+section{padding:clamp(44px,7vh,80px) 0;border-top:1px solid var(--line)}
+h2{font:600 clamp(32px,4.4vw,56px)/1.02 var(--disp);text-transform:uppercase;margin-bottom:22px;max-width:20ch}
+h3{font:600 21px/1.25 var(--disp);text-transform:uppercase;letter-spacing:.02em;margin-bottom:8px}
+section>p,.prose p{max-width:68ch;color:#2b3138;margin-bottom:14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px;margin-top:26px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:24px}
+.card p{color:var(--mute);font-size:16px}
+.steps{counter-reset:s;list-style:none;display:grid;gap:12px;margin-top:22px;max-width:760px}
+.steps li{counter-increment:s;display:grid;grid-template-columns:52px 1fr;gap:12px;padding:16px 0;border-bottom:1px solid var(--line)}
+.steps li:before{content:"0" counter(s);font:600 26px/1 var(--disp);color:var(--blue)}
+.steps b{display:block;font-family:var(--ui)}
+ul.check{list-style:none;margin:18px 0;max-width:68ch}ul.check li{padding:6px 0 6px 30px;position:relative}
+ul.check li:before{content:"→";position:absolute;left:0;color:var(--blue);font-weight:600}
+.case{display:grid;grid-template-columns:1.1fr 1fr;gap:28px;align-items:center;margin-top:24px}
+.case img{border-radius:18px;border:1px solid var(--line)}
+details{border-bottom:1px solid var(--line);max-width:820px}
+summary{cursor:pointer;list-style:none;padding:20px 40px 20px 0;font:600 18px/1.4 var(--ui);position:relative}
+summary::-webkit-details-marker{display:none}
+summary:after{content:"+";position:absolute;right:6px;top:16px;font-size:24px;color:var(--blue)}
+details[open] summary:after{content:"–"}
+details p{padding:0 0 20px;color:#2b3138;max-width:70ch}
+.cta{margin:clamp(40px,7vh,80px) 0;padding:clamp(32px,5vw,60px);background:var(--ink);color:var(--bg);border-radius:26px}
+.cta h2{color:var(--bg)}.cta .out{-webkit-text-stroke-color:var(--bg)}.cta p{color:#c9ced5;max-width:60ch;margin-bottom:24px}
+.cta .btn{background:var(--bg);color:var(--ink);border-color:var(--bg)}.cta .btn.ghost{background:none;color:var(--bg)}
+.crumbs{font:500 13px var(--ui);color:var(--mute);padding-top:22px}.crumbs a{text-decoration:none}
+footer{border-top:1px solid var(--line);padding:40px var(--pad) 50px;font:500 14px var(--ui);color:var(--mute)}
+footer .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:24px;max-width:1120px;margin:0 auto}
+footer b{display:block;color:var(--ink);margin-bottom:8px}footer a{display:block;text-decoration:none;padding:3px 0}footer a:hover{color:var(--ink)}
+@media (max-width:820px){header nav{display:none}.case{grid-template-columns:1fr}}
+'''
+
+
+def parse(path):
+    raw = open(path, encoding='utf-8').read()
+    head, body = raw.split('\n---\n', 1)
+    meta = dict(l.split(': ', 1) for l in head.strip().splitlines())
+    meta['slug'] = os.path.splitext(os.path.basename(path))[0]
+    meta['body'] = body
+    return meta
+
+
+def load(src):
+    d = os.path.join(src, 'pages')
+    return sorted((parse(os.path.join(d, f)) for f in os.listdir(d) if f.endswith('.html')), key=lambda p: int(p.get('order', 99))) if os.path.isdir(d) else []
+
+
+def text(s):
+    return H.unescape(re.sub(r'<[^>]+>', '', s)).strip()
+
+
+def ld(obj):
+    s = json.dumps(obj, ensure_ascii=False, separators=(',', ':'))
+    return '<script type="application/ld+json">' + s.replace('</', '<\\/') + '</script>'
+
+
+def layout(pages, *, title, description, path, body, schema, current=None, robots='index,follow'):
+    nav = ''.join(f'<a href="/{p["slug"]}/"{" aria-current=page" if p["slug"] == current else ""}>{p["nav"]}</a>' for p in pages if p.get('nav'))
+    foot = ''.join(f'<a href="/{p["slug"]}/">{p["nav_long"]}</a>' for p in pages)
+    url = SITE + path
+    return f'''<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{H.escape(title)}</title>
+<meta name="description" content="{H.escape(description)}">
+<meta name="robots" content="{robots}">
+<link rel="canonical" href="{url}">
+<link rel="icon" href="/assets/dop-logo.svg" type="image/svg+xml">
+<link rel="preload" href="/fonts/oswald.woff2" as="font" type="font/woff2" crossorigin>
+<meta property="og:type" content="website"><meta property="og:site_name" content="DOP"><meta property="og:locale" content="de_DE">
+<meta property="og:title" content="{H.escape(title)}"><meta property="og:description" content="{H.escape(description)}">
+<meta property="og:url" content="{url}"><meta property="og:image" content="{SITE}/assets/og-dop.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<style>{CSS}</style>
+{ld(schema)}
+</head>
+<body>
+<header><a href="/" aria-label="DOP Startseite"><img src="/assets/dop-logo.svg" alt="DOP" width="58" height="28"></a><nav aria-label="Leistungen">{nav}</nav><a class="btn sm" href="/#kontakt">Kontakt</a></header>
+<main>
+{body}
+</main>
+<footer><div class="cols">
+<div><b>DOP · Berlin</b><a href="/">Startseite</a><a href="/#projekte">Projekte</a><a href="/#kontakt">Kontakt</a><a href="mailto:contact@dop-agency.com">contact@dop-agency.com</a></div>
+<div><b>Leistungen</b>{foot}</div>
+<div><b>Rechtliches</b><a href="/impressum.html">Impressum</a><a href="/datenschutz.html">Datenschutz</a><a href="/en/">English</a></div>
+</div></footer>
+</body>
+</html>
+'''
+
+
+def render_page(p, pages):
+    path = f'/{p["slug"]}/'
+    faqs = re.findall(r'<details><summary>(.*?)</summary>\s*<p>(.*?)</p></details>', p['body'], re.S)
+    graph = [ORG,
+             {'@type': 'WebPage', '@id': SITE + path, 'url': SITE + path, 'name': p['title'], 'description': p['description'],
+              'inLanguage': 'de', 'isPartOf': {'@id': SITE + '/#website'}, 'about': {'@id': SITE + '/#org'}},
+             {'@type': 'BreadcrumbList', 'itemListElement': [
+                 {'@type': 'ListItem', 'position': 1, 'name': 'Start', 'item': SITE + '/'},
+                 {'@type': 'ListItem', 'position': 2, 'name': text(p['nav_long']), 'item': SITE + path}]}]
+    if p.get('service'):
+        graph.append({'@type': 'Service', 'name': p['service'], 'serviceType': p['service'], 'provider': {'@id': SITE + '/#org'},
+                      'areaServed': ORG['areaServed'], 'url': SITE + path})
+    if faqs:
+        graph.append({'@type': 'FAQPage', 'mainEntity': [{'@type': 'Question', 'name': text(q), 'acceptedAnswer': {'@type': 'Answer', 'text': text(a)}} for q, a in faqs]})
+    hero = f'''<p class="crumbs"><a href="/">Start</a> / {p["nav_long"]}</p>
+<div class="hero"><p class="kick">{p["kicker"]}</p><h1>{p["h1"]}</h1><p class="lead">{p["lead"]}</p>
+<div class="ctas"><a class="btn" href="/#kontakt">Erstgespräch anfragen <span>→</span></a><a class="btn ghost" href="/#projekte">Projekte ansehen</a></div></div>'''
+    cta = '''<div class="cta"><h2>Reden wir <span class="out">kurz.</span></h2><p>Erzählen Sie uns, was Ihnen Zeit kostet. Im kostenlosen Erstgespräch zeigen wir, was sich lohnt, und was nicht.</p>
+<div class="ctas"><a class="btn" href="/#kontakt">Anfrage senden <span>→</span></a><a class="btn ghost" href="mailto:contact@dop-agency.com">contact@dop-agency.com</a></div></div>'''
+    return layout(pages, title=p['title'], description=p['description'], path=path, body=hero + p['body'] + cta,
+                  schema={'@context': 'https://schema.org', '@graph': graph}, current=p['slug'])
+
+
+def render_404(pages):
+    body = '''<div class="hero"><p class="kick">Fehler 404</p><h1>Seite nicht <span class="out">gefunden.</span></h1>
+<p class="lead">Diese Adresse gibt es nicht (mehr). Hier geht es weiter:</p>
+<div class="ctas"><a class="btn" href="/">Zur Startseite <span>→</span></a><a class="btn ghost" href="/#kontakt">Kontakt</a></div></div>'''
+    return layout(pages, title='Seite nicht gefunden · DOP', description='Diese Seite gibt es nicht.', path='/404',
+                  body=body, schema={'@context': 'https://schema.org', '@graph': [ORG]}, robots='noindex')
+
+
+def home_schema():
+    return {'@context': 'https://schema.org', '@graph': [ORG, {'@type': 'WebSite', '@id': SITE + '/#website', 'url': SITE + '/', 'name': 'DOP',
+            'inLanguage': ['de', 'en'], 'publisher': {'@id': SITE + '/#org'}}]}
+
+
+def sitemap(pages, lastmod):
+    urls = [('/', '1.0'), ('/en/', '0.8')] + [(f'/{p["slug"]}/', '0.9') for p in pages]
+    alt = lambda u: ('<xhtml:link rel="alternate" hreflang="de" href="https://dop-agency.com/"/><xhtml:link rel="alternate" hreflang="en" href="https://dop-agency.com/en/"/>'
+                     if u in ('/', '/en/') else '')
+    items = ''.join(f'<url><loc>{SITE}{u}</loc><lastmod>{lastmod}</lastmod><priority>{pr}</priority>{alt(u)}</url>' for u, pr in urls)
+    return f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">{items}</urlset>\n'
+
+
+ROBOTS = f'User-agent: *\nAllow: /\n\nSitemap: {SITE}/sitemap.xml\n'
