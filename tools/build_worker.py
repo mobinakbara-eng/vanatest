@@ -81,7 +81,7 @@ TEXT = ('.html', '.css', '.js', '.svg', '.txt', '.xml')
 # Content-Security-Policy: everything from this site, the form may talk to Supabase, nothing may frame the page
 CSP = ("default-src 'none'; script-src 'self'; style-src 'self' %s; img-src 'self' data:; font-src 'self'; "
        "connect-src 'self' https://jlonnylkrwrhpqihcxuu.supabase.co; manifest-src 'self'; base-uri 'none'; form-action 'self' mailto:; "
-       "frame-ancestors 'none'; object-src 'none'; upgrade-insecure-requests")
+       "frame-ancestors 'none'; object-src 'none'; worker-src 'none'; require-trusted-types-for 'script'; trusted-types 'none'; upgrade-insecure-requests")
 files, total = {}, {'raw': 0, 'br': 0}
 for dp, _, fs in os.walk(OUT):
     for f in fs:
@@ -104,13 +104,16 @@ for dp, _, fs in os.walk(OUT):
 
 worker = '''const F = %s;
 const LINK = %s;
+const MTA_STS = 'version: STSv1\\nmode: enforce\\nmx: route1.mx.cloudflare.net\\nmx: route2.mx.cloudflare.net\\nmx: route3.mx.cloudflare.net\\nmax_age: 604800\\n';
 const cache = new Map();
 const bytes = s => { let b = cache.get(s); if (!b) { const d = atob(s); b = new Uint8Array(d.length); for (let i = 0; i < d.length; i++) b[i] = d.charCodeAt(i); cache.set(s, b); } return b; };
 const SEC = {
   'strict-transport-security': 'max-age=63072000; includeSubDomains; preload',
   'x-content-type-options': 'nosniff',
   'referrer-policy': 'strict-origin-when-cross-origin',
-  'permissions-policy': 'camera=(), microphone=(), geolocation=(), interest-cohort=()',
+  'permissions-policy': 'accelerometer=(), autoplay=(), browsing-topics=(), camera=(), display-capture=(), encrypted-media=(), fullscreen=(self), geolocation=(), gyroscope=(), hid=(), identity-credentials-get=(), idle-detection=(), magnetometer=(), microphone=(), midi=(), payment=(), picture-in-picture=(), publickey-credentials-get=(), screen-wake-lock=(), serial=(), usb=(), xr-spatial-tracking=()',
+  'cross-origin-embedder-policy': 'require-corp',
+  'origin-agent-cluster': '?1',
   'x-frame-options': 'DENY',
   'cross-origin-opener-policy': 'same-origin',
   'cross-origin-resource-policy': 'same-origin',
@@ -119,6 +122,10 @@ const SEC = {
 export default {
   async fetch(req) {
     const url = new URL(req.url);
+    if (url.hostname.startsWith('mta-sts.')) {   // MTA-STS (RFC 8461): mail to this domain must arrive over TLS at the Cloudflare MX hosts
+      if (url.pathname !== '/.well-known/mta-sts.txt') return new Response('Not found', { status: 404, headers: SEC });
+      return new Response(MTA_STS, { headers: { ...SEC, 'content-type': 'text/plain; charset=utf-8', 'cache-control': 'public, max-age=86400' } });
+    }
     const go = to => new Response(null, { status: 301, headers: { ...SEC, location: to } });
     if (url.hostname.startsWith('www.')) { url.hostname = url.hostname.slice(4); return go(url.toString()); }
     if (req.method !== 'GET' && req.method !== 'HEAD') return new Response('Method not allowed', { status: 405, headers: { ...SEC, allow: 'GET, HEAD' } });
