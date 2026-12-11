@@ -62,6 +62,10 @@ html = page(de_src)
 open(f'{OUT}/index.html', 'w').write(html)
 os.makedirs(f'{OUT}/en')                      # English page: same build, translated, paths from the site root
 open(f'{OUT}/en/index.html', 'w').write(i18n_en.absolute_paths(page(i18n_en.translate(de_src))))
+os.makedirs(f'{OUT}/.well-known')              # RFC 9116: where to report a security problem
+open(f'{OUT}/.well-known/security.txt', 'w').write(
+    'Contact: mailto:contact@dop-agency.com\nExpires: 2027-12-31T23:00:00.000Z\nPreferred-Languages: de, en\n'
+    'Canonical: https://dop-agency.com/.well-known/security.txt\n')
 for f in ('impressum.html', 'datenschutz.html'):   # legal pages (German), standalone
     open(f'{OUT}/{f}', 'w').write(re.sub(r'>\s+<', '><', open(f'{SRC}/{f}').read()))
 
@@ -74,12 +78,21 @@ MT = {'.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.
       '.svg': 'image/svg+xml', '.webp': 'image/webp', '.woff2': 'font/woff2', '.png': 'image/png', '.jpg': 'image/jpeg',
       '.txt': 'text/plain; charset=utf-8', '.xml': 'application/xml'}
 TEXT = ('.html', '.css', '.js', '.svg', '.txt', '.xml')
+# Content-Security-Policy: everything from this site, the form may talk to Supabase, nothing may frame the page
+CSP = ("default-src 'none'; script-src 'self'; style-src 'self' %s; img-src 'self' data:; font-src 'self'; "
+       "connect-src 'self' https://jlonnylkrwrhpqihcxuu.supabase.co; manifest-src 'self'; base-uri 'none'; form-action 'self' mailto:; "
+       "frame-ancestors 'none'; object-src 'none'; upgrade-insecure-requests")
 files, total = {}, {'raw': 0, 'br': 0}
 for dp, _, fs in os.walk(OUT):
     for f in fs:
         p = os.path.join(dp, f); rel = '/' + os.path.relpath(p, OUT); ext = os.path.splitext(f)[1]
         raw = open(p, 'rb').read()
         e = {'t': MT.get(ext, 'application/octet-stream'), 'e': '"' + h8(raw) + '"', 'raw': base64.b64encode(raw).decode()}
+        if ext == '.html':                   # CSP for this page: only its own inline <style> blocks, by hash; no inline script at all
+            hs = ' '.join("'sha256-%s'" % base64.b64encode(hashlib.sha256(m.encode()).digest()).decode()
+                          for m in re.findall(r'<style>(.*?)</style>', raw.decode(), re.S))
+            assert not re.search(r'<script(?![^>]*\bsrc=)', raw.decode()), f'inline script in {rel}'
+            e['c'] = CSP % hs
         if ext in TEXT:
             e['br'] = base64.b64encode(brotli.compress(raw, quality=11)).decode()
             e['gz'] = base64.b64encode(gzip.compress(raw, 9, mtime=0)).decode()
@@ -94,19 +107,25 @@ const LINK = %s;
 const cache = new Map();
 const bytes = s => { let b = cache.get(s); if (!b) { const d = atob(s); b = new Uint8Array(d.length); for (let i = 0; i < d.length; i++) b[i] = d.charCodeAt(i); cache.set(s, b); } return b; };
 const SEC = {
-  'strict-transport-security': 'max-age=31536000; includeSubDomains',
+  'strict-transport-security': 'max-age=63072000; includeSubDomains; preload',
   'x-content-type-options': 'nosniff',
   'referrer-policy': 'strict-origin-when-cross-origin',
   'permissions-policy': 'camera=(), microphone=(), geolocation=(), interest-cohort=()',
-  'x-frame-options': 'SAMEORIGIN',
+  'x-frame-options': 'DENY',
+  'cross-origin-opener-policy': 'same-origin',
+  'cross-origin-resource-policy': 'same-origin',
+  'x-permitted-cross-domain-policies': 'none',
 };
 export default {
   async fetch(req) {
     const url = new URL(req.url);
-    if (url.hostname.startsWith('www.')) { url.hostname = url.hostname.slice(4); return Response.redirect(url.toString(), 301); }
-    if (req.method !== 'GET' && req.method !== 'HEAD') return new Response('Method not allowed', { status: 405, headers: { allow: 'GET, HEAD' } });
-    let p = decodeURIComponent(url.pathname); if (p.endsWith('/')) p += 'index.html';
-    if (p === '/en') { url.pathname = '/en/'; return Response.redirect(url.toString(), 301); }
+    const go = to => new Response(null, { status: 301, headers: { ...SEC, location: to } });
+    if (url.hostname.startsWith('www.')) { url.hostname = url.hostname.slice(4); return go(url.toString()); }
+    if (req.method !== 'GET' && req.method !== 'HEAD') return new Response('Method not allowed', { status: 405, headers: { ...SEC, allow: 'GET, HEAD' } });
+    let p; try { p = decodeURIComponent(url.pathname); } catch { return new Response('Bad request', { status: 400, headers: SEC }); }
+    if (p.endsWith('/')) p += 'index.html';
+    if (p === '/en') { url.pathname = '/en/'; return go(url.toString()); }
+    if (p.includes('..') || p.includes('\\0')) return new Response('Bad request', { status: 400, headers: SEC });
     let f = F[p], status = 200;
     if (!f) { if (/\\.[a-z0-9]+$/i.test(p)) return new Response('Not found', { status: 404, headers: SEC }); p = p.startsWith('/en/') ? '/en/index.html' : '/index.html'; f = F[p]; }
     const html = p.endsWith('.html');
@@ -115,7 +134,7 @@ export default {
     h.set('etag', f.e);
     h.set('vary', 'accept-encoding');
     h.set('cache-control', html ? 'public, max-age=0, must-revalidate' : (url.searchParams.has('v') ? 'public, max-age=31536000, immutable' : 'public, max-age=86400'));
-    if (html) h.set('link', LINK);
+    if (html) { h.set('link', LINK); h.set('content-security-policy', f.c); }
     const inm = req.headers.get('if-none-match');
     if (inm && inm.split(/,\\s*/).some(x => x.replace(/^W\\//, '') === f.e)) return new Response(null, { status: 304, headers: h });
     const ae = (req.cf && req.cf.clientAcceptEncoding) || req.headers.get('accept-encoding') || '';
