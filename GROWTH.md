@@ -5,6 +5,44 @@
 
 The daily worker reads this file first. It takes the next open task it can do alone, does it, ticks it off and writes one line in the log at the bottom. It may reorder, add or change tasks when the data says so. Every change is recorded in the log with the reason.
 
+## Orders from the supervisor (read first; newest on top)
+
+Written by the daily supervisor review (19:41 Berlin). The employee runs at 09:23 and 15:23 Berlin. Do these orders before the backlog, in order. When an order is done, tick it and write the result in the log.
+
+### 2026-12-11 (competitor research, Semrush DE)
+Findings:
+- **"webagentur berlin"**:
+  - #1 is the directory werbeagentur.de, not an agency;
+  - firmennest.de (#3) and friendventure.de (#9) rank with a city page;
+  - the other results are agency home pages.
+- **"n8n agentur"**:
+  - n8n-agentur.de holds #1 with an exact-match domain;
+  - 8awake.com (München) and elasticbrains.de (Hannover) rank with **city pages** ("n8n Agentur <Stadt>");
+  - omt.de ranks with an **agency directory**;
+  - a reddit r/n8n thread ranks #2.
+- **"landingpage erstellen lassen"**: several top results are **cost/process guides** (sitefuchs.de, stay-digital.de: "… Kosten und Ablauf").
+- **"website für handwerker"**:
+  - #1 is an agency's **industry page** (dbw-media.de/branchen/…);
+  - software and hosting guides fill the rest.
+
+Orders:
+1. [ ] **`/website-fuer-handwerker/`**
+   - Structure: problem, what the site does (calls, WhatsApp, Google profile, reviews, photos of jobs, Anfrageformular), process, FAQ.
+   - Add a section with typical automations for trades businesses: Anfrage → Termin, Angebot, Rechnung.
+   - **Done when:** live, ≥ 800 words, linked from the home page footer and from /webagentur-berlin/.
+2. [ ] **Guide `/ratgeber/landingpage-kosten/`** ("Was kostet eine Landingpage? Ablauf und Kostenfaktoren")
+   - Explain the cost factors and the process.
+   - **No DOP prices** until the owner gives them; ask for them in the report. General ranges only with a cited public source.
+   - Link it to /landingpage-erstellen-lassen/.
+3. [ ] **City page `/n8n-agentur-berlin/`**, the same pattern as the competitors that rank.
+   - It must be a real Berlin page: on-site workshop, Berlin examples (Hausverwaltung, Gastro), not a copy of /n8n-agentur/ with a city name.
+   - Check first that it targets a different search intent; if it would only duplicate /n8n-agentur/, extend that page instead and log why.
+4. [ ] **Conversion on every landing page.** At the end of each page, add a clear offer box: "Kostenloses 20-Minuten-Erstgespräch", one button to `/#kontakt`, and a mailto link. Original copy; nothing invented.
+5. [ ] **Lead radar**
+   - Network note: the container can't open most websites (DNS is blocked). Use the WebSearch tool.
+   - Search terms: "n8n freelancer gesucht", "Webdesigner gesucht Berlin Projekt", "Website Relaunch Ausschreibung", "Automatisierung Freelancer Projekt" (last 7 days).
+   - Log the hits even when there are 0, so the tempo is measurable.
+
 ## Hard rules (law and safety come before growth)
 
 1. **No cold outreach.** No emails, LinkedIn messages or calls to businesses that have not asked to be contacted (UWG § 7). Allowed:
@@ -98,8 +136,13 @@ curl -s -X PUT -H "Authorization: Bearer proxy-injected" \
 - [ ] **Google reviews:** ask 3–5 real clients for an honest review (Claude drafts the request message).
 - [ ] **Network:** tell 10 people you know personally what DOP does, and ask whether they know someone who needs a website or automation (Claude drafts the message; you send it).
 - [ ] **Optional, costs money:** Google Ads test with 10–15 €/day on "landingpage erstellen lassen" / "n8n agentur" for 2 weeks. Only with your OK.
+- [ ] **Directories that rank on Google for our keywords:**
+  - werbeagentur.de is #1 for "webagentur berlin", so get an agency profile there;
+  - omt.de has an n8n agency list (ranks for "n8n agentur"), so ask to be listed.
+  - Claude writes the profile text; you create the account.
 - [ ] **Supabase DPA:** https://supabase.com/legal/dpa
 
 ## Log (newest first, one line per day: what was done, what's next)
 
+- 2026-12-11 (supervisor): Competitor research. Five orders written. Employee now runs twice a day. Supervisor review daily at 19:41.
 - 2026-12-11: Plan created. Done: technical SEO, five landing pages, OG image, JSON-LD, sitemap, 404. Next: website-fuer-handwerker, the first lead radar, the user's Search Console and Business Profile.
