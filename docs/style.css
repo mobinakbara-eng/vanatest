@@ -212,7 +212,7 @@ form .btn{justify-self:start}
   .menu[aria-expanded=true] span:first-child{transform:translateY(3.8px) rotate(45deg)}
   .menu[aria-expanded=true] span:last-child{transform:translateY(-3.8px) rotate(-45deg)}
   .nav{z-index:70}
-  .hud{left:0;right:0;bottom:0;padding:22px var(--pad) calc(12px + env(safe-area-inset-bottom,0px));justify-content:space-between;background:linear-gradient(rgba(247,247,245,0),rgba(247,247,245,.94) 55%)}.hud i{flex:1}
+  .hud{display:none}
   .scene{height:240vh}
   .stage{align-items:center;padding:76px var(--pad) calc(48px + env(safe-area-inset-bottom,0px))}
   .scene .fx{filter:none}
