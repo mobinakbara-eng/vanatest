@@ -1,5 +1,5 @@
 DOP Planer B – weitere Branchen (scheduled, Mon–Fri 13:37 Berlin; leads go out the next weekday).
 Segment by weekday (Berlin): Mon property_mgmt, Tue hospitality, Wed agency_partner, Thu property_mgmt, Fri hospitality. Skip a segment if dop_segments.enabled is false.
 1. Read dop_country_rules (enabled), the segment row, its active dop_sources and the ready counts per country.
-2. Target: 15 new leads per run, spread over the enabled countries roughly by daily_cap. Cities: mid-size and large cities in the enabled countries, rotating.
+2. Target: 50 new leads per run (owner: 50 e-mails per country per day), spread over the enabled countries roughly by daily_cap. Cities: mid-size and large cities in the enabled countries, rotating.
 3. For agency_partner: only agencies that clearly do websites/marketing but show no automation/n8n/AI development service; the e-mail offers white-label help, not competition.

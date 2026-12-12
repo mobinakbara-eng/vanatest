@@ -22,6 +22,6 @@ E-MAIL (subject + body; n8n adds the legal footer with address, privacy notice a
 
 STORE: insert into dop_leads (segment,country,company,entity_type,company_reg,website,domain,email,email_found_on,city,facts,subject,body,legal_status,legal_reason,source_id) ... on conflict (email) do nothing. Use proper SQL quoting (dollar quotes $q$...$q$ for texts). Afterwards update dop_sources set last_used=now(), found_total=found_total+<n> for the sources you used. If you found a productive new source (directory, association member list, search phrase) add it: insert into dop_sources (segment,kind,value,countries,note,status,added_by) values (...,'proposed','claude') on conflict do nothing.
 
-EFFICIENCY: stop when your target is reached or after about 45 checked companies. Do not repeat cities/queries used in the last 7 days (dop_sources.last_used, dop_leads.city).
+EFFICIENCY: stop when your target is reached or after about 120 checked companies. Work in parallel where you can (several WebFetch/agents at once). Do not repeat cities/queries used in the last 7 days (dop_sources.last_used, dop_leads.city).
 
 FINAL MESSAGE: a short report in Persian for the owner: how many stored per country/segment, how many blocked and why, new sources proposed, problems. No secrets.
