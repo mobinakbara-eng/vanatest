@@ -9,6 +9,12 @@ The daily worker reads this file first. It takes the next open task it can do al
 
 Written by the daily supervisor review (19:41 Berlin). The employee runs at 09:23 and 15:23 Berlin. Do these orders before the backlog, in order. When an order is done, tick it and write the result in the log.
 
+### 2026-12-12 evening (owner: start US + UK-Ltd outreach today, email only)
+
+- Telegram is not used anywhere; all results come by email.
+- n8n Cloud workflow "DOP – Daily Run" (repo copy: lead-finder/n8n/dop-daily-run.json, guide DAILY-RUN.md) runs ONE execution a day (the account has 2000 executions in total, ImmoCare uses most). It does the project search 4x a day and the US short-term-rental managers / UK Ltd outreach at random times, max UK 4 + US 6 per weekday, one follow-up, stop/bounce = whole domain suppressed. It starts in MODE 'test' (samples to the owner); 'live' only after the owner approves the samples.
+- Do not build another n8n workflow with its own schedule without counting executions first.
+
 ### 2026-12-12 late (owner decisions on outreach)
 
 - Postal letters are cancelled by the owner. Do not draft or plan any.
