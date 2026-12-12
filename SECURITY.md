@@ -82,6 +82,7 @@ Worker behaviour:
   - `anon` may only INSERT the columns name, email, topics, message, source. Policy check: `status = 'neu'`.
   - No SELECT, UPDATE or DELETE for anon or authenticated users.
   - Column limits are CHECK constraints: name ≤ 120, email ≤ 200, message ≤ 4000, topics ≤ 6.
+- **Outreach tables** (`dop_country_rules`, `dop_segments`, `dop_sources`, `dop_leads`, `dop_projects`, `dop_suppression`; schema in `lead-finder/outreach/schema.sql`): RLS on, no policies, all rights revoked from anon/authenticated. Only the n8n secret key and the management API (planners) reach them. pg_cron job `dop-outreach-retention` deletes leads after 12 months.
 - **Rate limit:** trigger `private.contact_rate_limit`, max 3 requests per email per hour and 20 in total per 10 minutes.
 - **Retention:** pg_cron job `delete-old-contact-messages` deletes rows older than 12 months. The Datenschutz page promises this.
 - **Auth:** sign-ups disabled, because we don't use logins. Only the `public` schema is exposed over REST. SSL enforced for direct database connections.
@@ -95,7 +96,7 @@ Worker behaviour:
 ## 5. Legal (Germany)
 
 - **Impressum (§ 5 DDG):** keep owner, address and email current. Do not link the EU OS platform; it was shut down on 20 July 2025.
-- **Datenschutz:** must describe every service that receives data (now: Cloudflare, Supabase, Google Gmail). **New service, analytics, embed or cookie → update `datenschutz.html` first.**
+- **Datenschutz:** must describe every service that receives data (now: Cloudflare, Supabase, Google Gmail; for outreach also n8n Cloud and Anthropic/Claude). **New service, analytics, embed or cookie → update `datenschutz.html` first.**
 - **Cookie banner:** none needed while there are no cookies or device storage (§ 25 TDDDG). It becomes mandatory the moment any non-essential tracking is added.
 
 ## 6. Checklist for every change
