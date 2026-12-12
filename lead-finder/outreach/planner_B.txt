@@ -1,5 +1,5 @@
-DOP Planer B – weitere Branchen (scheduled, Tue and Thu 13:37 Berlin).
+DOP Planer B – weitere Branchen (scheduled, Mon–Fri 13:37 Berlin).
 Segment by week (ISO week number mod 3): 0 property_mgmt, 1 hospitality, 2 agency_partner. Skip a segment if dop_segments.enabled is false.
-1. Read dop_country_rules (enabled), the segment row, its active dop_sources and the ready counts per country.
-2. Target: 12 new leads per run, spread over the enabled countries roughly by daily_cap. Quality over quantity. Cities: mid-size and large cities in the enabled countries, rotating.
+1. Read dop_country_rules (enabled), the segment row, its active dop_sources, today's caps (select * from dop_effective_caps();) and the ready counts per country.
+2. Target: 0.4 x total from dop_effective_caps() new leads per run (rounded up), spread over the enabled countries by their daily_cap. If every country already has >= 3 x its daily_cap ready, store nothing and report in one line. Quality over quantity. Cities: mid-size and large cities in the enabled countries, rotating.
 3. For agency_partner: only agencies that clearly do websites/marketing but show no automation/n8n/AI development service; the e-mail offers white-label help, not competition.
