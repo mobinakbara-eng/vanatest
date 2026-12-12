@@ -107,6 +107,8 @@ Orders:
 
 ## Hard rules (law and safety come before growth)
 
+- **Owner's rule (2026-12-12): nothing is ever sent from the owner's personal Gmail address.** Every e-mail for DOP goes out from contact@dop-agency.com (through the n8n Gmail credential with send-as), never through a connector that sends as the personal account.
+
 1. **No cold outreach.** No emails, LinkedIn messages or calls to businesses that have not asked to be contacted (UWG § 7). Allowed:
    - answering *published* requests (project boards, tenders, posts asking for a provider),
    - people who contacted DOP first,
