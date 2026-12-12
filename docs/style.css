@@ -3,13 +3,12 @@ VOICE   bold, calm, precise Berlin studio
 IDEA    sand: each service is a sculpture of black sand that crumbles, runs down the page and settles into the next one
 PICTURE fixed WebGL stage on paper white; scenes pin while the sculpture turns, sand pours between chapters
 COLOUR  paper #f7f7f5, ink #0d1014, slate greys, DOP blue #4f8fb3 as the only accent
-TYPE    Oswald condensed for display, Chakra Petch for UI, system sans for reading
+TYPE    Chakra Petch (DOP brand font) for display and UI, system sans for reading
 */
-@font-face{font-family:"Oswald";src:url(fonts/oswald.woff2) format("woff2");font-weight:200 700;font-display:swap}
 @font-face{font-family:"Chakra";src:url(fonts/chakra-500.woff2) format("woff2");font-weight:500;font-display:swap}
-@font-face{font-family:"Chakra";src:url(fonts/chakra-600.woff2) format("woff2");font-weight:600;font-display:swap}
+@font-face{font-family:"Chakra";src:url(fonts/chakra-600.woff2) format("woff2");font-weight:600 700;font-display:swap}
 :root{color-scheme:light;--bg:#f7f7f5;--ink:#0d1014;--mute:#5d6672;--gold:#2f78a3;--blue:#4f8fb3;--ice:#2f78a3;--line:rgba(13,16,20,.14);
-  --pad:clamp(20px,4.2vw,64px);--body:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;--disp:"Oswald","Arial Narrow",sans-serif;--ui:"Chakra",system-ui,sans-serif;--vh:100svh}
+  --pad:clamp(20px,4.2vw,64px);--body:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;--disp:"Chakra","Arial",sans-serif;--ui:"Chakra",system-ui,sans-serif;--vh:100svh}
 *{box-sizing:border-box;margin:0;padding:0;min-width:0}
 html{background:var(--bg);scroll-padding-top:0}
 body{background:var(--bg);color:var(--ink);font:16px/1.6 var(--body);-webkit-font-smoothing:antialiased;overflow-x:clip}
@@ -43,7 +42,7 @@ html:not(.loading) .loader{opacity:0;visibility:hidden}
 .lang{font:600 13px var(--ui);letter-spacing:.06em;padding:10px 4px;opacity:.7;transition:opacity .3s}.lang:hover{opacity:1}
 .sheet{position:fixed;inset:0;z-index:55;display:flex;flex-direction:column;justify-content:center;padding:0 var(--pad);background:rgba(247,247,245,.98);clip-path:circle(0 at calc(100% - 42px) 42px);transition:clip-path .8s cubic-bezier(.7,0,.2,1)}
 .sheet.open{clip-path:circle(150% at calc(100% - 42px) 42px)}
-.sheet a{display:flex;align-items:baseline;gap:16px;font:600 clamp(40px,11vw,72px)/1.12 var(--disp);text-transform:uppercase;transform:translateY(30px);opacity:0;transition:transform .6s,opacity .6s}
+.sheet a{display:flex;align-items:baseline;gap:16px;font:600 clamp(34px,9vw,64px)/1.15 var(--disp);transform:translateY(30px);opacity:0;transition:transform .6s,opacity .6s}
 .sheet a small{font:500 13px var(--ui);color:var(--gold)}
 .sheet.open a{transform:none;opacity:1}
 .sheet.open a:nth-child(2){transition-delay:.05s}.sheet.open a:nth-child(3){transition-delay:.1s}.sheet.open a:nth-child(4){transition-delay:.15s}.sheet.open a:nth-child(5){transition-delay:.2s}.sheet.open a:nth-child(6){transition-delay:.25s}
@@ -55,14 +54,14 @@ html:not(.loading) .loader{opacity:0;visibility:hidden}
 
 /* bridge lines shown while particles are dust */
 .bridges{position:fixed;inset:0;z-index:3;pointer-events:none;display:grid;place-items:center}
-.bridge{grid-area:1/1;max-width:min(900px,86vw);text-align:center;font:500 clamp(22px,3.2vw,44px)/1.15 var(--disp);text-transform:uppercase;letter-spacing:.01em;opacity:0;will-change:opacity,transform,filter}
+.bridge{grid-area:1/1;max-width:min(900px,86vw);text-align:center;font:600 clamp(22px,3.2vw,44px)/1.15 var(--disp);letter-spacing:-.005em;opacity:0;will-change:opacity,transform,filter}
 .bridge b{color:var(--gold);font-weight:600}
 
 /* type */
 .idx{display:block;font:500 13px var(--ui);color:var(--gold);letter-spacing:.08em;margin-bottom:20px}
-h1,h2{font-family:var(--disp);font-weight:700;text-transform:uppercase;letter-spacing:-.005em;line-height:.9}
-h1{font-size:min(clamp(58px,9.6vw,168px),12.5vh)}
-h2{font-size:min(clamp(50px,7.6vw,132px),11.5vh)}
+h1,h2{font-family:var(--disp);font-weight:600;letter-spacing:-.01em;line-height:1.02}
+h1{font-size:min(clamp(42px,7vw,122px),9.6vh)}
+h2{font-size:min(clamp(36px,5.5vw,96px),8.6vh)}
 .out{color:transparent;-webkit-text-stroke:1.5px var(--ink)}
 .split .w{display:inline-block;white-space:nowrap}
 .split .c{display:inline-block;will-change:transform,opacity}
@@ -106,7 +105,7 @@ h2{font-size:min(clamp(50px,7.6vw,132px),11.5vh)}
 /* expertise */
 .exp .stage{flex-direction:column;justify-content:center;gap:clamp(30px,6vh,70px);padding:0}
 .mq{width:100%;overflow:hidden;white-space:nowrap}
-.mq-in{display:inline-block;font:700 clamp(80px,14vw,240px)/1 var(--disp);text-transform:uppercase;will-change:transform}
+.mq-in{display:inline-block;font:600 clamp(70px,11vw,200px)/1 var(--disp);will-change:transform}
 .mq-in span{margin-right:.25em}
 .cols4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:24px;width:100%;padding:0 var(--pad)}
 .cols4 h3{font:600 22px var(--disp);text-transform:uppercase;letter-spacing:.04em;padding-bottom:12px;margin-bottom:12px;border-bottom:1px solid var(--line)}
@@ -126,7 +125,7 @@ h2{font-size:min(clamp(50px,7.6vw,132px),11.5vh)}
 .card div{position:absolute;left:14px;right:14px;bottom:14px;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 18px;border-radius:12px;background:rgba(255,255,255,.86);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
 .card b{font:600 19px var(--disp);text-transform:uppercase;letter-spacing:.03em}.card span{font-size:13px;color:var(--mute);text-align:right}
 .card.more{display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:26px;padding:40px;aspect-ratio:16/10;background:linear-gradient(135deg,rgba(79,143,179,.14),rgba(13,16,20,.04))}
-.card.more p{font:700 clamp(36px,4vw,60px)/.95 var(--disp);text-transform:uppercase}
+.card.more p{font:600 clamp(32px,3.4vw,52px)/1 var(--disp)}
 .logos{display:flex;align-items:center;width:max-content;animation:belt 32s linear infinite reverse}
 .logos img{margin-right:64px}
 .logos img{height:30px;width:auto;flex:none;filter:grayscale(1) contrast(1.1);mix-blend-mode:multiply;opacity:.6}
@@ -174,7 +173,7 @@ details p{padding:0 40px 26px 0;max-width:620px}
 
 /* contact */
 .contact{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(30px,5vw,80px);align-items:center;min-height:100vh}
-.contact h2{font-size:min(clamp(80px,13vw,220px),19vh)}
+.contact h2{font-size:min(clamp(56px,9.4vw,160px),14vh)}
 .c-copy p{max-width:440px;margin-top:26px}
 .mail{display:inline-block;margin-top:26px;font:600 clamp(22px,2.6vw,34px) var(--disp);border-bottom:1px solid var(--gold)}
 form{display:grid;gap:18px;padding:clamp(22px,3vw,36px);border:1px solid var(--line);border-radius:24px;background:rgba(255,255,255,.78);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
@@ -219,8 +218,8 @@ form .btn{justify-self:start}
   .rv{filter:none}
   .stage:before{display:none}
   .txt,.hero .txt{width:100%;margin:0!important}
-  h1{font-size:clamp(48px,15vw,84px)}
-  h2{font-size:clamp(44px,13.4vw,76px)}
+  h1{font-size:clamp(34px,10.6vw,60px)}
+  h2{font-size:clamp(30px,9.6vw,54px)}
   .out{-webkit-text-stroke-width:1.1px}
   .txt p{font-size:15.5px;margin-top:16px}
   .lead{font-size:16px!important}

@@ -27,11 +27,10 @@ ORG = {
 }
 
 CSS = '''
-@font-face{font-family:"Oswald";src:url(/fonts/oswald.woff2) format("woff2");font-weight:200 700;font-display:swap}
 @font-face{font-family:"Chakra";src:url(/fonts/chakra-500.woff2) format("woff2");font-weight:500;font-display:swap}
-@font-face{font-family:"Chakra";src:url(/fonts/chakra-600.woff2) format("woff2");font-weight:600;font-display:swap}
+@font-face{font-family:"Chakra";src:url(/fonts/chakra-600.woff2) format("woff2");font-weight:600 700;font-display:swap}
 :root{color-scheme:light;--bg:#f7f7f5;--ink:#0d1014;--mute:#5d6672;--blue:#2f78a3;--line:rgba(13,16,20,.14);--card:#fff;
---pad:clamp(20px,4.2vw,64px);--disp:"Oswald","Arial Narrow",sans-serif;--ui:"Chakra",system-ui,sans-serif}
+--pad:clamp(20px,4.2vw,64px);--disp:"Chakra","Arial",sans-serif;--ui:"Chakra",system-ui,sans-serif}
 *{box-sizing:border-box;margin:0;padding:0}
 body{background:var(--bg);color:var(--ink);font:17px/1.7 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased}
 a{color:inherit}img{display:block;max-width:100%;height:auto}
@@ -45,11 +44,11 @@ header nav a{text-decoration:none;opacity:.7}header nav a:hover,header nav a[ari
 main{max-width:1120px;margin:0 auto;padding:0 var(--pad)}
 .hero{padding:clamp(56px,10vh,120px) 0 clamp(40px,6vh,70px)}
 .kick{font:500 13px var(--ui);color:var(--blue);letter-spacing:.14em;text-transform:uppercase;margin-bottom:18px}
-h1{font:600 clamp(44px,7.4vw,104px)/.98 var(--disp);text-transform:uppercase;letter-spacing:-.01em;max-width:15ch}
+h1{font:600 clamp(34px,5.6vw,80px)/1.04 var(--disp);letter-spacing:-.01em;max-width:18ch}
 .lead{font-size:clamp(18px,1.6vw,21px);color:#2b3138;max-width:62ch;margin:26px 0 32px}
 .ctas{display:flex;flex-wrap:wrap;gap:12px}
 section{padding:clamp(44px,7vh,80px) 0;border-top:1px solid var(--line)}
-h2{font:600 clamp(32px,4.4vw,56px)/1.02 var(--disp);text-transform:uppercase;margin-bottom:22px;max-width:20ch}
+h2{font:600 clamp(26px,3.4vw,44px)/1.1 var(--disp);margin-bottom:22px;max-width:26ch}
 h3{font:600 21px/1.25 var(--disp);text-transform:uppercase;letter-spacing:.02em;margin-bottom:8px}
 section>p,.prose p{max-width:68ch;color:#2b3138;margin-bottom:14px}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px;margin-top:26px}
@@ -117,7 +116,6 @@ def layout(pages, *, title, description, path, body, schema, current=None, robot
 <meta name="robots" content="{robots}">
 <link rel="canonical" href="{url}">
 <link rel="icon" href="/assets/dop-logo.svg" type="image/svg+xml">
-<link rel="preload" href="/fonts/oswald.woff2" as="font" type="font/woff2" crossorigin>
 <meta property="og:type" content="website"><meta property="og:site_name" content="DOP"><meta property="og:locale" content="de_DE">
 <meta property="og:title" content="{H.escape(title)}"><meta property="og:description" content="{H.escape(description)}">
 <meta property="og:url" content="{url}"><meta property="og:image" content="{SITE}/assets/og-dop.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
