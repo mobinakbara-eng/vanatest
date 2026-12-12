@@ -1,3 +1,5 @@
+> 🆕 **DOP Project Sniper** (هر ۱۰ دقیقه پروژه‌های تازه در همه‌ی دنیا، با متن پیشنهاد آماده در تلگرام): راهنما در [`PROJECT-SNIPER.md`](PROJECT-SNIPER.md)
+
 > 🆕 **DOP Opportunity Hunter** (پروژه‌ها و مناقصه‌های منتشرشده در آلمان، با امتیاز و Anschreiben آلمانی): راهنما در [`OPPORTUNITY-HUNTER.md`](OPPORTUNITY-HUNTER.md)
 
 # 🎯 Dope Lead Finder — نسخهٔ n8n

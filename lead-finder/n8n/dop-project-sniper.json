@@ -1,0 +1,165 @@
+{
+  "name": "DOP Project Sniper – weltweit, alle 10 Minuten",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "minutes",
+              "minutesInterval": 10
+            }
+          ]
+        }
+      },
+      "id": "2386f4d4-9fcd-5247-93c9-984d063d6f27",
+      "name": "Every 10 minutes",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// ─── DOP Project Sniper · SOURCES (edit here) ─────────────────────\n// Every source is a public listing of projects that clients posted themselves.\n// One source failing never stops the others.\nconst KEYWORDS = ['website', 'wordpress', 'webflow', 'landing page', 'web app', 'n8n', 'automation', 'zapier', 'make.com', 'chatbot', 'ai agent', 'api integration', 'smoobu', 'airbnb'];\nconst REDDIT = ['forhire', 'n8n', 'hiring', 'smallbusiness'];\nconst RSS = [\n  { source: 'n8n Community Jobs', url: 'https://community.n8n.io/c/jobs/13.rss' },\n];\nconst MAX_AGE_HOURS = 24;            // ignore anything older\n// ───────────────────────────────────────────────────────────────────\n\nconst UA = 'Mozilla/5.0 (compatible; DOP-project-alerts/1.0)';\nconst out = [], errors = [];\nconst strip = s => String(s || '').replace(/<!\\[CDATA\\[|\\]\\]>/g, '').replace(/<[^>]+>/g, ' ').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '\"').replace(/&#39;|&#x27;/g, \"'\").replace(/\\s+/g, ' ').trim();\nconst tag = (xml, t) => { const m = xml.match(new RegExp(`<${t}[^>]*>([\\\\s\\\\S]*?)</${t}>`, 'i')); return m ? m[1] : ''; };\nconst now = Date.now();\nconst fresh = t => !t || now - t < MAX_AGE_HOURS * 3600000;\n\n// 1) Freelancer.com: public search of open projects, newest first\nfor (const q of KEYWORDS) {\n  try {\n    const r = await this.helpers.httpRequest({ url: 'https://www.freelancer.com/api/projects/0.1/projects/active/', qs: { query: q, limit: 30, full_description: true, sort_field: 'time_updated' }, headers: { 'User-Agent': UA }, json: true });\n    for (const p of (r.result && r.result.projects) || []) {\n      const t = (p.time_submitted || 0) * 1000;\n      if (!fresh(t)) continue;\n      out.push({ id: 'fl-' + p.id, source: 'Freelancer.com', title: p.title, description: p.description || p.preview_description || '',\n        url: `https://www.freelancer.com/projects/${p.seo_url}`, posted: t || null, bids: p.bid_stats ? p.bid_stats.bid_count : null,\n        budgetMin: p.budget && p.budget.minimum, budgetMax: p.budget && p.budget.maximum, currency: p.currency && p.currency.code,\n        hourly: p.type === 'hourly', country: p.owner && p.owner.location && p.owner.location.country && p.owner.location.country.name });\n    }\n  } catch (e) { errors.push(`Freelancer.com \"${q}\": ${e.message}`); }\n}\n\n// 2) Reddit: only posts that say [Hiring] or clearly look for someone\nfor (const sub of REDDIT) {\n  try {\n    const xml = await this.helpers.httpRequest({ url: `https://www.reddit.com/r/${sub}/new/.rss?limit=50`, headers: { 'User-Agent': UA } });\n    for (const e of String(xml).split('<entry>').slice(1)) {\n      const title = strip(tag(e, 'title'));\n      const hiring = /\\[hiring\\]|\\bhiring\\b|looking for (a |an )?(developer|freelancer|expert|someone|agency|designer)|need (a |an )?(developer|freelancer|expert|someone|agency|designer)|paid (gig|project)/i.test(title);\n      if (!hiring || /\\[for hire\\]/i.test(title)) continue;\n      const link = (e.match(/<link href=\"([^\"]+)\"/) || [])[1];\n      const t = Date.parse(strip(tag(e, 'updated')) || strip(tag(e, 'published')));\n      if (!fresh(t)) continue;\n      out.push({ id: 'rd-' + (strip(tag(e, 'id')) || link), source: `Reddit r/${sub}`, title, description: strip(tag(e, 'content')).slice(0, 3000), url: link, posted: t || null });\n    }\n  } catch (e) { errors.push(`Reddit r/${sub}: ${e.message}`); }\n}\n\n// 3) RSS feeds (forums, job boards)\nfor (const f of RSS) {\n  try {\n    const xml = await this.helpers.httpRequest({ url: f.url, headers: { 'User-Agent': UA } });\n    for (const it of String(xml).split('<item>').slice(1)) {\n      const title = strip(tag(it, 'title'));\n      if (/\\[for hire\\]|for hire|available for/i.test(title)) continue;\n      const t = Date.parse(strip(tag(it, 'pubDate')));\n      if (!fresh(t)) continue;\n      const link = strip(tag(it, 'link'));\n      out.push({ id: 'rss-' + (strip(tag(it, 'guid')) || link), source: f.source, title, description: strip(tag(it, 'description')).slice(0, 3000), url: link, posted: t || null });\n    }\n  } catch (e) { errors.push(`${f.source}: ${e.message}`); }\n}\n\nif (errors.length) console.log('Source errors:', errors);\nreturn out.map(o => ({ json: o }));\n"
+      },
+      "id": "bf1adaab-01b0-5fc6-97bf-4dc392957ec9",
+      "name": "Fetch project sites",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        240,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "mailbox": "DOP-Alerts",
+        "postProcessAction": "read",
+        "options": {
+          "customEmailConfig": "[\"UNSEEN\"]"
+        }
+      },
+      "id": "6dcb2a64-8a13-5c76-bf62-6b481ac7de4c",
+      "name": "Project alert e-mails (IMAP)",
+      "type": "n8n-nodes-base.emailReadImap",
+      "typeVersion": 2,
+      "position": [
+        0,
+        220
+      ],
+      "disabled": true,
+      "notes": "Optional: Gmail label DOP-Alerts with Upwork / Malt / freelancermap / PeoplePerHour alert e-mails. Add IMAP credential, then enable."
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "// Turns one project-alert e-mail (Upwork, Malt, freelancermap, PeoplePerHour, Contra, …) into an opportunity.\nconst m = $input.item.json;\nconst html = m.textHtml || m.html || '';\nconst text = (m.textPlain || m.text || html.replace(/<[^>]+>/g, ' ')).replace(/\\s+/g, ' ').trim();\nconst links = [...new Set((html + ' ' + text).match(/https?:\\/\\/[^\\s\"'<>)]+/g) || [])]\n  .filter(u => /job|project|projekt|mission|gig|offer|auftrag/i.test(u) && !/unsubscribe|abmelden|settings|privacy|datenschutz|\\.png|\\.jpg|\\.gif/i.test(u)).slice(0, 8);\nconst from = String(m.from && (m.from.text || m.from) || '');\nconst source = (from.match(/@([\\w.-]+)/) || [])[1] || 'Alert-E-Mail';\nreturn { json: { id: 'mail-' + (m.messageId || m.subject + m.date), source: 'Alert: ' + source, title: m.subject || '(ohne Betreff)',\n  description: text.slice(0, 4000), url: links[0] || '', links, posted: Date.parse(m.date) || Date.now() } };"
+      },
+      "id": "7365aee6-6c19-5c90-8004-19401cc9046a",
+      "name": "Read alert e-mail",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        240,
+        220
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// ─── DOP Project Sniper · SCORE + PROPOSAL (edit here) ────────────\nconst S = {\n  name: 'Aminhassan',\n  company: 'DOP',\n  website: 'https://dop-agency.com',\n  minScore: 45,                 // only send projects with score ≥ this\n  minBudgetUsd: 150,            // smaller fixed budgets are skipped\n  minHourlyUsd: 20,\n};\n// Only real work. Each line: what we did, and where to see it.\nconst WORK = {\n  rental: { en: 'ImmoCare4U (short-term rentals, Berlin): we connected Smoobu with Booking.com, Airbnb, WhatsApp and e-mail, so bookings land in one place and guests get their details on WhatsApp and a confirmation by e-mail. https://dop-agency.com/smoobu-automatisierung/',\n            de: 'ImmoCare4U (Ferienwohnungen, Berlin): Smoobu mit Booking.com, Airbnb, WhatsApp und E-Mail verbunden. Buchungen laufen an einer Stelle zusammen, Gäste bekommen ihre Infos per WhatsApp und eine Bestätigung per E-Mail. https://dop-agency.com/smoobu-automatisierung/' },\n  web:    { en: 'Law firm website for Ali Erkan (Berlin): 3D hero, three languages, no cookies, tuned for fast loading on phones. https://dop-agency.com/referenz-kanzlei-erkan/',\n            de: 'Kanzlei-Website für Rechtsanwalt Ali Erkan (Berlin): 3D-Einstieg, drei Sprachen, ohne Cookies, auf schnelles Laden am Handy optimiert. https://dop-agency.com/referenz-kanzlei-erkan/' },\n  app:    { en: 'AORA, an operations workspace web app. https://aora-plattform.com',\n            de: 'AORA, ein Betriebs-Workspace als Web-App. https://aora-plattform.com' },\n  site2:  { en: 'ImmoCare4U property management website with enquiry automation. https://immocare4u.com',\n            de: 'Website für das Immobilienmanagement ImmoCare4U mit automatisierter Anfragebearbeitung. https://immocare4u.com' },\n};\n// ───────────────────────────────────────────────────────────────────\nconst RX = s => new RegExp(s, 'i');\nconst CAT = {\n  rental: RX('smoobu|airbnb|booking\\\\.com|vacation rental|short[- ]term rental|holiday (let|rental)|ferienwohnung|guesty|hostaway|lodgify|beds24|channel manager|property management|hausverwaltung'),\n  auto:   RX('\\\\bn8n\\\\b|automat|zapier|make\\\\.com|integromat|workflow|\\\\bapi\\\\b|integration|webhook|crm|hubspot|airtable|google sheets|scrap|pipedrive|gohighlevel|schnittstelle'),\n  ai:     RX('\\\\bai\\\\b|\\\\bki\\\\b|chat\\\\s?bot|\\\\bgpt|openai|claude|\\\\bllm|ai agent|ki-agent|rag\\\\b|voice agent|whatsapp bot'),\n  web:    RX('website|web\\\\s?site|webseite|landing\\\\s?page|wordpress|webflow|framer|elementor|shopify|homepage|web design|webdesign|redesign|relaunch|frontend|next\\\\.js|react'),\n  app:    RX('web app|web-app|saas|dashboard|portal|mvp|platform|plattform'),\n};\nconst BAD = RX('unpaid|for free|no budget|equity only|revenue share|exposure|\\\\[for hire\\\\]|homework|assignment|thesis|crypto (pump|bot)|casino|gambling|adult|onlyfans|fake reviews?|captcha|bypass|account (creation|farming)|spam|mass (email|dm)|cold email blast|clone of|copy (their|the) (site|website)');\nconst URGENT = RX('asap|urgent|today|immediately|right away|sofort|dringend|kurzfristig');\nconst GERMAN = s => (s.match(/\\b(und|der|die|das|wir|für|mit|eine?n?|nicht|ist|ich|sie)\\b/gi) || []).length >= 6;\nconst USD = { USD: 1, EUR: 1.08, GBP: 1.27, CAD: .73, AUD: .66, CHF: 1.13, INR: .012, NZD: .6, SGD: .74 };\n\nfunction score(o) {\n  o = { ...o };\n  const text = `${o.title} ${o.description}`;\n  if (BAD.test(text)) return null;\n  const cats = Object.keys(CAT).filter(c => CAT[c].test(text));\n  if (!cats.length) return null;\n  let s = 25 + Math.min(25, cats.length * 10);                    // need + fit\n  if (cats.includes('rental')) s += 15;                            // our strongest proof\n  if (cats.includes('auto') || cats.includes('ai')) s += 5;\n  // budget (from the platform, or a $/€ amount in the text)\n  if (o.budgetMin == null && o.budgetMax == null) {\n    const m = text.match(/(?:\\$|€|£|usd|eur)\\s?(\\d[\\d,.]*k?)|(\\d[\\d,.]*k?)\\s?(?:\\$|€|£|usd|eur|euro)/i);\n    if (m) { const v = m[1] || m[2]; o = { ...o, budgetMax: parseFloat(v.replace(/[,.](?=\\d{3}\\b)/g, '').replace(',', '.')) * (/k$/i.test(v) ? 1000 : 1), currency: /€|eur/i.test(m[0]) ? 'EUR' : /£/.test(m[0]) ? 'GBP' : 'USD', hourly: /\\/\\s?h|per hour|hourly|\\/hr|stunde/i.test(text.slice(m.index, m.index + 30)) }; }\n  }\n  const rate = USD[o.currency] || 1, max = (o.budgetMax || o.budgetMin || 0) * rate;\n  if (o.budgetMin != null || o.budgetMax != null) {\n    if (o.hourly ? max < S.minHourlyUsd : max < S.minBudgetUsd) return null;\n    s += o.hourly ? (max >= 40 ? 15 : 8) : (max >= 1000 ? 15 : max >= 400 ? 10 : 5);\n  } else s += 5;\n  // be first: fresh posts with few bids\n  const ageMin = o.posted ? (Date.now() - o.posted) / 60000 : null;\n  if (ageMin != null) s += ageMin <= 30 ? 15 : ageMin <= 120 ? 10 : ageMin <= 360 ? 5 : 0;\n  if (o.bids != null) s += o.bids <= 3 ? 10 : o.bids <= 10 ? 5 : o.bids > 40 ? -10 : 0;\n  if (URGENT.test(text)) s += 5;\n  if (/germany|deutschland|austria|österreich|switzerland|schweiz|berlin/i.test(`${text} ${o.country || ''}`)) s += 5;\n  return { ...o, score: s, cats, ageMin: ageMin == null ? null : Math.round(ageMin), lang: GERMAN(text) ? 'de' : 'en' };\n}\n\nfunction proposal(o) {\n  const c = new Set(o.cats), de = o.lang === 'de';\n  const picks = c.has('rental') ? ['rental', 'site2'] : (c.has('auto') || c.has('ai')) ? ['rental', c.has('web') ? 'web' : 'app'] : c.has('app') ? ['app', 'web'] : ['web', 'site2'];\n  const work = picks.map(k => '• ' + WORK[k][de ? 'de' : 'en']).join('\\n');\n  const clean = o.title.replace(/\\[(hiring|task|paid|remote|online)\\]\\s*/gi, '').trim();\n  const title = clean.length > 90 ? clean.slice(0, 90).replace(/\\s+\\S*$/, '') + ' …' : clean;\n  const hook = de ? (\n      c.has('rental') ? 'Genau das haben wir für unsere eigenen Ferienwohnungen schon gebaut und im Einsatz.'\n    : c.has('auto') ? 'Solche Abläufe bauen wir täglich mit n8n, APIs und KI-Schritten, sauber dokumentiert, damit Ihr Team sie selbst pflegen kann.'\n    : c.has('ai') ? 'Wir bauen KI-Assistenten, die aus Ihren eigenen Unterlagen antworten und an einen Menschen übergeben, wenn es nötig ist.'\n    : 'Wir gestalten und bauen schnelle, mobile Websites, bei denen jede Seite ein klares Ziel hat: Anfragen.')\n    : (c.has('rental') ? 'This is exactly what we built and run for short-term rentals in Berlin.'\n    : c.has('auto') ? 'We build this kind of workflow every day with n8n, APIs and AI steps, documented so your team can maintain it.'\n    : c.has('ai') ? 'We build AI assistants that answer from your own documents and hand over to a human when needed.'\n    : 'We design and build fast, mobile-first websites where every page has one clear job: getting you enquiries.');\n  const ask = de ? 'Zwei kurze Fragen, damit ich Ihnen einen konkreten Vorschlag machen kann: Welche Tools nutzen Sie heute, und bis wann soll es fertig sein?'\n                 : 'Two quick questions so I can send you a concrete plan: which tools do you use today, and what is your deadline?';\n  return de\n    ? `Hallo,\\n\\nich habe gerade Ihr Projekt „${title}“ gelesen. ${hook}\\n\\nPassende Arbeiten von uns:\\n${work}\\n\\n${ask}\\n\\nViele Grüße\\n${S.name} · ${S.company}, Berlin · ${S.website}`\n    : `Hi,\\n\\nI just read your project \"${title}\". ${hook}\\n\\nRelevant work:\\n${work}\\n\\n${ask}\\n\\nBest,\\n${S.name} · ${S.company}, Berlin · ${S.website}`;\n}\n\nconst store = $getWorkflowStaticData('global');\nstore.seen = store.seen || {};\nconst now = Date.now();\nfor (const [k, t] of Object.entries(store.seen)) if (now - t > 30 * 86400000) delete store.seen[k];\nconst items = $input.all().map(i => i.json).filter(o => o.id && o.title && !store.seen[o.id]);\nconst titles = new Set();\nconst hot = items.map(score).filter(o => o && o.score >= S.minScore)\n  .filter(o => { const k = o.title.toLowerCase().replace(/\\W+/g, ''); if (titles.has(k)) return false; titles.add(k); return true; })\n  .sort((a, b) => b.score - a.score).slice(0, 15);\nfor (const o of items) store.seen[o.id] = now;\nreturn hot.map(o => {\n  const p = proposal(o);\n  const budget = o.budgetMin || o.budgetMax ? `${o.budgetMin || '?'}–${o.budgetMax || '?'} ${o.currency || ''}${o.hourly ? '/h' : ''}` : 'unbekannt';\n  const head = `🎯 ${o.score} Punkte · ${o.source}${o.ageMin != null ? ` · vor ${o.ageMin} Min.` : ''}${o.bids != null ? ` · ${o.bids} Angebote` : ''}\\n💰 ${budget}${o.country ? ' · ' + o.country : ''}\\n\\n${o.title}\\n${o.url}\\n\\n— Antwort zum Kopieren (${o.lang.toUpperCase()}) —\\n`;\n  return { json: { ...o, proposal: p, telegram: (head + p).slice(0, 4000) } };\n});\n"
+      },
+      "id": "1950d058-a86a-5bb9-bf3f-a34f58c01f0d",
+      "name": "Score + proposal",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        500,
+        100
+      ]
+    },
+    {
+      "parameters": {
+        "chatId": "PUT-YOUR-CHAT-ID",
+        "text": "={{ $json.telegram }}",
+        "additionalFields": {
+          "appendAttribution": false,
+          "disable_web_page_preview": true
+        }
+      },
+      "id": "7b8cab08-7755-56d8-837b-ec0317b7f31c",
+      "name": "Send to Telegram",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        760,
+        100
+      ]
+    }
+  ],
+  "connections": {
+    "Every 10 minutes": {
+      "main": [
+        [
+          {
+            "node": "Fetch project sites",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fetch project sites": {
+      "main": [
+        [
+          {
+            "node": "Score + proposal",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Project alert e-mails (IMAP)": {
+      "main": [
+        [
+          {
+            "node": "Read alert e-mail",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read alert e-mail": {
+      "main": [
+        [
+          {
+            "node": "Score + proposal",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Score + proposal": {
+      "main": [
+        [
+          {
+            "node": "Send to Telegram",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Europe/Berlin",
+    "saveDataSuccessExecution": "none"
+  },
+  "pinData": {}
+}
