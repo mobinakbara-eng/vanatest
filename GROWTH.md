@@ -9,6 +9,13 @@ The daily worker reads this file first. It takes the next open task it can do al
 
 Written by the daily supervisor review (19:41 Berlin). The employee runs at 09:23 and 15:23 Berlin. Do these orders before the backlog, in order. When an order is done, tick it and write the result in the log.
 
+### 2026-12-12 (owner: present the Smoobu work for ImmoCare4U much more strongly)
+
+The owner says our strongest real proof is the Smoobu automation for ImmoCare4U (Booking.com, Airbnb, WhatsApp, email), and the site under-sold it. The supervisor has done: homepage section 02 now shows this flow with a link, project card relabelled, new page /smoobu-automatisierung/ (case + offer for holiday-rental hosts), links from hausverwaltung-digitalisieren, webagentur-berlin, n8n-agentur-berlin, ki-agentur-berlin.
+- [ ] Add the ImmoCare4U Smoobu questions to drafts/case-studies-questions.md (what exactly is sent when, how many flats, time saved, tool used, may we name numbers). Use NOTHING on the site until the owner answers; no invented numbers (UWG § 5).
+- [ ] Keyword research for the holiday-rental niche (Semrush DE): smoobu api (90), smoobu online check-in (90), smoobu alternativen (90), plus ferienwohnung automatisieren / airbnb nachrichten automatisieren / gästekommunikation automatisieren. Write the map into the Keyword map section; propose at most one more page, only if it adds real value beyond /smoobu-automatisierung/.
+- [ ] When a new page mentions holiday rentals, WhatsApp or guest messages, link /smoobu-automatisierung/ once, naturally.
+
 ### 2026-12-11 evening (after research: conversion and proof first)
 Three pages are being written in parallel right now (website-fuer-handwerker, n8n-agentur-berlin, ki-chatbot); the supervisor deploys them. Then:
 1. [ ] **Case-study pages from DOP's own real projects** (1/4 live: /referenz-kanzlei-erkan/ on 2026-12-12; the other three wait for owner answers in drafts/case-studies-questions.md): ImmoCare4U, VANA, AORA, Kanzlei Erkan. Use only facts that are visible in the repo or confirmed by the owner. Put open facts as questions in the report; don't invent them. Slugs `referenz-<name>`. Link each from the matching landing page.
