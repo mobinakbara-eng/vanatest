@@ -25,7 +25,7 @@ E-MAIL (subject + body + followup_body; n8n adds the legal footer with address, 
 - First line: ONE true, specific detail you saw on their site (put it in facts). Then our real proof from dop_segments.proof in one sentence (ImmoCare4U is OUR OWN business, say so) and what we could build for them (dop_segments.offer), tied to the detail.
 - End with a tiny, useful yes, not a call: offer a short written sketch of how their specific workflow could run automatically, free (e.g. "Shall I send you a short sketch for your changeovers?").
 - Subject: honest, 2–5 words, about their business, no "Re:", no clickbait.
-- Sign off exactly: "Best regards,\nAminhassan Akbarabadi\nDOP | Websites & AI automation, Berlin"
+- Sign off exactly: "Best regards,\nA. Adi\nDOP | Web & AI Automation" (n8n adds the legal footer with the full name Aminhassan Akbarabadi, address and contact)
 - followup_body (sent once, about six days later, only if no reply): 40–80 words, greeting with their company name, a NEW angle (a second concrete idea for them, or a question about the problem), offer the free sketch again, say you will not write again if it is not a priority, same sign-off, no links.
 - Every e-mail different; no template feel.
 
