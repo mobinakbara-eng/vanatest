@@ -71,6 +71,9 @@ details p{padding:0 0 20px;color:#2b3138;max-width:70ch}
 .cta{margin:clamp(40px,7vh,80px) 0;padding:clamp(32px,5vw,60px);background:var(--ink);color:var(--bg);border-radius:26px}
 .cta h2{color:var(--bg)}.cta .out{-webkit-text-stroke-color:var(--bg)}.cta p{color:#c9ced5;max-width:60ch;margin-bottom:24px}
 .cta .btn{background:var(--bg);color:var(--ink);border-color:var(--bg)}.cta .btn.ghost{background:none;color:var(--bg)}
+.offers{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;margin:6px 0 28px}
+.offer{border:1px solid rgba(247,247,245,.22);border-radius:18px;padding:22px}
+.offer h3{color:var(--bg);font-size:19px}.cta .offer p{margin:0;font-size:16px}.offer .tag{display:block;font:500 12px var(--ui);letter-spacing:.14em;text-transform:uppercase;color:#8fc3e3;margin-bottom:8px}
 .crumbs{font:500 13px var(--ui);color:var(--mute);padding-top:22px}.crumbs a{text-decoration:none}
 footer{border-top:1px solid var(--line);padding:40px var(--pad) 50px;font:500 14px var(--ui);color:var(--mute)}
 footer .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:24px;max-width:1120px;margin:0 auto}
@@ -155,8 +158,11 @@ def render_page(p, pages):
     hero = f'''<p class="crumbs"><a href="/">Start</a> / {p["nav_long"]}</p>
 <div class="hero"><p class="kick">{p["kicker"]}</p><h1>{p["h1"]}</h1><p class="lead">{p["lead"]}</p>
 <div class="ctas"><a class="btn" href="/#kontakt">Erstgespräch anfragen <span>→</span></a><a class="btn ghost" href="/#projekte">Projekte ansehen</a></div></div>'''
-    cta = '''<div class="cta"><h2>Reden wir <span class="out">kurz.</span></h2><p>Erzählen Sie uns, was Ihnen Zeit kostet. Im kostenlosen Erstgespräch zeigen wir, was sich lohnt, und was nicht.</p>
-<div class="ctas"><a class="btn" href="/#kontakt">Anfrage senden <span>→</span></a><a class="btn ghost" href="mailto:contact@dop-agency.com">contact@dop-agency.com</a></div></div>'''
+    cta = '''<div class="cta"><h2>Klein anfangen. <span class="out">Schnell sehen.</span></h2><p>Sie müssen kein großes Projekt vergeben, um uns kennenzulernen. Zwei Einstiege mit festem Umfang, und davor ein kostenloses Gespräch:</p>
+<div class="offers"><div class="offer"><span class="tag">Einstieg Automatisierung</span><h3>Starter-Automatisierung</h3><p>Ein Ablauf, der Ihnen jede Woche Handarbeit abnimmt, zum Beispiel Anfragen sortieren oder Daten übertragen. Gebaut mit n8n, getestet und dokumentiert übergeben.</p></div>
+<div class="offer"><span class="tag">Einstieg Website</span><h3>Landingpage in 10 Tagen</h3><p>Eine Seite für ein Angebot, mit Kontaktformular, schnell auf dem Handy und ohne Cookie-Banner. Den genauen Zeitplan halten wir im Angebot fest, gerechnet ab Freigabe von Texten und Bildern.</p></div>
+<div class="offer"><span class="tag">Kostenlos</span><h3>20-Minuten-Erstgespräch</h3><p>Sie erzählen, was Ihnen Zeit kostet. Wir sagen ehrlich, welcher Einstieg passt, und was sich nicht lohnt. Unverbindlich, per Telefon oder Video.</p></div></div>
+<div class="ctas"><a class="btn" href="/#kontakt">Erstgespräch anfragen <span>→</span></a><a class="btn ghost" href="mailto:contact@dop-agency.com?subject=Erstgespr%C3%A4ch">contact@dop-agency.com</a></div></div>'''
     return layout(pages, title=p['title'], description=p['description'], path=path, body=hero + p['body'] + cta,
                   schema={'@context': 'https://schema.org', '@graph': graph}, current=p['slug'])
 

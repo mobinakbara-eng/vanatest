@@ -12,15 +12,15 @@ Written by the daily supervisor review (19:41 Berlin). The employee runs at 09:2
 ### 2026-12-12 (owner: present the Smoobu work for ImmoCare4U much more strongly)
 
 The owner says our strongest real proof is the Smoobu automation for ImmoCare4U (Booking.com, Airbnb, WhatsApp, email), and the site under-sold it. The supervisor has done: homepage section 02 now shows this flow with a link, project card relabelled, new page /smoobu-automatisierung/ (case + offer for holiday-rental hosts), links from hausverwaltung-digitalisieren, webagentur-berlin, n8n-agentur-berlin, ki-agentur-berlin.
-- [ ] Add the ImmoCare4U Smoobu questions to drafts/case-studies-questions.md (what exactly is sent when, how many flats, time saved, tool used, may we name numbers). Use NOTHING on the site until the owner answers; no invented numbers (UWG § 5).
-- [ ] Keyword research for the holiday-rental niche (Semrush DE): smoobu api (90), smoobu online check-in (90), smoobu alternativen (90), plus ferienwohnung automatisieren / airbnb nachrichten automatisieren / gästekommunikation automatisieren. Write the map into the Keyword map section; propose at most one more page, only if it adds real value beyond /smoobu-automatisierung/.
+- [x] Add the ImmoCare4U Smoobu questions to drafts/case-studies-questions.md (what exactly is sent when, how many flats, time saved, tool used, may we name numbers). Use NOTHING on the site until the owner answers; no invented numbers (UWG § 5).
+- [x] Keyword research for the holiday-rental niche (Semrush DE): smoobu api (90), smoobu online check-in (90), smoobu alternativen (90), plus ferienwohnung automatisieren / airbnb nachrichten automatisieren / gästekommunikation automatisieren. Write the map into the Keyword map section; propose at most one more page, only if it adds real value beyond /smoobu-automatisierung/.
 - [ ] When a new page mentions holiday rentals, WhatsApp or guest messages, link /smoobu-automatisierung/ once, naturally.
 
 ### 2026-12-11 evening (after research: conversion and proof first)
 Three pages are being written in parallel right now (website-fuer-handwerker, n8n-agentur-berlin, ki-chatbot); the supervisor deploys them. Then:
 1. [ ] **Case-study pages from DOP's own real projects** (1/4 live: /referenz-kanzlei-erkan/ on 2026-12-12; the other three wait for owner answers in drafts/case-studies-questions.md): ImmoCare4U, VANA, AORA, Kanzlei Erkan. Use only facts that are visible in the repo or confirmed by the owner. Put open facts as questions in the report; don't invent them. Slugs `referenz-<name>`. Link each from the matching landing page.
 2. [x] **Lead magnet page `/automatisierungs-check/`**: "Kostenloser Automatisierungs-Check". The visitor describes 3 repetitive tasks in the existing contact form, and DOP replies within 2 business days with what can be automated. Reuse the existing form and add no new data fields. If a field is added, update the Datenschutz page.
-3. [ ] **Entry offer box**: "Starter-Automatisierung" and "Landingpage in 10 Tagen". Without prices until the owner gives them. Ask for them in every report until answered.
+3. [x] **Entry offer box** (live 2026-12-12 in the shared CTA of every landing page via tools/pages.py; no prices yet): "Starter-Automatisierung" and "Landingpage in 10 Tagen". Without prices until the owner gives them. Ask for them in every report until answered.
 4. [ ] **Profile texts** (German, ready to paste) in `drafts/profiles.md` for the owner: Google Business Profile, werbeagentur.de, omt.de n8n list, LinkedIn company page.
 5. [ ] **Network messages** in `drafts/network.md`: 3 short, personal messages (WhatsApp / LinkedIn) the owner sends to people they know. Never sent by Claude.
 
@@ -141,6 +141,9 @@ curl -s -X PUT -H "Authorization: Bearer proxy-injected" \
 | `/ratgeber/digitalpraemie-berlin/` | digitalprämie berlin 110 (prospects who have funding) | todo; check the programme's current status on the official IBB pages first |
 | `/ratgeber/rechnungen-automatisieren/` | rechnungen automatisieren 110 (KD 14), workflow automatisierung 880 (KD 29) | todo |
 | `/website-relaunch/` | website relaunch berlin 170 (KD 6) | maybe; only if `/webagentur-berlin/` doesn't rank for it |
+| `/smoobu-automatisierung/` (Semrush DE, 2026-12-12) | smoobu api 90 (KD 16, CPC 10.6 €), smoobu online check-in 90 (KD 17, informational), smoobu whatsapp 20, airbnb automatische nachrichten 20, ferienwohnung automatisieren 20 (CPC 5.7 €) | live; add short sections "Smoobu API und Webhooks" and "Online-Check-in" only after the owner confirms what is really used |
+| not for us | smoobu 8100 (brand/navigational), smoobu alternativen 90 (software comparison, CPC 17.8 €), channel manager ferienwohnung 260, ferienwohnung software 210 (KD 50): people searching these want software, not a service; DOP does not sell one | skip |
+| no volume | smoobu automatisierung, airbnb automatisierung, gästekommunikation automatisieren, airbnb nachrichten automatisieren, ferienwohnung digitaler check-in, booking.com automatische nachrichten, ferienwohnung whatsapp: 0 or no data | — |
 | later | webdesign berlin 2900 (KD 47), webdesign agentur 9900 (KD 48), ki automatisierung 1900 (KD 45), ki agentur 1300 (KD 55), ki telefonassistent 2400 (KD 28, CPC ~16 €, only if DOP offers it) | after the domain has links |
 
 ## Backlog for the daily worker (do in order, tick when live)
@@ -188,6 +191,7 @@ curl -s -X PUT -H "Authorization: Bearer proxy-injected" \
 
 ## Log (newest first, one line per day: what was done, what's next)
 
+- 2026-12-12 17:23 (employee): Smoobu questions added to drafts/case-studies-questions.md. Holiday-rental keywords researched in Semrush DE and added to the keyword map. Proposal: **no extra page**; the niche is small (largest service-intent term: smoobu api 90), and a later section on /smoobu-automatisierung/ is enough. Entry offer box (Starter-Automatisierung, Landingpage in 10 Tagen, free 20-minute call) is live on every landing page. Lead radar: 2 more possible hits. Next: order 4 (profile texts).
 - 2026-12-12 14:23 (employee): /referenz-kanzlei-erkan/ is live (about 900 words, facts only from kanzlei/README.md and git; linked from /webagentur-berlin/ and the home footer). Owner questions for ImmoCare4U, VANA and AORA are in drafts/case-studies-questions.md. Lead radar: 3 possible hits, dates unverified (leads/radar-2026-12-12.md). Next: order 3 (entry offer box).
 - 2026-12-12 (supervisor): The employee runs of 12-12 could not push (repo not attached to those sessions). /automatisierungs-check/ (deployed 11:2x) was rebuilt into the repo from the live worker, byte-identical. The lead radar of that run (0 hits) and drafts/case-studies-questions.md were lost. The employee now runs in its own persistent session with the repo (trigger trig_01FdkHTwiD1k1mJQfk6zF88T).
 - 2026-12-11 (supervisor, late): 3 parallel sessions wrote website-fuer-handwerker, n8n-agentur-berlin, ki-chatbot; footer links added; QA ok; deployed.
