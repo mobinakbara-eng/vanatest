@@ -5,7 +5,7 @@ DATA: Supabase project "Dop" (ref jlonnylkrwrhpqihcxuu). Run SQL only like this 
   select ...;
   SQL
 Tables: dop_country_rules (only rows with enabled=true may be used; status, conditions, daily_cap), dop_segments (who, offer, proof), dop_sources (status 'active' sources for your segment; the owner adds new ones there), dop_leads, dop_projects, dop_suppression (emails and '@domain' that must never be contacted). Touch nothing else, no other Supabase project, nothing of ImmoCare4U, no DELETE/DROP.
-Web: use WebSearch to find, WebFetch (or the web-fetch agent) to open pages. curl to company websites is blocked in this container.
+Web: use WebSearch to find and WebFetch to open pages.
 
 LEGAL CHECK, for every company, before you store it (write the result into legal_status 'ok' or 'blocked' and a one-line legal_reason naming the law from dop_country_rules):
 1. Country = where the company is registered/based; it must be enabled in dop_country_rules. Never DE, AT, CH, IT, ES, NL, DK, PL, CA or any country that is not enabled.
@@ -22,6 +22,6 @@ E-MAIL (subject + body; n8n adds the legal footer with address, privacy notice a
 
 STORE: insert into dop_leads (segment,country,company,entity_type,company_reg,website,domain,email,email_found_on,city,facts,subject,body,legal_status,legal_reason,source_id) ... on conflict (email) do nothing. Use proper SQL quoting (dollar quotes $q$...$q$ for texts). Afterwards update dop_sources set last_used=now(), found_total=found_total+<n> for the sources you used. If you found a productive new source (directory, association member list, search phrase) add it: insert into dop_sources (segment,kind,value,countries,note,status,added_by) values (...,'proposed','claude') on conflict do nothing.
 
-EFFICIENCY: stop when your target is reached or after about 120 checked companies. Work in parallel where you can (several WebFetch/agents at once). Do not repeat cities/queries used in the last 7 days (dop_sources.last_used, dop_leads.city).
+COST (owner: low cost, high yield): do the page checks with subagents on the cheap model (Agent tool with model "haiku", at most 3 at a time, each gets a short list of candidate sites and returns: company, email + page, entity/company number, one fact, fit yes/no). You write the e-mails yourself. Never re-check companies already in dop_leads. Stop when the target is reached or after about 40 checked companies. Do not repeat cities/queries used in the last 7 days (dop_sources.last_used, dop_leads.city).
 
 FINAL MESSAGE: a short report in Persian for the owner: how many stored per country/segment, how many blocked and why, new sources proposed, problems. No secrets.

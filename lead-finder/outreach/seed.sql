@@ -68,4 +68,4 @@ insert into public.dop_sources (segment,kind,value,countries,note,added_by) valu
 ('projects','tender','https://www.berlin.de/vergabeplattform/','{DE}',null,'claude'),
 ('projects','search','"looking for" (n8n OR "automation expert" OR "Smoobu") developer','{}','Suchmaschine, letzte 7 Tage','claude')
 on conflict (segment, value) do nothing;
-update dop_country_rules set daily_cap=50 where country in ('US','GB','IE');
+-- caps since 2026-12-12 evening: see migration_2.sql (US 10, GB 7, IE 3)
