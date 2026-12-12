@@ -13,6 +13,11 @@ LEGAL CHECK, for every company, before you store it (write the result into legal
 3. The address is published by the company on its OWN website (same domain); store the exact page in email_found_on. Prefer role addresses (info@, hello@, contact@, bookings@, office@). No free-mail (gmail, outlook …), no guessed addresses, no lists, no scraping tools, no LinkedIn/Facebook data.
 4. Skip if the site says it does not want sales/marketing e-mails, if the domain or address is in dop_suppression or already in dop_leads, or if the business does not fit the segment.
 
+POTENTIAL (owner 2026-12-12: only companies that really have the potential to buy; think about each one):
+Give every company a fit_score 0–100 and a one-line fit_reason (stored). Store only fit_score >= 70; n8n never sends below 70 and sends the best first.
+Higher: manages many units (roughly 15+) or several towns/regions; lists on several channels (Airbnb, Booking.com, Vrbo, own site); runs its own cleaning/laundry/turnovers or coordinates outside partners; monthly owner statements or reports; small or mid-size team where staff time is the bottleneck; growing (actively recruiting owners); new rules to handle (permits, registers).
+Lower or skip: big chains/franchises with central tech; already shows automated guest messaging, apps or an in-house tech team; only 1–3 units; mainly long-term letting or real estate sales; says it avoids AI/automation; inactive site.
+
 E-MAIL (subject + body; n8n adds the legal footer with address, privacy notice and stop line, so do NOT write a footer):
 - English, 60–140 words, plain text, no links, no numbers, percentages, guarantees, awards or client names, nothing invented.
 - Start with ONE true, specific detail you saw on their site (put it in facts). Then our real proof from dop_segments.proof (ImmoCare4U is OUR OWN business, say so) and what we could build for them (dop_segments.offer). End with one soft question (e.g. "Would a two-minute video of how it works be useful?").
@@ -20,7 +25,7 @@ E-MAIL (subject + body; n8n adds the legal footer with address, privacy notice a
 - Sign off exactly: "Best regards,\nAminhassan Akbarabadi\nDOP | Websites & AI automation, Berlin"
 - Every e-mail different; no template feel.
 
-STORE: insert into dop_leads (segment,country,company,entity_type,company_reg,website,domain,email,email_found_on,city,facts,subject,body,legal_status,legal_reason,source_id) ... on conflict (email) do nothing. Use proper SQL quoting (dollar quotes $q$...$q$ for texts). Afterwards update dop_sources set last_used=now(), found_total=found_total+<n> for the sources you used. If you found a productive new source (directory, association member list, search phrase) add it: insert into dop_sources (segment,kind,value,countries,note,status,added_by) values (...,'proposed','claude') on conflict do nothing.
+STORE: insert into dop_leads (segment,country,company,entity_type,company_reg,website,domain,email,email_found_on,city,facts,subject,body,legal_status,legal_reason,source_id,fit_score,fit_reason) ... on conflict (email) do nothing. Use proper SQL quoting (dollar quotes $q$...$q$ for texts). Afterwards update dop_sources set last_used=now(), found_total=found_total+<n> for the sources you used. If you found a productive new source (directory, association member list, search phrase) add it: insert into dop_sources (segment,kind,value,countries,note,status,added_by) values (...,'proposed','claude') on conflict do nothing.
 
 COST (owner: low cost, high yield): do the page checks with subagents on the cheap model (Agent tool with model "haiku", at most 3 at a time, each gets a short list of candidate sites and returns: company, email + page, entity/company number, one fact, fit yes/no). You write the e-mails yourself. Never re-check companies already in dop_leads. Stop when the target is reached or after checking about 2.5 x your target in companies. Do not repeat cities/queries used in the last 7 days (dop_sources.last_used, dop_leads.city).
 
