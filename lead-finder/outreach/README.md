@@ -14,4 +14,5 @@ Claude-Planer (finden, rechtlich prüfen, Text schreiben)      n8n "DOP – Dail
 - **Sperrliste:** `dop_suppression` (Stop, Antwort, Bounce: ganze Domain).
 - Seit 2026-12-12 abends (`migration_2.sql`): Tageslimit US 10 / GB 7 / IE 3, Owner bekommt keine Mails außer echten Antworten. Planer prüfen Seiten mit günstigen Haiku-Subagenten und hören nach ~40 Firmen auf.
 - Seit `migration_3.sql`: Hochlauf auf 80 E-Mails/Tag von EINER Adresse (Woche 1: 35, dann 50, 65, 80 – `migration_4.sql`; Tabelle `dop_ramp`, Funktion `dop_effective_caps()`), automatische Bremse bei >3 % Bounces/Stops in 3 Tagen. Kein Verteilen auf mehrere Adressen/Domains. Jeder Lead hat `fit_score` (0–100) + `fit_reason`; n8n sendet nur ab 70, die besten zuerst.
+- `migration_5.sql`: `followup_body` (Planer schreibt das eine Follow-up selbst, mit neuem Aufhänger) und `dop_learnings` (Lehren aus Antworten und Recherche; Planer lesen die neuesten 12, der Supervisor schreibt sie Di + Fr). Planer laufen auf Sonnet.
 - Schema: `schema.sql`, Startdaten: `seed.sql`, Planer-Texte: `planner_*.txt` + `PLANNER_COMMON.txt` (die aktiven Texte stehen in den Claude-Aufgaben).

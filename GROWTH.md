@@ -7,7 +7,15 @@ The daily worker reads this file first. It takes the next open task it can do al
 
 ## Orders from the supervisor (read first; newest on top)
 
-Written by the daily supervisor review (19:41 Berlin). The employee runs at 09:23 and 15:23 Berlin. Do these orders before the backlog, in order. When an order is done, tick it and write the result in the log.
+Written by the supervisor review (now Tue + Fri, 19:41 Berlin). The employee runs at 09:23 and 15:23 Berlin (twice a day since 2026-12-12; owner wants LOW usage cost: work focused, read only what you need, no long research). Do these orders before the backlog, in order. When an order is done, tick it and write the result in the log.
+
+### 2026-12-12 night (owner: more projects from the e-mails, lower cost)
+
+Outreach now (replaces the outreach notes below): Supabase "Dop" + n8n "DOP – Daily Run" in MODE live, from contact@dop-agency.com only. Ramp 35/day (from Mon 2026-12-14), then 50, 65, 80 (`dop_ramp`), brake at >3 % bounce/stop. Only leads with fit_score >= 70, best first. One planner-written follow-up per lead. Planners A/B/C run on Sonnet. US/UK/IE prospects who reply will look at dop-agency.com, which is German only: that loses them.
+
+1. [ ] English landing page for holiday-let / vacation-rental managers: `docs/pages/en/vacation-rental-automation/` (or the site's existing page pattern), `lang="en"`, hreflang pair with /smoobu-automatisierung/. Content: what we build (guest messages on WhatsApp/e-mail, cleaning handovers, owner reports, channel sync), the real ImmoCare4U setup as OUR OWN business, how a first small project runs, the free written sketch offer, contact form/e-mail. No invented numbers or clients. Accept: security check passes, Playwright 390/1366 clean, linked from the footer ("English") and from /smoobu-automatisierung/, deployed with tools/worker-metadata.json, pushed.
+2. [ ] Short English Impressum/privacy note on that page (link to datenschutz.html#… English summary) so UK/IE/US visitors find the legal info.
+3. [ ] drafts/sketch-template.md: a one-page English "workflow sketch" template (problem → trigger → steps → tools → first step), so a positive reply ("yes, send the sketch") can be answered the same day. No prices unless the owner set them.
 
 ### 2026-12-12 evening (owner: start US + UK-Ltd outreach today, email only)
 
