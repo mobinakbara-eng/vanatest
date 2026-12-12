@@ -159,6 +159,8 @@ curl -s -X PUT -H "Authorization: Bearer proxy-injected" \
 | `/hausverwaltung-digitalisieren/` | hausverwaltung digitalisieren 90 (KD 3), ki hausverwaltung 90 | live 2026-12-11 |
 | `/website-fuer-handwerker/` | website für handwerker 880 (KD 14), ki im handwerk 320, ki für handwerker 90 | todo |
 | `/ki-chatbot/` | ki chatbot für unternehmen 170, chatbot website 110 | todo |
+| `/ferienwohnung-berlin/` | ferienwohnung berlin (Vermieter/Verwalter), ferienwohnungen automatisieren | live 2026-12-12 |
+| `/hausverwaltung-berlin/` | hausverwaltung berlin digital, digitalisierung hausverwaltung berlin | live 2026-12-12 |
 | `/ratgeber/n8n-workflow-beispiele/` | n8n workflow 1600 (KD 10), n8n deutsch 390 (KD 10) | todo |
 | `/ratgeber/digitalpraemie-berlin/` | digitalprämie berlin 110 (prospects who have funding) | todo; check the programme's current status on the official IBB pages first |
 | `/ratgeber/rechnungen-automatisieren/` | rechnungen automatisieren 110 (KD 14), workflow automatisierung 880 (KD 29) | todo |
