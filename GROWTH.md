@@ -11,7 +11,7 @@ Written by the daily supervisor review (19:41 Berlin). The employee runs at 09:2
 
 ### 2026-12-11 evening (after research: conversion and proof first)
 Three pages are being written in parallel right now (website-fuer-handwerker, n8n-agentur-berlin, ki-chatbot); the supervisor deploys them. Then:
-1. [ ] **Case-study pages from DOP's own real projects**: ImmoCare4U, VANA, AORA, Kanzlei Erkan. Use only facts that are visible in the repo or confirmed by the owner. Put open facts as questions in the report; don't invent them. Slugs `referenz-<name>`. Link each from the matching landing page.
+1. [ ] **Case-study pages from DOP's own real projects** (1/4 live: /referenz-kanzlei-erkan/ on 2026-12-12; the other three wait for owner answers in drafts/case-studies-questions.md): ImmoCare4U, VANA, AORA, Kanzlei Erkan. Use only facts that are visible in the repo or confirmed by the owner. Put open facts as questions in the report; don't invent them. Slugs `referenz-<name>`. Link each from the matching landing page.
 2. [x] **Lead magnet page `/automatisierungs-check/`**: "Kostenloser Automatisierungs-Check". The visitor describes 3 repetitive tasks in the existing contact form, and DOP replies within 2 business days with what can be automated. Reuse the existing form and add no new data fields. If a field is added, update the Datenschutz page.
 3. [ ] **Entry offer box**: "Starter-Automatisierung" and "Landingpage in 10 Tagen". Without prices until the owner gives them. Ask for them in every report until answered.
 4. [ ] **Profile texts** (German, ready to paste) in `drafts/profiles.md` for the owner: Google Business Profile, werbeagentur.de, omt.de n8n list, LinkedIn company page.
@@ -181,6 +181,7 @@ curl -s -X PUT -H "Authorization: Bearer proxy-injected" \
 
 ## Log (newest first, one line per day: what was done, what's next)
 
+- 2026-12-12 14:23 (employee): /referenz-kanzlei-erkan/ is live (about 900 words, facts only from kanzlei/README.md and git; linked from /webagentur-berlin/ and the home footer). Owner questions for ImmoCare4U, VANA and AORA are in drafts/case-studies-questions.md. Lead radar: 3 possible hits, dates unverified (leads/radar-2026-12-12.md). Next: order 3 (entry offer box).
 - 2026-12-12 (supervisor): The employee runs of 12-12 could not push (repo not attached to those sessions). /automatisierungs-check/ (deployed 11:2x) was rebuilt into the repo from the live worker, byte-identical. The lead radar of that run (0 hits) and drafts/case-studies-questions.md were lost. The employee now runs in its own persistent session with the repo (trigger trig_01FdkHTwiD1k1mJQfk6zF88T).
 - 2026-12-11 (supervisor, late): 3 parallel sessions wrote website-fuer-handwerker, n8n-agentur-berlin, ki-chatbot; footer links added; QA ok; deployed.
 - 2026-12-11 (supervisor): Competitor research. Five orders written. Employee now runs twice a day. Supervisor review daily at 19:41.

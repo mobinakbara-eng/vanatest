@@ -1,0 +1,60 @@
+title: Referenz: Kanzlei-Website für Rechtsanwalt Erkan | DOP
+description: Wie DOP die Website für Rechtsanwalt Ali Erkan in Berlin gebaut hat: 3D-Justitia, drei Sprachen, keine Cookies und schnelle Ladezeit auf dem Handy.
+order: 20
+nav_long: Referenz: Kanzlei Erkan
+kicker: Referenz · Website für eine Anwaltskanzlei in Berlin
+h1: Kanzlei Erkan: <span class="out">ernst, schnell, dreisprachig.</span>
+lead: Für Rechtsanwalt Ali Erkan, tätig im Strafrecht und Verkehrsrecht in Berlin, hat DOP die Kanzlei-Website gestaltet und gebaut. Hier zeigen wir, was wir gemacht haben, warum, und was andere Kanzleien und Praxen daraus mitnehmen können.
+---
+<section>
+<h2>Die <span class="out">Ausgangslage</span></h2>
+<div class="case"><img src="/assets/work-erkan.webp" alt="Startseite der Website von Rechtsanwalt Ali Erkan" width="1120" height="700" loading="lazy">
+<div><h3>Rechtsanwalt Ali Erkan</h3><p>Ein Einzelanwalt in Berlin mit zwei klaren Schwerpunkten: Strafrecht und Verkehrsrecht. Wer hier sucht, steckt oft in einer akuten Lage, etwa nach einer Vorladung oder einem Unfall, und sucht meist auf dem Handy.</p>
+<p>Die Website ist live unter <a href="https://kanzlei-erkan.com" target="_blank" rel="noopener">kanzlei-erkan.com</a>.</p></div></div>
+<p>Daraus ergaben sich drei Anforderungen. Die Seite muss in den ersten Sekunden Vertrauen schaffen, ohne laut zu werben. Sie muss auf dem Handy schnell sein, auch bei schlechtem Netz. Und sie muss Mandanten erreichen, die lieber auf Englisch oder Türkisch lesen als auf Deutsch.</p>
+</section>
+<section>
+<h2>Was wir <span class="out">gebaut haben</span></h2>
+<div class="grid">
+<div class="card"><h3>3D-Justitia als Einstieg</h3><p>Oben auf der Startseite steht eine Bronze-Justitia als echtes 3D-Modell. Beim Scrollen wächst sie, dreht sich eine halbe Umdrehung und bleibt danach unscharf im Hintergrund der ganzen Seite. Wer in den Systemeinstellungen „Bewegung reduzieren“ gewählt hat, bekommt eine ruhige Version.</p></div>
+<div class="card"><h3>Klarer Aufbau</h3><p>Zwei Rechtsgebiete, ein Ablauf in vier Schritten (Kontakt, Akteneinsicht, Strategie, Verteidigung), ein Abschnitt über den Anwalt, transparente Informationen zu Kosten, häufige Fragen und ein Kontaktbereich. Jeder Abschnitt beantwortet eine Frage, die Mandanten wirklich stellen.</p></div>
+<div class="card"><h3>Drei Sprachen</h3><p>Die Website gibt es auf Deutsch, Englisch und Türkisch, mit einer Sprachwahl im Menü. Dazu kommt ein WhatsApp-Button, weil viele Mandanten den ersten Kontakt lieber per Nachricht aufnehmen als per Telefon.</p></div>
+<div class="card"><h3>Ohne Cookies und Tracking</h3><p>Keine Analyse-Tools, keine Google Fonts, keine eingebettete Karte. Die Schrift liegt auf dem eigenen Server. Deshalb braucht die Seite keinen Cookie-Banner, und Besucher sehen sofort den Inhalt statt eines Pop-ups.</p></div>
+</div>
+</section>
+<section>
+<h2>Schnell, obwohl <span class="out">3D drin ist</span></h2>
+<p>Ein 3D-Modell auf der Startseite ist schön, aber schwer. Ohne Gegenmaßnahmen hätte die Seite auf dem Handy lange geladen. In einer frühen Version lag der Lighthouse-Wert für Mobilgeräte bei 17 von 100. Wir haben deshalb an mehreren Stellen gleichzeitig angesetzt:</p>
+<ul class="check">
+<li><b>Modell verkleinert:</b> Das 3D-Modell wurde vereinfacht und komprimiert, von rund 4 MB auf 1,1 MB. Für Handys gibt es eine eigene Fassung mit 0,56 MB.</li>
+<li><b>3D erst bei Bedarf:</b> Die 3D-Bibliothek lädt erst, wenn jemand scrollt oder tippt, spätestens nach 3,5 Sekunden. Bis dahin zeigt die Seite ein Standbild, das genauso aussieht wie die Statue.</li>
+<li><b>Rücksicht auf schwaches Netz:</b> Bei aktiviertem Datensparmodus oder sehr langsamer Verbindung bleibt es beim Standbild.</li>
+<li><b>Kein Springen beim Laden:</b> Schriften werden vorgeladen, die Ersatzschrift hat angepasste Maße, und das Standbild wird so positioniert, dass sich nichts verschiebt.</li>
+<li><b>Nur rechnen, wenn sich etwas bewegt:</b> Die Animation schläft, sobald nicht gescrollt wird. Das schont Akku und Prozessor.</li>
+</ul>
+<p>In unserer Messung mit Lighthouse kam die Seite danach auf 97 von 100 Punkten auf dem Handy und 100 von 100 auf dem Desktop. Solche Werte hängen vom Gerät und vom Netz ab, sie zeigen aber, dass Gestaltung und Geschwindigkeit kein Widerspruch sein müssen.</p>
+</section>
+<section>
+<h2>Was bei Kanzlei-Websites <span class="out">rechtlich zählt</span></h2>
+<p>Anwälte dürfen werben, aber nur sachlich (§ 43b BRAO). Für die Website hieß das: keine erfundenen Siegel, keine Superlative, und Bezeichnungen wie „Fachanwalt“ nur dann, wenn der Titel tatsächlich verliehen ist. Wo das nicht der Fall ist, spricht man von einem Tätigkeitsschwerpunkt.</p>
+<p>Das Impressum enthält die berufsrechtlichen Pflichtangaben, also unter anderem die zuständige Rechtsanwaltskammer, die Berufsbezeichnung und Angaben zur Berufshaftpflicht. Den Link zur EU-Plattform für Online-Streitbeilegung haben wir bewusst weggelassen: Die Plattform wurde am 20. Juli 2025 abgeschaltet. Das verwendete 3D-Modell steht unter einer Creative-Commons-Lizenz, die Namensnennung des Urhebers ist im Footer und im Impressum enthalten.</p>
+<p>Wir ersetzen keine Rechtsberatung. Aber wir kennen die typischen Stolperstellen und bauen die Seite so, dass die Kanzlei die Pflichtangaben vor dem Start nur noch prüfen muss.</p>
+</section>
+<section>
+<h2>Was andere Kanzleien und Praxen <span class="out">mitnehmen können</span></h2>
+<ul class="check">
+<li><b>Eine starke Idee reicht.</b> Ein einziges Bildmotiv, hier die Justitia, prägt die ganze Seite. Mehr Effekte machen eine Seite nicht seriöser.</li>
+<li><b>Sprache ist Service.</b> Wenn ein Teil der Mandanten lieber in einer anderen Sprache liest, ist eine übersetzte Seite oft wirksamer als jede Anzeige.</li>
+<li><b>Der erste Kontakt muss leicht sein.</b> Formular, Telefon und Nachricht sollten auf dem Handy mit einem Daumen erreichbar sein.</li>
+<li><b>Ohne Tracking geht es auch.</b> Wer keine Cookies setzt, braucht keinen Banner und wirkt gerade bei sensiblen Themen vertrauenswürdiger.</li>
+</ul>
+<p>Sie planen eine neue Website für Ihre Kanzlei, Praxis oder Ihr Büro? Mehr zu unserem Vorgehen steht auf der Seite <a href="/webagentur-berlin/">Webagentur Berlin</a>. Wenn Sie eine einzelne Seite für ein bestimmtes Angebot brauchen, lesen Sie <a href="/landingpage-erstellen-lassen/">Landingpage erstellen lassen</a>. Und wenn im Büro viel Routine anfällt, zum Beispiel beim Sortieren von Anfragen, lohnt sich unser <a href="/automatisierungs-check/">kostenloser Automatisierungs-Check</a>.</p>
+</section>
+<section>
+<h2>Häufige <span class="out">Fragen</span></h2>
+<details><summary>Ist eine 3D-Animation für eine Kanzlei nicht zu verspielt?</summary><p>Das kommt auf die Umsetzung an. Hier gibt es genau ein Motiv, ruhige Bewegung und viel Weißraum. Die Animation unterstützt die Aussage der Seite, statt davon abzulenken. Für andere Kanzleien kann auch eine ganz ruhige Seite ohne Animation die bessere Wahl sein.</p></details>
+<details><summary>Braucht eine Kanzlei-Website einen Cookie-Banner?</summary><p>Nur wenn sie Cookies oder ähnliche Techniken einsetzt, die nicht unbedingt nötig sind, zum Beispiel für Analyse oder eingebettete Karten. Die Website von Rechtsanwalt Erkan verzichtet darauf und braucht deshalb keinen Banner.</p></details>
+<details><summary>Kann man eine bestehende Kanzlei-Website auch übersetzen lassen?</summary><p>Ja. Wir bauen Sprachversionen so, dass jede Sprache eine eigene Adresse hat und von Suchmaschinen richtig zugeordnet wird. Die Übersetzung sollte die Kanzlei vor der Veröffentlichung fachlich prüfen.</p></details>
+<details><summary>Kümmert sich DOP auch um Impressum und Datenschutzerklärung?</summary><p>Wir bereiten beides vor und markieren die Stellen, die die Kanzlei selbst bestätigen muss, etwa Kammer, Haftpflichtversicherung und Hoster. Die rechtliche Verantwortung für die Pflichtangaben bleibt bei der Kanzlei.</p></details>
+<details><summary>Wie läuft ein Projekt mit DOP ab?</summary><p>Es beginnt mit einem kostenlosen Erstgespräch. Danach bekommen Sie einen Vorschlag mit Umfang und Ablauf. Gestaltung, Texte und Technik stimmen wir Schritt für Schritt mit Ihnen ab, bevor die Seite live geht.</p></details>
+</section>
