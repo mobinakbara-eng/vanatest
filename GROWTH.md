@@ -9,6 +9,12 @@ The daily worker reads this file first. It takes the next open task it can do al
 
 Written by the daily supervisor review (19:41 Berlin). The employee runs at 09:23 and 15:23 Berlin. Do these orders before the backlog, in order. When an order is done, tick it and write the result in the log.
 
+### 2026-12-12 late (owner decisions on outreach)
+
+- Postal letters are cancelled by the owner. Do not draft or plan any.
+- ImmoCare4U is the owner's own company. Always say so ("our own short-term rental business"), never present it as an outside client (UWG § 5).
+- No inbox or domain rotation to push cold-email volume past spam filters. Outreach email, if ever, is low-volume and targeted, only where the recipient's law allows it (see Datenschutz section 6).
+
 ### 2026-12-12 (owner: present the Smoobu work for ImmoCare4U much more strongly)
 
 The owner says our strongest real proof is the Smoobu automation for ImmoCare4U (Booking.com, Airbnb, WhatsApp, email), and the site under-sold it. The supervisor has done: homepage section 02 now shows this flow with a link, project card relabelled, new page /smoobu-automatisierung/ (case + offer for holiday-rental hosts), links from hausverwaltung-digitalisieren, webagentur-berlin, n8n-agentur-berlin, ki-agentur-berlin.
