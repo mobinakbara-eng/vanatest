@@ -46,7 +46,25 @@
       "dest": "/404.html"
     },
     {
+      "src": "^/index(?:\\.html)?/?$",
+      "status": 308,
+      "headers": {
+        "Location": "/"
+      }
+    },
+    {
+      "src": "^/(en|tr|impressum|datenschutz)(?:\\.html|/)$",
+      "status": 308,
+      "headers": {
+        "Location": "/$1"
+      }
+    },
+    {
       "handle": "filesystem"
+    },
+    {
+      "src": "^/(en|tr|impressum|datenschutz)$",
+      "dest": "/$1.html"
     },
     {
       "src": "/(.*)",
