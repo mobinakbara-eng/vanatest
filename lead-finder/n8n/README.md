@@ -1,3 +1,5 @@
+> 🆕 **DOP – Daily Run** (فقط ۱ اجرا در روز: جستجوی پروژه + Outreach قانونی به شرکت‌های اجاره‌ی کوتاه‌مدت در آمریکا و Ltdهای بریتانیا، در ساعت‌های تصادفی): راهنما در [`DAILY-RUN.md`](DAILY-RUN.md). این workflow جای Lead Engine را می‌گیرد.
+
 > 🆕 **DOP Lead Engine** (پروژه‌های تازه در همه‌ی دنیا + مناقصه‌ها، ۵ بار در روز، یک ایمیل خلاصه با متن پیشنهاد آماده): راهنما در [`LEAD-ENGINE.md`](LEAD-ENGINE.md)
 
 > 🆕 **DOP Opportunity Hunter** (پروژه‌ها و مناقصه‌های منتشرشده در آلمان، با امتیاز و Anschreiben آلمانی): راهنما در [`OPPORTUNITY-HUNTER.md`](OPPORTUNITY-HUNTER.md)
