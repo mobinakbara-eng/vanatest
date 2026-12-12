@@ -1,4 +1,4 @@
-> 🆕 **DOP Project Sniper** (هر ۱۰ دقیقه پروژه‌های تازه در همه‌ی دنیا، با متن پیشنهاد آماده در تلگرام): راهنما در [`PROJECT-SNIPER.md`](PROJECT-SNIPER.md)
+> 🆕 **DOP Lead Engine** (پروژه‌های تازه در همه‌ی دنیا + مناقصه‌ها، ۵ بار در روز، یک ایمیل خلاصه با متن پیشنهاد آماده): راهنما در [`LEAD-ENGINE.md`](LEAD-ENGINE.md)
 
 > 🆕 **DOP Opportunity Hunter** (پروژه‌ها و مناقصه‌های منتشرشده در آلمان، با امتیاز و Anschreiben آلمانی): راهنما در [`OPPORTUNITY-HUNTER.md`](OPPORTUNITY-HUNTER.md)
 
