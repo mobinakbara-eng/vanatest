@@ -147,7 +147,8 @@ const bridges = $$('.bridge');
   };
   requestAnimationFrame(tick);
 }
-const flowLis = $$('#flow li'), chatMs = $$('#chat .m'), mq = $('#mq');
+const flowLis = $$('#flow li'), chat = $('#chat'), mq = $('#mq');
+$$('#chat .m, #chat small').forEach((m, i) => m.style.setProperty('--k', i));
 let keys = [], docH = 1;
 
 const measure = () => {
@@ -226,7 +227,8 @@ const updateText = (y, now) => {
     if (gone !== sc.gone) { sc.gone = gone; sc.el.classList.toggle('gone', gone); }
     const b = smooth((q - .6) / .14);
     if (sc.id === 'automation') flowLis.forEach((li, i) => li.classList.toggle('on', q > .22 + i * .09));
-    if (sc.id === 'ki') chatMs.forEach((m, i) => { const t = Math.round(smooth((q - .3 - i * .12) / .1) * (1 - b) * 100) / 100; if (m._t === t) return; m._t = t; m.style.opacity = t; m.style.transform = `translateY(${(1 - t) * 14}px)`; });
+    // the chat plays by itself once the section is on screen: question, then the answer, then the note (no scrolling needed)
+    if (sc.id === 'ki') { const play = reduce || (q > .03 && q < .6); if (play !== chat.play) { chat.play = play; chat.classList.toggle('play', play); } }
     if (sc.exp) {
       mq.style.transform = `translate3d(${lerp(15, -55, q)}%,0,0)`;
       mq.style.opacity = smooth(q / .12) * (1 - smooth((q - .86) / .12));

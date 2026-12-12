@@ -101,6 +101,9 @@ h2{font-size:min(clamp(36px,5.5vw,96px),8.6vh)}
 .m.in{background:rgba(13,16,20,.06);justify-self:start}
 .m.out{background:var(--ink);color:#fff;justify-self:end;-webkit-text-stroke:0}
 .chat small{font:500 11px var(--ui);color:var(--mute);justify-self:end}
+.chat .m,.chat small{opacity:0;transform:translateY(14px);transition:opacity .2s,transform .2s}
+.chat.play .m,.chat.play small{opacity:1;transform:none;transition:opacity .6s ease,transform .7s cubic-bezier(.16,.84,.2,1);transition-delay:calc(.7s + var(--k,0) * 1.1s)}
+.scene.hero{height:175vh}
 
 /* expertise */
 .exp .stage{flex-direction:column;justify-content:center;gap:clamp(30px,6vh,70px);padding:0}
@@ -211,6 +214,7 @@ form .btn{justify-self:start}
   .menu[aria-expanded=true] span:last-child{transform:translateY(-3.8px) rotate(-45deg)}
   .nav{z-index:70}
     .scene{height:240vh}
+  .scene.hero{height:165vh}
   .stage{align-items:center;padding:76px var(--pad) calc(48px + env(safe-area-inset-bottom,0px))}
   .scene .fx{filter:none}
   /* the canvas repaints every frame, so live blur behind cards costs a lot on phones: use solid panels instead */
