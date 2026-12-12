@@ -93,7 +93,11 @@ const vercel = {
     { src: '/(.*)', has: [{ type: 'host', value: 'ali-erkan.vercel.app' }], status: 308, headers: { Location: 'https://kanzlei-erkan.com/$1' } },
     { src: '^/api/(.*)$', headers: { 'Cache-Control': 'no-store' }, continue: true },
     { src: BLOCK, status: 404, dest: '/404.html' },
+    // saubere Adressen ohne .html: alte .html-Adressen und Schrägstrich am Ende dauerhaft umleiten
+    { src: '^/index(?:\\.html)?/?$', status: 308, headers: { Location: '/' } },
+    { src: '^/(en|tr|impressum|datenschutz)(?:\\.html|/)$', status: 308, headers: { Location: '/$1' } },
     { handle: 'filesystem' },
+    { src: '^/(en|tr|impressum|datenschutz)$', dest: '/$1.html' },
     { src: '/(.*)', status: 404, dest: '/404.html' },
   ],
 };

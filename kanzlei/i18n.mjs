@@ -3,9 +3,9 @@
 // geändert, muss er hier ebenfalls angepasst werden – der Build bricht sonst mit einer Meldung ab.
 // Impressum und Datenschutz bleiben deutsch (rechtlich maßgebliche Fassung).
 
-const SW_DE = '<a href="index.html" hreflang="de" lang="de" aria-current="true">DE</a><a href="en.html" hreflang="en" lang="en">EN</a><a href="tr.html" hreflang="tr" lang="tr">TR</a>';
-const SW_EN = '<a href="index.html" hreflang="de" lang="de">DE</a><a href="en.html" hreflang="en" lang="en" aria-current="true">EN</a><a href="tr.html" hreflang="tr" lang="tr">TR</a>';
-const SW_TR = '<a href="index.html" hreflang="de" lang="de">DE</a><a href="en.html" hreflang="en" lang="en">EN</a><a href="tr.html" hreflang="tr" lang="tr" aria-current="true">TR</a>';
+const SW_DE = '<a href="/" hreflang="de" lang="de" aria-current="true">DE</a><a href="/en" hreflang="en" lang="en">EN</a><a href="/tr" hreflang="tr" lang="tr">TR</a>';
+const SW_EN = '<a href="/" hreflang="de" lang="de">DE</a><a href="/en" hreflang="en" lang="en" aria-current="true">EN</a><a href="/tr" hreflang="tr" lang="tr">TR</a>';
+const SW_TR = '<a href="/" hreflang="de" lang="de">DE</a><a href="/en" hreflang="en" lang="en">EN</a><a href="/tr" hreflang="tr" lang="tr" aria-current="true">TR</a>';
 
 export const LANGS = { en: { file: 'en.html' }, tr: { file: 'tr.html' } };
 
@@ -14,8 +14,8 @@ export const STRINGS = [
   ['<html lang="de" class="no-js">', '<html lang="en" class="no-js">', '<html lang="tr" class="no-js">'],
   [SW_DE, SW_EN, SW_TR, 2],
   ['<link rel="canonical" href="https://kanzlei-erkan.com/">\n  <meta property="og:url" content="https://kanzlei-erkan.com/">',
-   '<link rel="canonical" href="https://kanzlei-erkan.com/en.html">\n  <meta property="og:url" content="https://kanzlei-erkan.com/en.html">',
-   '<link rel="canonical" href="https://kanzlei-erkan.com/tr.html">\n  <meta property="og:url" content="https://kanzlei-erkan.com/tr.html">'],
+   '<link rel="canonical" href="https://kanzlei-erkan.com/en">\n  <meta property="og:url" content="https://kanzlei-erkan.com/en">',
+   '<link rel="canonical" href="https://kanzlei-erkan.com/tr">\n  <meta property="og:url" content="https://kanzlei-erkan.com/tr">'],
   ['<title>Rechtsanwalt Ali Erkan · Strafrecht & Verkehrsrecht deutschlandweit</title>',
    '<title>Ali Erkan, Lawyer · Criminal & Traffic Law across Germany</title>',
    '<title>Avukat Ali Erkan · Almanya Genelinde Ceza ve Trafik Hukuku</title>'],
@@ -201,9 +201,9 @@ export const STRINGS = [
   ['Bitte senden Sie zunächst keine Unterlagen. Läuft eine Frist (z. B. nach einem Bußgeldbescheid oder Strafbefehl), rufen Sie bitte direkt an. Durch die Anfrage kommt noch kein Mandat zustande.',
    'Please do not send any documents yet. If a deadline is running (e.g. after a fine notice or penal order), please call directly. Sending an enquiry does not yet establish a mandate.',
    'Lütfen şimdilik belge göndermeyin. İşleyen bir süre varsa (örneğin para cezası kararı veya ceza emrinden sonra) lütfen doğrudan arayın. Talep göndermekle henüz vekâlet ilişkisi kurulmaz.'],
-  ['<span>Ich habe die <a href="datenschutz.html">Datenschutzhinweise</a> gelesen. Meine Angaben werden ausschließlich zur Bearbeitung meiner Anfrage verwendet. *</span>',
-   '<span>I have read the <a href="datenschutz.html">privacy notice</a> (in German). My details will be used solely to process my enquiry. *</span>',
-   '<span><a href="datenschutz.html">Gizlilik bilgilendirmesini</a> (Almanca) okudum. Bilgilerim yalnızca talebimin işlenmesi için kullanılacaktır. *</span>'],
+  ['<span>Ich habe die <a href="/datenschutz">Datenschutzhinweise</a> gelesen. Meine Angaben werden ausschließlich zur Bearbeitung meiner Anfrage verwendet. *</span>',
+   '<span>I have read the <a href="/datenschutz">privacy notice</a> (in German). My details will be used solely to process my enquiry. *</span>',
+   '<span><a href="/datenschutz">Gizlilik bilgilendirmesini</a> (Almanca) okudum. Bilgilerim yalnızca talebimin işlenmesi için kullanılacaktır. *</span>'],
   ['Anfrage senden <span class="arrow"', 'Send enquiry <span class="arrow"', 'Talebi gönder <span class="arrow"'],
   ['* Pflichtfeld</span>', '* Required field</span>', '* Zorunlu alan</span>'],
   ['aria-label="Kanzleiadresse"', 'aria-label="Office address"', 'aria-label="Büro adresi"'],
@@ -217,16 +217,16 @@ export const STRINGS = [
   ['alt="Ali Erkan, Rechtsanwalt, Verkehrsrecht · Strafrecht"', 'alt="Ali Erkan, Rechtsanwalt (lawyer), traffic law · criminal law"', 'alt="Ali Erkan, Avukat, trafik hukuku · ceza hukuku"'],
   ['Rechtsanwalt Ali Erkan · Stuttgart</span>', 'Ali Erkan, Rechtsanwalt · Stuttgart</span>', 'Avukat Ali Erkan · Stuttgart</span>'],
   ['aria-label="Rechtliches"', 'aria-label="Legal"', 'aria-label="Yasal bilgiler"'],
-  ['<a href="impressum.html">Impressum</a>', '<a href="impressum.html" hreflang="de">Legal notice (German)</a>', '<a href="impressum.html" hreflang="de">Künye (Almanca)</a>'],
-  ['<a href="datenschutz.html">Datenschutz</a>\n', '<a href="datenschutz.html" hreflang="de">Privacy (German)</a>\n', '<a href="datenschutz.html" hreflang="de">Gizlilik (Almanca)</a>\n'],
+  ['<a href="/impressum">Impressum</a>', '<a href="/impressum" hreflang="de">Legal notice (German)</a>', '<a href="/impressum" hreflang="de">Künye (Almanca)</a>'],
+  ['<a href="/datenschutz">Datenschutz</a>\n', '<a href="/datenschutz" hreflang="de">Privacy (German)</a>\n', '<a href="/datenschutz" hreflang="de">Gizlilik (Almanca)</a>\n'],
   ['<a href="#top">Nach oben</a>', '<a href="#top">Back to top</a>', '<a href="#top">Yukarı</a>'],
   ['3D-Modell: „<a href', '3D model: “<a href', '3D model: “<a href'],
   ['</a>“ von Kenny Maguire Studio, Lizenz <a href', '</a>” by Kenny Maguire Studio, licence <a href', '</a>”, Kenny Maguire Studio, lisans <a href'],
   ['</a>, Material und Darstellung angepasst.', '</a>, material and rendering adapted.', '</a>, malzeme ve görünüm uyarlanmıştır.'],
   ['aria-label="Datenschutzhinweis"', 'aria-label="Privacy notice"', 'aria-label="Gizlilik bildirimi"'],
-  ['<p><strong>Ihre Privatsphäre zählt.</strong> Diese Website setzt keine Cookies und verwendet kein Tracking. <a href="datenschutz.html">Mehr erfahren</a></p>',
-   '<p><strong>Your privacy matters.</strong> This website sets no cookies and uses no tracking. <a href="datenschutz.html" hreflang="de">Learn more (German)</a></p>',
-   '<p><strong>Gizliliğiniz önemli.</strong> Bu web sitesi çerez kullanmaz ve izleme yapmaz. <a href="datenschutz.html" hreflang="de">Daha fazla bilgi (Almanca)</a></p>'],
+  ['<p><strong>Ihre Privatsphäre zählt.</strong> Diese Website setzt keine Cookies und verwendet kein Tracking. <a href="/datenschutz">Mehr erfahren</a></p>',
+   '<p><strong>Your privacy matters.</strong> This website sets no cookies and uses no tracking. <a href="/datenschutz" hreflang="de">Learn more (German)</a></p>',
+   '<p><strong>Gizliliğiniz önemli.</strong> Bu web sitesi çerez kullanmaz ve izleme yapmaz. <a href="/datenschutz" hreflang="de">Daha fazla bilgi (Almanca)</a></p>'],
   ['data-privacy-ok>Verstanden</button>', 'data-privacy-ok>Got it</button>', 'data-privacy-ok>Anladım</button>'],
   ['?text=Hallo%20Herr%20Erkan%2C%20ich%20habe%20eine%20Frage%3A', '?text=Hello%20Mr%20Erkan%2C%20I%20have%20a%20question%3A', '?text=Merhaba%20Ali%20Bey%2C%20bir%20sorum%20var%3A'],
   ['aria-label="Per WhatsApp schreiben"', 'aria-label="Message on WhatsApp"', 'aria-label="WhatsApp’tan yazın"'],
