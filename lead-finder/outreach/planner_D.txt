@@ -7,8 +7,8 @@ Writes a German summary, a score and a reply (proposal) into dop_projects (conta
 Kleinanzeigen (owner decision, 2026-12-13): n8n workflow "DOP – Kleinanzeigen Bot" on the owner's own account.
 - 06:03 Berlin: reads public Gesuche search pages (plain HTTP) and stores new ads without score/proposal.
 - 06:07: Planer D step 0 reads each ad, skips the ones that do not fit, scores the rest and writes the reply.
-- During the day: the same n8n execution checks the login every 20–40 minutes and sends at most 3 replies a day
-  at random times between 09:00 and 19:30 through Browserless (score >= 60, ad not older than 14 days).
+- During the day: the same n8n execution checks the login every 20–40 minutes and sends at most 15 replies a day
+  at random times between 09:00 and 20:30 (at least 30 min apart) through Browserless (score >= 60, ad not older than 14 days).
 - Session: the owner logs in in their own Chrome and hands the cookies to an n8n form; nothing solves captchas.
   On a captcha or the login page the bot stops for the day and mails the owner.
 - Kleinanzeigen rows leave the owner digest (migration_7.sql). Other platforms stay in the 08:30 digest.
