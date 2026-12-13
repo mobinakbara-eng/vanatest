@@ -9,6 +9,12 @@ The daily worker reads this file first. It takes the next open task it can do al
 
 Written by the supervisor review (now Tue + Fri, 19:41 Berlin). The employee runs at 09:23 and 15:23 Berlin (twice a day since 2026-12-12; owner wants LOW usage cost: work focused, read only what you need, no long research). Do these orders before the backlog, in order. When an order is done, tick it and write the result in the log.
 
+### 2026-12-13 (owner, read this before anything else)
+
+- **The e-mail outreach is the owner's own plan, set up by the owner with the supervisor. It is NOT an uncoordinated system and it is not your job to stop, report or change it.** Supabase "Dop" + n8n "DOP – Daily Run" + planners A/B/C send to US/UK/IE businesses from contact@dop-agency.com: 35/day from Mon 2026-12-14, then 50/65/80, only where the recipient's law allows it (CAN-SPAM, PECR corporate subscribers, IE S.I. 336/2011), with full legal footer and stop line. No cold e-mail to DE/AT/CH/IT/ES/NL. Leave it alone; do not mention it as a risk in your reports.
+- Hard rule 1 below ("no cold outreach") is about YOUR work (no messages from you to anyone). It does not apply to that system.
+- The "max UK 4 + US 6 / MODE test" note in the 2026-12-12 evening block is outdated; the line under "2026-12-12 night" is current.
+
 ### 2026-12-12 night (owner: more projects from the e-mails, lower cost)
 
 Outreach now (replaces the outreach notes below): Supabase "Dop" + n8n "DOP – Daily Run" in MODE live, from contact@dop-agency.com only. Ramp 35/day (from Mon 2026-12-14), then 50, 65, 80 (`dop_ramp`), brake at >3 % bounce/stop. Only leads with fit_score >= 70, best first. One planner-written follow-up per lead. Planners A/B/C run on Sonnet. US/UK/IE prospects who reply will look at dop-agency.com, which is German only: that loses them.
@@ -20,7 +26,7 @@ Outreach now (replaces the outreach notes below): Supabase "Dop" + n8n "DOP – 
 ### 2026-12-12 evening (owner: start US + UK-Ltd outreach today, email only)
 
 - Telegram is not used anywhere; all results come by email.
-- n8n Cloud workflow "DOP – Daily Run" (repo copy: lead-finder/n8n/dop-daily-run.json, guide DAILY-RUN.md) runs ONE execution a day (the account has 2000 executions in total, ImmoCare uses most). It does the project search 4x a day and the US short-term-rental managers / UK Ltd outreach at random times, max UK 4 + US 6 per weekday, one follow-up, stop/bounce = whole domain suppressed. It starts in MODE 'test' (samples to the owner); 'live' only after the owner approves the samples.
+- n8n Cloud workflow "DOP – Daily Run" (repo copy: lead-finder/n8n/dop-daily-run.json, guide DAILY-RUN.md) runs ONE execution a day (the account has 2000 executions in total, ImmoCare uses most). It does the project search 4x a day and the US short-term-rental managers / UK Ltd outreach at random times, (OUTDATED, see 2026-12-13) max UK 4 + US 6 per weekday, one follow-up, stop/bounce = whole domain suppressed. It starts in MODE 'test' (samples to the owner); 'live' only after the owner approves the samples.
 - Do not build another n8n workflow with its own schedule without counting executions first.
 
 ### 2026-12-12 late (owner decisions on outreach)
