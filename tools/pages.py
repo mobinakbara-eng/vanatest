@@ -93,7 +93,33 @@ def parse(path):
 
 def load(src):
     d = os.path.join(src, 'pages')
-    return sorted((parse(os.path.join(d, f)) for f in os.listdir(d) if f.endswith('.html')), key=lambda p: int(p.get('order', 99))) if os.path.isdir(d) else []
+    ps = sorted((parse(os.path.join(d, f)) for f in os.listdir(d) if f.endswith('.html')), key=lambda p: int(p.get('order', 99))) if os.path.isdir(d) else []
+    for p in ps:                       # optional "lang: en" and "path: en/<slug>"; "alt_de: <slug>" pairs an English page with its German one
+        p.setdefault('lang', 'de'); p.setdefault('path', p['slug'])
+    by_slug = {p['slug']: p for p in ps}
+    for p in ps:
+        if p['lang'] == 'en' and p.get('alt_de') in by_slug:
+            by_slug[p['alt_de']]['alt_en'] = p['path']
+    return ps
+
+
+UI = {
+    'de': dict(home='Startseite', start='Start', contact='Kontakt', contact_url='/#kontakt', projects='Projekte', projects_url='/#projekte',
+               services='Leistungen', legal='Rechtliches', locale='de_DE', logo='DOP Startseite', other='<a href="/en/">English</a>',
+               btn1='Erstgespräch anfragen', btn2='Projekte ansehen'),
+    'en': dict(home='Home', start='Home', contact='Contact', contact_url='/en/#kontakt', projects='Projects', projects_url='/en/#projekte',
+               services='Services', legal='Legal', locale='en_GB', logo='DOP home', other='<a href="/">Deutsch</a>',
+               btn1='Book a free call', btn2='See our work'),
+}
+
+
+def alternates(p):
+    """hreflang pairs (de, en) for a page, or [] when it has no translation."""
+    if p['lang'] == 'en' and p.get('alt_de'):
+        return [('de', '/' + p['alt_de'] + '/'), ('en', '/' + p['path'] + '/')]
+    if p.get('alt_en'):
+        return [('de', '/' + p['path'] + '/'), ('en', '/' + p['alt_en'] + '/')]
+    return []
 
 
 def text(s):
@@ -105,21 +131,25 @@ def ld(obj):
     return '<script type="application/ld+json">' + s.replace('</', '<\\/') + '</script>'
 
 
-def layout(pages, *, title, description, path, body, schema, current=None, robots='index,follow'):
-    nav = ''.join(f'<a href="/{p["slug"]}/"{" aria-current=page" if p["slug"] == current else ""}>{p["nav"]}</a>' for p in pages if p.get('nav'))
-    foot = ''.join(f'<a href="/{p["slug"]}/">{p["nav_long"]}</a>' for p in pages)
+def layout(pages, *, title, description, path, body, schema, current=None, robots='index,follow', lang='de', alts=()):
+    u = UI[lang]
+    same = [p for p in pages if p.get('lang', 'de') == lang]
+    nav = ''.join(f'<a href="/{p["path"]}/"{" aria-current=page" if p["slug"] == current else ""}>{p["nav"]}</a>' for p in same if p.get('nav'))
+    foot = ''.join(f'<a href="/{p["path"]}/">{p["nav_long"]}</a>' for p in same)
+    other = u['other'] + ''.join(f'<a href="/{p["path"]}/" lang="en">{p["nav_long"]}</a>' for p in pages if lang == 'de' and p.get('lang') == 'en')
+    hl = ''.join(f'<link rel="alternate" hreflang="{l}" href="{SITE}{h}">' for l, h in alts)
     url = SITE + path
     return f'''<!doctype html>
-<html lang="de">
+<html lang="{lang}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{H.escape(title)}</title>
 <meta name="description" content="{H.escape(description)}">
 <meta name="robots" content="{robots}">
-<link rel="canonical" href="{url}">
+<link rel="canonical" href="{url}">{hl}
 <link rel="icon" href="/assets/dop-logo.svg" type="image/svg+xml">
-<meta property="og:type" content="website"><meta property="og:site_name" content="DOP"><meta property="og:locale" content="de_DE">
+<meta property="og:type" content="website"><meta property="og:site_name" content="DOP"><meta property="og:locale" content="{u['locale']}">
 <meta property="og:title" content="{H.escape(title)}"><meta property="og:description" content="{H.escape(description)}">
 <meta property="og:url" content="{url}"><meta property="og:image" content="{SITE}/assets/og-dop.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
@@ -127,14 +157,14 @@ def layout(pages, *, title, description, path, body, schema, current=None, robot
 {ld(schema)}
 </head>
 <body>
-<header><a href="/" aria-label="DOP Startseite"><img src="/assets/dop-logo.svg" alt="DOP" width="58" height="28"></a><nav aria-label="Leistungen">{nav}</nav><a class="btn sm" href="/#kontakt">Kontakt</a></header>
+<header><a href="{"/en/" if lang == "en" else "/"}" aria-label="{u['logo']}"><img src="/assets/dop-logo.svg" alt="DOP" width="58" height="28"></a><nav aria-label="{u['services']}">{nav}</nav><a class="btn sm" href="{u['contact_url']}">{u['contact']}</a></header>
 <main>
 {body}
 </main>
 <footer><div class="cols">
-<div><b>DOP · Berlin</b><a href="/">Startseite</a><a href="/#projekte">Projekte</a><a href="/#kontakt">Kontakt</a><a href="mailto:contact@dop-agency.com">contact@dop-agency.com</a></div>
-<div><b>Leistungen</b>{foot}</div>
-<div><b>Rechtliches</b><a href="/impressum.html">Impressum</a><a href="/datenschutz.html">Datenschutz</a><a href="/en/">English</a></div>
+<div><b>DOP · Berlin</b><a href="{"/en/" if lang == "en" else "/"}">{u['home']}</a><a href="{u['projects_url']}">{u['projects']}</a><a href="{u['contact_url']}">{u['contact']}</a><a href="mailto:contact@dop-agency.com">contact@dop-agency.com</a></div>
+<div><b>{u['services']}</b>{foot}</div>
+<div><b>{u['legal']}</b><a href="/impressum.html" lang="de">Impressum</a><a href="/datenschutz.html" lang="de">Datenschutz</a>{other}</div>
 </div></footer>
 </body>
 </html>
@@ -142,29 +172,33 @@ def layout(pages, *, title, description, path, body, schema, current=None, robot
 
 
 def render_page(p, pages):
-    path = f'/{p["slug"]}/'
+    path = f'/{p["path"]}/'
+    lang = p['lang']; u = UI[lang]
     faqs = re.findall(r'<details><summary>(.*?)</summary>\s*<p>(.*?)</p></details>', p['body'], re.S)
     graph = [ORG,
              {'@type': 'WebPage', '@id': SITE + path, 'url': SITE + path, 'name': p['title'], 'description': p['description'],
-              'inLanguage': 'de', 'isPartOf': {'@id': SITE + '/#website'}, 'about': {'@id': SITE + '/#org'}},
+              'inLanguage': lang, 'isPartOf': {'@id': SITE + '/#website'}, 'about': {'@id': SITE + '/#org'}},
              {'@type': 'BreadcrumbList', 'itemListElement': [
-                 {'@type': 'ListItem', 'position': 1, 'name': 'Start', 'item': SITE + '/'},
+                 {'@type': 'ListItem', 'position': 1, 'name': u['start'], 'item': SITE + ('/en/' if lang == 'en' else '/')},
                  {'@type': 'ListItem', 'position': 2, 'name': text(p['nav_long']), 'item': SITE + path}]}]
     if p.get('service'):
         graph.append({'@type': 'Service', 'name': p['service'], 'serviceType': p['service'], 'provider': {'@id': SITE + '/#org'},
                       'areaServed': ORG['areaServed'], 'url': SITE + path})
     if faqs:
         graph.append({'@type': 'FAQPage', 'mainEntity': [{'@type': 'Question', 'name': text(q), 'acceptedAnswer': {'@type': 'Answer', 'text': text(a)}} for q, a in faqs]})
-    hero = f'''<p class="crumbs"><a href="/">Start</a> / {p["nav_long"]}</p>
+    hero = f'''<p class="crumbs"><a href="{"/en/" if lang == "en" else "/"}">{u['start']}</a> / {p["nav_long"]}</p>
 <div class="hero"><p class="kick">{p["kicker"]}</p><h1>{p["h1"]}</h1><p class="lead">{p["lead"]}</p>
-<div class="ctas"><a class="btn" href="/#kontakt">Erstgespräch anfragen <span>→</span></a><a class="btn ghost" href="/#projekte">Projekte ansehen</a></div></div>'''
+<div class="ctas"><a class="btn" href="{u['contact_url']}">{u['btn1']} <span>→</span></a><a class="btn ghost" href="{u['projects_url']}">{u['btn2']}</a></div></div>'''
     cta = '''<div class="cta"><h2>Klein anfangen. <span class="out">Schnell sehen.</span></h2><p>Sie müssen kein großes Projekt vergeben, um uns kennenzulernen. Zwei Einstiege mit festem Umfang, und davor ein kostenloses Gespräch:</p>
 <div class="offers"><div class="offer"><span class="tag">Einstieg Automatisierung</span><h3>Starter-Automatisierung</h3><p>Ein Ablauf, der Ihnen jede Woche Handarbeit abnimmt, zum Beispiel Anfragen sortieren oder Daten übertragen. Gebaut mit n8n, getestet und dokumentiert übergeben.</p></div>
 <div class="offer"><span class="tag">Einstieg Website</span><h3>Landingpage in 10 Tagen</h3><p>Eine Seite für ein Angebot, mit Kontaktformular, schnell auf dem Handy und ohne Cookie-Banner. Den genauen Zeitplan halten wir im Angebot fest, gerechnet ab Freigabe von Texten und Bildern.</p></div>
 <div class="offer"><span class="tag">Kostenlos</span><h3>20-Minuten-Erstgespräch</h3><p>Sie erzählen, was Ihnen Zeit kostet. Wir sagen ehrlich, welcher Einstieg passt, und was sich nicht lohnt. Unverbindlich, per Telefon oder Video.</p></div></div>
 <div class="ctas"><a class="btn" href="/#kontakt">Erstgespräch anfragen <span>→</span></a><a class="btn ghost" href="mailto:contact@dop-agency.com?subject=Erstgespr%C3%A4ch">contact@dop-agency.com</a></div></div>'''
+    if lang == 'en':
+        cta = '''<div class="cta"><h2>Start small. <span class="out">See it work.</span></h2><p>You don't have to commit to a big project to find out whether we fit. Tell us which task eats your week, and we send you a short written sketch of how we would automate it. Free, no obligation.</p>
+<div class="ctas"><a class="btn" href="/en/#kontakt">Send a message <span>→</span></a><a class="btn ghost" href="mailto:contact@dop-agency.com?subject=Workflow%20sketch">contact@dop-agency.com</a></div></div>'''
     return layout(pages, title=p['title'], description=p['description'], path=path, body=hero + p['body'] + cta,
-                  schema={'@context': 'https://schema.org', '@graph': graph}, current=p['slug'])
+                  schema={'@context': 'https://schema.org', '@graph': graph}, current=p['slug'], lang=lang, alts=alternates(p))
 
 
 def render_404(pages):
@@ -181,10 +215,10 @@ def home_schema():
 
 
 def sitemap(pages, lastmod):
-    urls = [('/', '1.0'), ('/en/', '0.8')] + [(f'/{p["slug"]}/', '0.9') for p in pages]
-    alt = lambda u: ('<xhtml:link rel="alternate" hreflang="de" href="https://dop-agency.com/"/><xhtml:link rel="alternate" hreflang="en" href="https://dop-agency.com/en/"/>'
-                     if u in ('/', '/en/') else '')
-    items = ''.join(f'<url><loc>{SITE}{u}</loc><lastmod>{lastmod}</lastmod><priority>{pr}</priority>{alt(u)}</url>' for u, pr in urls)
+    home = [('de', '/'), ('en', '/en/')]
+    urls = [('/', '1.0', home), ('/en/', '0.8', home)] + [(f'/{p["path"]}/', '0.9', alternates(p)) for p in pages]
+    alt = lambda a: ''.join(f'<xhtml:link rel="alternate" hreflang="{l}" href="{SITE}{h}"/>' for l, h in a)
+    items = ''.join(f'<url><loc>{SITE}{u}</loc><lastmod>{lastmod}</lastmod><priority>{pr}</priority>{alt(a)}</url>' for u, pr, a in urls)
     return f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">{items}</urlset>\n'
 
 

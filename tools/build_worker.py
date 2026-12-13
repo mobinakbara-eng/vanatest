@@ -77,8 +77,8 @@ open(f'{OUT}/.well-known/security.txt', 'w').write(
     'Canonical: https://dop-agency.com/.well-known/security.txt\n')
 lp = P.load(SRC)
 for pg in lp:
-    os.makedirs(f'{OUT}/{pg["slug"]}')
-    open(f'{OUT}/{pg["slug"]}/index.html', 'w').write(re.sub(r'>\s+<', '><', P.render_page(pg, lp)))
+    os.makedirs(f'{OUT}/{pg["path"]}')
+    open(f'{OUT}/{pg["path"]}/index.html', 'w').write(re.sub(r'>\s+<', '><', P.render_page(pg, lp)))
 open(f'{OUT}/404.html', 'w').write(re.sub(r'>\s+<', '><', P.render_404(lp)))
 open(f'{OUT}/sitemap.xml', 'w').write(P.sitemap(lp, datetime.date.today().isoformat()))
 open(f'{OUT}/robots.txt', 'w').write(P.ROBOTS)
