@@ -1,0 +1,8 @@
+Planer D (trigger "DOP Planer D – Plattform-Gesuche für den Digest", daily 06:07 Berlin, Sonnet):
+finds open requests on platforms that allow replies only inside the platform (Kleinanzeigen Gesuche, Upwork,
+Freelancer, freelancermap, freelance.de, GULP, twago, Malt, Guru, Workana, Truelancer, Contra, PeoplePerHour,
+Make community, Reddit hiring posts). Sources: dop_sources with note starting "[PLATFORM]".
+Stores up to 10 a day in dop_projects with contact_email NULL, score >= 60, a German summary and a
+paste-ready reply (proposal). n8n sends the owner ONE digest at about 08:30 Berlin (dop_next_batch -> 'digest',
+migration_6.sql); the owner opens each link and pastes the reply in the platform. Nothing is sent or posted
+automatically on these platforms (their terms allow replies only by the account holder).
