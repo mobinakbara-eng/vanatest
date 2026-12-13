@@ -47,8 +47,8 @@ Three pages are being written in parallel right now (website-fuer-handwerker, n8
 1. [ ] **Case-study pages from DOP's own real projects** (1/4 live: /referenz-kanzlei-erkan/ on 2026-12-12; the other three wait for owner answers in drafts/case-studies-questions.md): ImmoCare4U, VANA, AORA, Kanzlei Erkan. Use only facts that are visible in the repo or confirmed by the owner. Put open facts as questions in the report; don't invent them. Slugs `referenz-<name>`. Link each from the matching landing page.
 2. [x] **Lead magnet page `/automatisierungs-check/`**: "Kostenloser Automatisierungs-Check". The visitor describes 3 repetitive tasks in the existing contact form, and DOP replies within 2 business days with what can be automated. Reuse the existing form and add no new data fields. If a field is added, update the Datenschutz page.
 3. [x] **Entry offer box** (live 2026-12-12 in the shared CTA of every landing page via tools/pages.py; no prices yet): "Starter-Automatisierung" and "Landingpage in 10 Tagen". Without prices until the owner gives them. Ask for them in every report until answered.
-4. [ ] **Profile texts** (German, ready to paste) in `drafts/profiles.md` for the owner: Google Business Profile, werbeagentur.de, omt.de n8n list, LinkedIn company page.
-5. [ ] **Network messages** in `drafts/network.md`: 3 short, personal messages (WhatsApp / LinkedIn) the owner sends to people they know. Never sent by Claude.
+4. [x] **Profile texts** (German, ready to paste) in `drafts/profiles.md` for the owner: Google Business Profile, werbeagentur.de, omt.de n8n list, LinkedIn company page.
+5. [x] **Network messages** in `drafts/network.md`: 3 short, personal messages (WhatsApp / LinkedIn) the owner sends to people they know. Never sent by Claude.
 
 ### 2026-12-11 (competitor research, Semrush DE)
 Findings:
@@ -221,6 +221,7 @@ curl -s -X PUT -H "Authorization: Bearer proxy-injected" \
 
 ## Log (newest first, one line per day: what was done, what's next)
 
+- 2026-12-13 14:23 (employee): drafts/profiles.md (Google Business Profile, werbeagentur.de, omt.de listing request, LinkedIn DE/EN) and drafts/network.md (3 personal messages) are ready for the owner. No site change, so no deploy. Lead radar: 0 hits. Next: the backlog (/ratgeber/ index + n8n Workflow Beispiele), unless new orders come.
 - 2026-12-13 08:23 (employee): /en/vacation-rental-automation/ is live (lang=en, hreflang pair with /smoobu-automatisierung/, linked from every landing-page footer and from the Smoobu page). tools/pages.py now supports English pages (`lang: en`, `path: en/<slug>`, `alt_de: <slug>`). The Datenschutz page has an English summary at #english, linked from the EN page. drafts/sketch-template.md written. Lead radar: 0 new hits. Next: order 4 of 2026-12-11 (profile texts).
 - 2026-12-12 17:23 (employee): Smoobu questions added to drafts/case-studies-questions.md. Holiday-rental keywords researched in Semrush DE and added to the keyword map. Proposal: **no extra page**; the niche is small (largest service-intent term: smoobu api 90), and a later section on /smoobu-automatisierung/ is enough. Entry offer box (Starter-Automatisierung, Landingpage in 10 Tagen, free 20-minute call) is live on every landing page. Lead radar: 2 more possible hits. Next: order 4 (profile texts).
 - 2026-12-12 14:23 (employee): /referenz-kanzlei-erkan/ is live (about 900 words, facts only from kanzlei/README.md and git; linked from /webagentur-berlin/ and the home footer). Owner questions for ImmoCare4U, VANA and AORA are in drafts/case-studies-questions.md. Lead radar: 3 possible hits, dates unverified (leads/radar-2026-12-12.md). Next: order 3 (entry offer box).
