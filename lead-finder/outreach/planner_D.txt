@@ -1,8 +1,14 @@
-Planer D (trigger "DOP Planer D – Plattform-Gesuche für den Digest", daily 06:07 Berlin, Sonnet):
+Planer D (trigger "DOP Planer D – Plattform-Gesuche", daily 06:07 Berlin, Sonnet):
 finds open requests on platforms that allow replies only inside the platform (Kleinanzeigen Gesuche, Upwork,
 Freelancer, freelancermap, freelance.de, GULP, twago, Malt, Guru, Workana, Truelancer, Contra, PeoplePerHour,
 Make community, Reddit hiring posts). Sources: dop_sources with note starting "[PLATFORM]".
-Stores up to 10 a day in dop_projects with contact_email NULL, score >= 60, a German summary and a
-paste-ready reply (proposal). n8n sends the owner ONE digest at about 08:30 Berlin (dop_next_batch -> 'digest',
-migration_6.sql); the owner opens each link and pastes the reply in the platform. Nothing is sent or posted
-automatically on these platforms (their terms allow replies only by the account holder).
+Writes a German summary, a score and a reply (proposal) into dop_projects (contact_email NULL).
+
+Kleinanzeigen (owner decision, 2026-12-13): n8n workflow "DOP – Kleinanzeigen Bot" on the owner's own account.
+- 06:03 Berlin: reads public Gesuche search pages (plain HTTP) and stores new ads without score/proposal.
+- 06:07: Planer D step 0 reads each ad, skips the ones that do not fit, scores the rest and writes the reply.
+- During the day: the same n8n execution checks the login every 20–40 minutes and sends at most 3 replies a day
+  at random times between 09:00 and 19:30 through Browserless (score >= 60, ad not older than 14 days).
+- Session: the owner logs in in their own Chrome and hands the cookies to an n8n form; nothing solves captchas.
+  On a captcha or the login page the bot stops for the day and mails the owner.
+- Kleinanzeigen rows leave the owner digest (migration_7.sql). Other platforms stay in the 08:30 digest.
