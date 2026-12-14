@@ -71,7 +71,7 @@ Orders:
    - Structure: problem, what the site does (calls, WhatsApp, Google profile, reviews, photos of jobs, Anfrageformular), process, FAQ.
    - Add a section with typical automations for trades businesses: Anfrage → Termin, Angebot, Rechnung.
    - **Done when:** live, ≥ 800 words, linked from the home page footer and from /webagentur-berlin/.
-2. [ ] **Guide `/ratgeber/landingpage-kosten/`** ("Was kostet eine Landingpage? Ablauf und Kostenfaktoren")
+2. [x] **Guide `/ratgeber/landingpage-kosten/`** (live 2026-12-14, no price ranges: none could be verified against a source) ("Was kostet eine Landingpage? Ablauf und Kostenfaktoren")
    - Explain the cost factors and the process.
    - **No DOP prices** until the owner gives them; ask for them in the report. General ranges only with a cited public source.
    - Link it to /landingpage-erstellen-lassen/.
@@ -221,6 +221,7 @@ curl -s -X PUT -H "Authorization: Bearer proxy-injected" \
 
 ## Log (newest first, one line per day: what was done, what's next)
 
+- 2026-12-14 08:23 (employee): /ratgeber/landingpage-kosten/ is live (7 cost factors, process, how to spot a fair offer, FAQ; no price ranges and no DOP prices; linked from /landingpage-erstellen-lassen/). QA found that the live 404 page loads a Cloudflare Insights beacon (blocked by the CSP). SECURITY.md §4 says Web Analytics injection must stay off, so the owner or supervisor should switch it off in the Cloudflare dashboard. Lead radar: 0 new hits. Next: /ratgeber/ index + n8n Workflow Beispiele.
 - 2026-12-13 14:23 (employee): drafts/profiles.md (Google Business Profile, werbeagentur.de, omt.de listing request, LinkedIn DE/EN) and drafts/network.md (3 personal messages) are ready for the owner. No site change, so no deploy. Lead radar: 0 hits. Next: the backlog (/ratgeber/ index + n8n Workflow Beispiele), unless new orders come.
 - 2026-12-13 08:23 (employee): /en/vacation-rental-automation/ is live (lang=en, hreflang pair with /smoobu-automatisierung/, linked from every landing-page footer and from the Smoobu page). tools/pages.py now supports English pages (`lang: en`, `path: en/<slug>`, `alt_de: <slug>`). The Datenschutz page has an English summary at #english, linked from the EN page. drafts/sketch-template.md written. Lead radar: 0 new hits. Next: order 4 of 2026-12-11 (profile texts).
 - 2026-12-12 17:23 (employee): Smoobu questions added to drafts/case-studies-questions.md. Holiday-rental keywords researched in Semrush DE and added to the keyword map. Proposal: **no extra page**; the niche is small (largest service-intent term: smoobu api 90), and a later section on /smoobu-automatisierung/ is enough. Entry offer box (Starter-Automatisierung, Landingpage in 10 Tagen, free 20-minute call) is live on every landing page. Lead radar: 2 more possible hits. Next: order 4 (profile texts).
