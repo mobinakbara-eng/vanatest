@@ -23,3 +23,15 @@ Freelancer.com User Agreement and Code of Conduct (freelancer.com/about/terms, /
 6. Freelancer: no browser bot (the terms forbid automated access without consent). Bids are sent by the owner from the
    digest, or later through the official API once the account is verified.
 7. Prices only inside the platform. No talk about paying outside the platform.
+
+## n8n Community jobs (community.n8n.io/c/jobs/13, rules in topic 941)
+- Only hiring posts are allowed there. A post must give an e-mail address or application form, or invite DMs.
+- Applicants should name the role, introduce themselves briefly and include a relevant work sample or link.
+- Our flow: n8n workflow "DOP – n8n Community Jobs" reads the public JSON feed daily at 05:51 (no login).
+  Posts with an e-mail address get an application from contact@dop-agency.com through "DOP – Daily Run" (weekdays).
+  Posts without e-mail go to the owner digest; the owner sends the forum DM himself (new accounts must first read
+  the forum for 10–15 minutes before DMs unlock).
+
+## Upwork
+- An official Upwork connector for Claude exists (claude.ai connectors). It is the allowed automated route; no browser bot.
+  Proposals cost Connects (money), so nothing is spent without the owner's approval.
