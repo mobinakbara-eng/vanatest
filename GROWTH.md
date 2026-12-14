@@ -9,6 +9,10 @@ The daily worker reads this file first. It takes the next open task it can do al
 
 Written by the supervisor review (now Tue + Fri, 19:41 Berlin). The employee runs at 09:23 and 15:23 Berlin (twice a day since 2026-12-12; owner wants LOW usage cost: work focused, read only what you need, no long research). Do these orders before the backlog, in order. When an order is done, tick it and write the result in the log.
 
+### 2026-12-14 (owner, in chat with the employee)
+- **No packages.** No "Starter", "Express" or package offers with fixed prices on the site, in ads, replies, planner texts or drafts. The entry offer box was removed from all landing pages on 2026-12-14. The package table in drafts/woche1-plan.md is rejected.
+- **Do not ask the owner questions.** Solve problems yourself within the hard rules. When facts are missing, leave them out instead of asking. Reports say what was done, not what the owner must answer.
+
 ### 2026-12-13 (owner, read this before anything else)
 
 - **The e-mail outreach is the owner's own plan, set up by the owner with the supervisor. It is NOT an uncoordinated system and it is not your job to stop, report or change it.** Supabase "Dop" + n8n "DOP – Daily Run" + planners A/B/C send to US/UK/IE businesses from contact@dop-agency.com: 35/day from Mon 2026-12-14, then 50/65/80, only where the recipient's law allows it (CAN-SPAM, PECR corporate subscribers, IE S.I. 336/2011), with full legal footer and stop line. No cold e-mail to DE/AT/CH/IT/ES/NL. Leave it alone; do not mention it as a risk in your reports.
@@ -46,7 +50,7 @@ The owner says our strongest real proof is the Smoobu automation for ImmoCare4U 
 Three pages are being written in parallel right now (website-fuer-handwerker, n8n-agentur-berlin, ki-chatbot); the supervisor deploys them. Then:
 1. [ ] **Case-study pages from DOP's own real projects** (1/4 live: /referenz-kanzlei-erkan/ on 2026-12-12; the other three wait for owner answers in drafts/case-studies-questions.md): ImmoCare4U, VANA, AORA, Kanzlei Erkan. Use only facts that are visible in the repo or confirmed by the owner. Put open facts as questions in the report; don't invent them. Slugs `referenz-<name>`. Link each from the matching landing page.
 2. [x] **Lead magnet page `/automatisierungs-check/`**: "Kostenloser Automatisierungs-Check". The visitor describes 3 repetitive tasks in the existing contact form, and DOP replies within 2 business days with what can be automated. Reuse the existing form and add no new data fields. If a field is added, update the Datenschutz page.
-3. [x] **Entry offer box** (live 2026-12-12 in the shared CTA of every landing page via tools/pages.py; no prices yet): "Starter-Automatisierung" and "Landingpage in 10 Tagen". Without prices until the owner gives them. Ask for them in every report until answered.
+3. [x] **Entry offer box** (REMOVED 2026-12-14 on owner instruction: no packages; was live 2026-12-12 in the shared CTA of every landing page via tools/pages.py; no prices yet): "Starter-Automatisierung" and "Landingpage in 10 Tagen". Without prices until the owner gives them. Ask for them in every report until answered.
 4. [x] **Profile texts** (German, ready to paste) in `drafts/profiles.md` for the owner: Google Business Profile, werbeagentur.de, omt.de n8n list, LinkedIn company page.
 5. [x] **Network messages** in `drafts/network.md`: 3 short, personal messages (WhatsApp / LinkedIn) the owner sends to people they know. Never sent by Claude.
 
@@ -221,6 +225,7 @@ curl -s -X PUT -H "Authorization: Bearer proxy-injected" \
 
 ## Log (newest first, one line per day: what was done, what's next)
 
+- 2026-12-14 (employee, owner instruction): removed the package offer box from every landing page; package table in woche1-plan.md marked as rejected. Switched off Cloudflare Web Analytics auto-injection (RUM site for dop-agency.com: auto_install=false, enabled=false) through the API, which restores SECURITY.md §4.
 - 2026-12-14 08:23 (employee): /ratgeber/landingpage-kosten/ is live (7 cost factors, process, how to spot a fair offer, FAQ; no price ranges and no DOP prices; linked from /landingpage-erstellen-lassen/). QA found that the live 404 page loads a Cloudflare Insights beacon (blocked by the CSP). SECURITY.md §4 says Web Analytics injection must stay off, so the owner or supervisor should switch it off in the Cloudflare dashboard. Lead radar: 0 new hits. Next: /ratgeber/ index + n8n Workflow Beispiele.
 - 2026-12-13 14:23 (employee): drafts/profiles.md (Google Business Profile, werbeagentur.de, omt.de listing request, LinkedIn DE/EN) and drafts/network.md (3 personal messages) are ready for the owner. No site change, so no deploy. Lead radar: 0 hits. Next: the backlog (/ratgeber/ index + n8n Workflow Beispiele), unless new orders come.
 - 2026-12-13 08:23 (employee): /en/vacation-rental-automation/ is live (lang=en, hreflang pair with /smoobu-automatisierung/, linked from every landing-page footer and from the Smoobu page). tools/pages.py now supports English pages (`lang: en`, `path: en/<slug>`, `alt_de: <slug>`). The Datenschutz page has an English summary at #english, linked from the EN page. drafts/sketch-template.md written. Lead radar: 0 new hits. Next: order 4 of 2026-12-11 (profile texts).

@@ -20,7 +20,9 @@
   3. a small, clear, fast offer with a fixed price that needs no long decision.
 - A week-1 customer is usually a small order. The big projects come later, through these first customers.
 
-## Starter packages (your decision; please confirm or change the prices)
+## Starter packages: REJECTED by the owner (2026-12-14)
+**Owner decision 2026-12-14: no packages and no fixed package prices anywhere (site, ads, replies, planners). Do not use the table below.**
+
 | Package | Content | Delivery | Suggested price |
 |---|---|---|---|
 | Automation Quick-Fix | Repair or build one n8n/Make workflow (e.g. form → CRM → e-mail) | 2–3 days | 190 € |
