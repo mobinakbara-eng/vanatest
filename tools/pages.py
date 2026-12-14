@@ -53,6 +53,7 @@ h3{font:600 21px/1.25 var(--disp);text-transform:uppercase;letter-spacing:.02em;
 section>p,.prose p{max-width:68ch;color:#2b3138;margin-bottom:14px}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px;margin-top:26px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:24px}
+a.card{display:block;text-decoration:none}a.card:hover{border-color:var(--ink)}
 .card p{color:var(--mute);font-size:16px}
 .steps{counter-reset:s;list-style:none;display:grid;gap:12px;margin-top:22px;max-width:760px}
 .steps li{counter-increment:s;display:grid;grid-template-columns:52px 1fr;gap:12px;padding:16px 0;border-bottom:1px solid var(--line)}

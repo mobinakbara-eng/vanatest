@@ -188,7 +188,7 @@ curl -s -X PUT -H "Authorization: Bearer proxy-injected" \
 - [x] Five landing pages (see the map)
 - [ ] `/website-fuer-handwerker/`
 - [ ] `/ki-chatbot/`
-- [ ] `/ratgeber/` index page plus guide: n8n Workflow Beispiele (German, with 5 real workflow examples and screenshots built from our own workflows; no copied text)
+- [x] `/ratgeber/` index page plus guide: n8n Workflow Beispiele (live 2026-12-14; no screenshots, node chains described in text) (German, with 5 real workflow examples and screenshots built from our own workflows; no copied text)
 - [ ] Guide: Rechnungen automatisieren
 - [ ] Guide: Digitalprämie Berlin (only if the programme is open; cite the official source)
 - [ ] English versions of the landing pages (only after the German ones rank)
@@ -225,6 +225,7 @@ curl -s -X PUT -H "Authorization: Bearer proxy-injected" \
 
 ## Log (newest first, one line per day: what was done, what's next)
 
+- 2026-12-14 14:23 (employee): /ratgeber/ (index) and /ratgeber/n8n-workflow-beispiele/ are live: 5 workflows, 3 from our own practice (tender search with TED + RSS, alert-mail scoring, guest messages for ImmoCare4U) and 2 marked as typical patterns. Linked from /n8n-agentur/. Lead radar: see leads/radar-2026-12-14.md. Next: guide Rechnungen automatisieren.
 - 2026-12-14 (employee, owner instruction): removed the package offer box from every landing page; package table in woche1-plan.md marked as rejected. Switched off Cloudflare Web Analytics auto-injection (RUM site for dop-agency.com: auto_install=false, enabled=false) through the API, which restores SECURITY.md §4.
 - 2026-12-14 08:23 (employee): /ratgeber/landingpage-kosten/ is live (7 cost factors, process, how to spot a fair offer, FAQ; no price ranges and no DOP prices; linked from /landingpage-erstellen-lassen/). QA found that the live 404 page loads a Cloudflare Insights beacon (blocked by the CSP). SECURITY.md §4 says Web Analytics injection must stay off, so the owner or supervisor should switch it off in the Cloudflare dashboard. Lead radar: 0 new hits. Next: /ratgeber/ index + n8n Workflow Beispiele.
 - 2026-12-13 14:23 (employee): drafts/profiles.md (Google Business Profile, werbeagentur.de, omt.de listing request, LinkedIn DE/EN) and drafts/network.md (3 personal messages) are ready for the owner. No site change, so no deploy. Lead radar: 0 hits. Next: the backlog (/ratgeber/ index + n8n Workflow Beispiele), unless new orders come.

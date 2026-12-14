@@ -1,0 +1,85 @@
+title: n8n Workflow Beispiele: 5 Abläufe aus der Praxis | DOP
+description: Fünf n8n-Workflows Schritt für Schritt erklärt, auf Deutsch: Ausschreibungen finden, Alarm-Mails bewerten, Formulare verarbeiten, Gästenachrichten, Belege.
+order: 31
+path: ratgeber/n8n-workflow-beispiele
+nav_long: Ratgeber: n8n Workflow Beispiele
+kicker: Ratgeber · n8n auf Deutsch
+h1: n8n Workflow <span class="out">Beispiele</span>
+lead: Was n8n kann, versteht man am schnellsten an echten Abläufen. Hier zeigen wir fünf Workflows Schritt für Schritt: drei davon laufen so oder ähnlich bei uns selbst, zwei sind typische Muster aus dem Büroalltag. Ohne Fachchinesisch, mit den Bausteinen, aus denen sie bestehen.
+---
+<section>
+<h2>Erst kurz: wie ein n8n-Workflow <span class="out">aufgebaut ist</span></h2>
+<p>Ein Workflow in n8n ist eine Kette von Bausteinen, sogenannten Nodes. Am Anfang steht immer ein <b>Auslöser</b> (Trigger): eine Uhrzeit, eine neue E-Mail, ein abgeschicktes Formular oder ein Ereignis in einem anderen Programm. Danach folgen <b>Schritte</b>, die Daten holen, prüfen, umformen und weitergeben. Am Ende steht ein <b>Ergebnis</b>: eine Nachricht, ein neuer Eintrag in einer Tabelle, eine erledigte Aufgabe.</p>
+<p>n8n läuft auf eigenen Servern oder in der n8n-Cloud und hat fertige Bausteine für Hunderte Dienste. Wo es keinen gibt, hilft ein HTTP-Request an eine Schnittstelle oder ein kleiner Code-Baustein in JavaScript. Die folgenden Beispiele zeigen, wie das zusammenspielt.</p>
+</section>
+<section>
+<h2>1. Öffentliche Ausschreibungen <span class="out">jeden Morgen</span></h2>
+<p><b>Aus unserer eigenen Praxis.</b> Wir lassen uns jeden Morgen passende öffentliche Ausschreibungen und veröffentlichte Projektgesuche zusammenstellen, statt Portale von Hand zu durchsuchen.</p>
+<ol class="steps">
+<li><div><b>Auslöser: jeden Morgen</b>Ein Schedule-Trigger startet den Ablauf zu einer festen Uhrzeit.</div></li>
+<li><div><b>Quellen abfragen</b>Ein HTTP-Request fragt die offizielle Such-Schnittstelle der EU-Ausschreibungsplattform TED ab, ein RSS-Baustein liest die Feeds von Vergabeplattformen.</div></li>
+<li><div><b>Bewerten</b>Ein Code-Baustein vergibt Punkte: Passt das Thema (Website, Relaunch, Automatisierung)? Gibt es eine Frist, die zu schaffen ist? Fachfremdes wie SAP oder Gebäudetechnik bekommt Abzug.</div></li>
+<li><div><b>Bericht</b>Was über der Mindestpunktzahl liegt, kommt sortiert in eine E-Mail. Optional landet jede Chance zusätzlich als Zeile in Google Sheets.</div></li>
+</ol>
+<p><b>Übertragbar auf:</b> jedes Unternehmen, das regelmäßig Ausschreibungen, Stellenangebote, Preise oder Nachrichten aus mehreren Quellen beobachtet.</p>
+</section>
+<section>
+<h2>2. Alarm-Mails automatisch <span class="out">vorsortieren</span></h2>
+<p><b>Aus unserer eigenen Praxis.</b> Viele Portale verschicken Benachrichtigungen per E-Mail. Die meisten sind uninteressant, ein paar sind dringend. Ein Workflow trennt das für uns.</p>
+<ol class="steps">
+<li><div><b>Auslöser: neue E-Mail</b>Ein IMAP- oder Gmail-Baustein reagiert auf jede neue Benachrichtigung in einem Postfach.</div></li>
+<li><div><b>Inhalt prüfen</b>Ein Code-Baustein liest Betreff und Text und vergibt nach denselben Regeln wie oben eine Punktzahl.</div></li>
+<li><div><b>Nur das Wichtige melden</b>Liegt die Punktzahl hoch genug, kommt eine kurze E-Mail mit dem Wesentlichen. Alles andere bleibt still liegen.</div></li>
+</ol>
+<p><b>Übertragbar auf:</b> Support-Postfächer, Bestellbestätigungen, Systemmeldungen von Software, also überall, wo wichtige Mails zwischen vielen unwichtigen untergehen.</p>
+</section>
+<section>
+<h2>3. Kontaktformular: speichern, <span class="out">melden, bestätigen</span></h2>
+<p><b>Aus unserer eigenen Praxis, mit einer Einschränkung:</b> Auf dieser Website läuft dieser Ablauf direkt auf unserem Server, nicht in n8n. Das Muster ist aber genau das, was wir für Kunden in n8n bauen.</p>
+<ol class="steps">
+<li><div><b>Auslöser: Formular abgeschickt</b>In n8n ist das ein Webhook-Baustein: eine Adresse, an die das Formular seine Daten sendet.</div></li>
+<li><div><b>Prüfen</b>Pflichtfelder vorhanden? E-Mail-Adresse gültig? Ein verstecktes Feld, das nur Spam-Bots ausfüllen, sortiert Bots aus.</div></li>
+<li><div><b>Speichern</b>Die Anfrage landet in einer Datenbank oder einer Tabelle, damit nichts verloren geht, auch wenn eine Mail im Spam landet.</div></li>
+<li><div><b>Melden und bestätigen</b>Das Team bekommt eine Benachrichtigung, der Absender eine kurze Eingangsbestätigung ohne Werbung.</div></li>
+</ol>
+<p><b>Ausbaustufe:</b> Eine KI fasst das Anliegen zusammen und schlägt vor, wer im Team zuständig ist. Mehr dazu auf der Seite <a href="/ki-chatbot/">KI-Chatbot</a>.</p>
+</section>
+<section>
+<h2>4. Gästenachrichten für <span class="out">Ferienwohnungen</span></h2>
+<p><b>Aus unserer eigenen Praxis.</b> In unserem eigenen Ferienwohnungs-Betrieb ImmoCare4U laufen Buchungen von Booking.com und Airbnb in Smoobu zusammen, und Nachrichten an die Gäste gehen automatisch per WhatsApp und E-Mail raus. Vereinfacht sieht der Ablauf so aus:</p>
+<ol class="steps">
+<li><div><b>Auslöser: neue oder geänderte Buchung</b>Der Channel-Manager meldet die Buchung an den Workflow.</div></li>
+<li><div><b>Vorlage wählen</b>Je nach Wohnung, Sprache und Zeitpunkt wird die passende, vorher freigegebene Nachricht ausgewählt.</div></li>
+<li><div><b>Senden</b>Die Nachricht geht an den Gast, per WhatsApp oder E-Mail.</div></li>
+<li><div><b>Team informieren</b>Bei Bedarf bekommt auch die Reinigung einen Hinweis mit Wohnung und Datum.</div></li>
+</ol>
+<p>Ausführlich beschrieben auf der Seite <a href="/smoobu-automatisierung/">Smoobu-Automatisierung</a>.</p>
+</section>
+<section>
+<h2>5. Belege aus dem Postfach <span class="out">ablegen</span></h2>
+<p><b>Ein typisches Muster</b>, das sich in fast jedem Büro lohnt: Rechnungen kommen als PDF per E-Mail und müssen gesammelt, benannt und an die Buchhaltung weitergegeben werden.</p>
+<ol class="steps">
+<li><div><b>Auslöser: E-Mail mit PDF-Anhang</b>Ein Gmail- oder IMAP-Baustein filtert Mails mit Anhang von bekannten Absendern oder mit „Rechnung“ im Betreff.</div></li>
+<li><div><b>Daten erkennen</b>Rechnungsdatum, Absender und Betrag werden ausgelesen, bei Bedarf mit Hilfe eines KI-Modells.</div></li>
+<li><div><b>Ablegen</b>Das PDF wird einheitlich benannt und in einem Cloud-Ordner gespeichert, eine Zeile kommt in die Belegliste.</div></li>
+<li><div><b>Weitergeben</b>Einmal pro Woche geht die Liste an die Buchhaltung, oder die Belege werden an deren Upload-Adresse geschickt.</div></li>
+</ol>
+<p>Wichtig: Bei Rechnungen sollte ein Mensch unklare Fälle prüfen. Ein guter Workflow markiert Unsicheres, statt es stillschweigend falsch abzulegen.</p>
+</section>
+<section>
+<h2>Was alle fünf <span class="out">gemeinsam haben</span></h2>
+<ul class="check">
+<li><b>Ein klarer Auslöser.</b> Uhrzeit, E-Mail, Formular oder Ereignis. Ohne klaren Startpunkt wird ein Workflow unzuverlässig.</li>
+<li><b>Regeln vor KI.</b> Feste Regeln erledigen das meiste. KI kommt dort dazu, wo Texte frei formuliert sind.</li>
+<li><b>Ein Ergebnis, das jemand sieht.</b> Eine Mail, eine Zeile, eine Nachricht. Was niemand bemerkt, wird auch nicht gepflegt.</li>
+<li><b>Fehler werden gemeldet.</b> Fällt eine Quelle aus, soll das jemand erfahren, statt dass der Workflow still nichts tut.</li>
+</ul>
+<p>Sie haben einen Ablauf im Kopf, der so ähnlich aussieht? Beschreiben Sie ihn uns im <a href="/automatisierungs-check/">kostenlosen Automatisierungs-Check</a>, oder lesen Sie, wie wir als <a href="/n8n-agentur/">n8n Agentur</a> arbeiten.</p>
+</section>
+<section>
+<h2>Häufige <span class="out">Fragen</span></h2>
+<details><summary>Gibt es n8n auf Deutsch?</summary><p>Die Oberfläche von n8n ist überwiegend englisch. Die Workflows selbst können Sie aber komplett deutsch benennen und beschriften, und alle Nachrichten, die sie verschicken, sind natürlich auf Deutsch. Wir dokumentieren unsere Workflows für Kunden auf Deutsch.</p></details>
+<details><summary>Kann ich n8n selbst hosten?</summary><p>Ja. n8n lässt sich auf einem eigenen Server betreiben, was vielen Unternehmen beim Datenschutz hilft. Alternativ gibt es die n8n-Cloud. Welche Variante passt, hängt davon ab, welche Daten verarbeitet werden und wer sich um den Betrieb kümmert.</p></details>
+<details><summary>Brauche ich Programmierkenntnisse?</summary><p>Für einfache Workflows nicht. Für Bewertungen, Umformungen oder ungewöhnliche Schnittstellen ist ein Code-Baustein oft der sauberste Weg. Das übernehmen wir, und wir dokumentieren es so, dass es nachvollziehbar bleibt.</p></details>
+<details><summary>Was ist der Unterschied zu Zapier oder Make?</summary><p>Alle drei verbinden Programme. n8n lässt sich zusätzlich selbst hosten, erlaubt eigenen Code in jedem Schritt und rechnet in der Cloud pro Ausführung eines ganzen Workflows ab, nicht pro einzelnem Schritt. Für komplexere Abläufe ist das oft ein Vorteil.</p></details>
+</section>
