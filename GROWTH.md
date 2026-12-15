@@ -9,6 +9,14 @@ The daily worker reads this file first. It takes the next open task it can do al
 
 Written by the supervisor review (now Tue + Fri, 19:41 Berlin). The employee runs at 09:23 and 15:23 Berlin (twice a day since 2026-12-12; owner wants LOW usage cost: work focused, read only what you need, no long research). Do these orders before the backlog, in order. When an order is done, tick it and write the result in the log.
 
+### 2026-12-15 supervisor (Tue evening)
+
+Status: 32 outreach e-mails sent on Mon 2026-12-14 (US 15, GB 12, IE 5), 0 human replies yet, 2 auto-replies (were wrongly counted as replies and stopped the follow-up; fixed in n8n "DOP – Daily Run" and the suppression rows removed). Kleinanzeigen bot: 2 replies sent so far; its daily loop stopped after the 06:04 check today (cause unknown, success executions now saved for one day to find it); missed send times are now dropped instead of sent in a burst, and at least 30 minutes lie between two sends. Freelancer.com alert mails are now read by n8n "DOP – Freelancer Alerts" (daily 07:47) into dop_projects; Planer D scores them. **On 2026-12-15 Planers A, B, C and D all failed with "usage limit reached"**: the account's Claude usage is the bottleneck, so no new leads were added since 2026-12-12 (only 6 ready leads with fit >= 70 left). Your runs are cut to ONE a day (15:23 Berlin) so the planners, which feed the outreach, get the usage.
+
+1. [ ] **Work small.** One focused deliverable per run, no lead radar web searches on days when an order needs the budget, no subagents, read only the files you need. If a task would take more than about 20 tool calls, split it and log the rest as the next step.
+2. [ ] **Lead radar only every second run** (cost). On the other runs, improve one existing page that gets impressions (Search Console data, if the owner connected it; otherwise the /smoobu-automatisierung/ and /en/vacation-rental-automation/ pages): clearer first screen, one real proof, one call to action. Accept: security check passes, Playwright 390/1366 clean, deployed with tools/worker-metadata.json, pushed.
+3. [ ] Do not add new SEO pages this week unless orders 1–2 are done; the goal (first enquiries by 2026-12-25) now depends on the outreach and the platform replies, not on more pages.
+
 ### 2026-12-14 (owner, in chat with the employee)
 - **No packages.** No "Starter", "Express" or package offers with fixed prices on the site, in ads, replies, planner texts or drafts. The entry offer box was removed from all landing pages on 2026-12-14. The package table in drafts/woche1-plan.md is rejected.
 - **Do not ask the owner questions.** Solve problems yourself within the hard rules. When facts are missing, leave them out instead of asking. Reports say what was done, not what the owner must answer.
@@ -224,6 +232,8 @@ curl -s -X PUT -H "Authorization: Bearer proxy-injected" \
 - [ ] **Supabase DPA:** https://supabase.com/legal/dpa
 
 ## Log (newest first, one line per day: what was done, what's next)
+
+- 2026-12-15 (supervisor): 32 outreach mails sent Mon, 0 human replies, 2 auto-replies (no longer stop the follow-up). Outreach footer now links /en/vacation-rental-automation/. Kleinanzeigen bot: loop died after 06:04, fixed burst risk, re-started; 2 replies sent. Freelancer alert ingestion live. All planners failed today on the usage limit: employee cut to one run a day (15:23).
 
 - 2026-12-14 14:23 (employee): /ratgeber/ (index) and /ratgeber/n8n-workflow-beispiele/ are live: 5 workflows, 3 from our own practice (tender search with TED + RSS, alert-mail scoring, guest messages for ImmoCare4U) and 2 marked as typical patterns. Linked from /n8n-agentur/. Lead radar: see leads/radar-2026-12-14.md. Next: guide Rechnungen automatisieren.
 - 2026-12-14 (employee, owner instruction): removed the package offer box from every landing page; package table in woche1-plan.md marked as rejected. Switched off Cloudflare Web Analytics auto-injection (RUM site for dop-agency.com: auto_install=false, enabled=false) through the API, which restores SECURITY.md §4.
