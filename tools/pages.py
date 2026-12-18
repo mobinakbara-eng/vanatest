@@ -47,6 +47,7 @@ main{max-width:1120px;margin:0 auto;padding:0 var(--pad)}
 h1{font:600 clamp(34px,5.6vw,80px)/1.04 var(--disp);letter-spacing:-.01em;max-width:18ch}
 .lead{font-size:clamp(18px,1.6vw,21px);color:#2b3138;max-width:62ch;margin:26px 0 32px}
 .ctas{display:flex;flex-wrap:wrap;gap:12px}
+.proof{margin-top:18px;font:500 14px var(--ui);color:var(--mute);max-width:62ch}.proof a{color:var(--ink)}
 section{padding:clamp(44px,7vh,80px) 0;border-top:1px solid var(--line)}
 h2{font:600 clamp(26px,3.4vw,44px)/1.1 var(--disp);margin-bottom:22px;max-width:26ch}
 h3{font:600 21px/1.25 var(--disp);text-transform:uppercase;letter-spacing:.02em;margin-bottom:8px}
@@ -184,9 +185,15 @@ def render_page(p, pages):
                       'areaServed': ORG['areaServed'], 'url': SITE + path})
     if faqs:
         graph.append({'@type': 'FAQPage', 'mainEntity': [{'@type': 'Question', 'name': text(q), 'acceptedAnswer': {'@type': 'Answer', 'text': text(a)}} for q, a in faqs]})
+    if p.get('cta'):                   # optional: one focused call to action plus a proof line under it
+        ctas = f'<div class="ctas"><a class="btn" href="{p.get("cta_url", u["contact_url"])}">{p["cta"]} <span>→</span></a></div>'
+        if p.get('proof'):
+            ctas += f'<p class="proof">{p["proof"]}</p>'
+    else:
+        ctas = f'<div class="ctas"><a class="btn" href="{u["contact_url"]}">{u["btn1"]} <span>→</span></a><a class="btn ghost" href="{u["projects_url"]}">{u["btn2"]}</a></div>'
     hero = f'''<p class="crumbs"><a href="{"/en/" if lang == "en" else "/"}">{u['start']}</a> / {p["nav_long"]}</p>
 <div class="hero"><p class="kick">{p["kicker"]}</p><h1>{p["h1"]}</h1><p class="lead">{p["lead"]}</p>
-<div class="ctas"><a class="btn" href="{u['contact_url']}">{u['btn1']} <span>→</span></a><a class="btn ghost" href="{u['projects_url']}">{u['btn2']}</a></div></div>'''
+{ctas}</div>'''
     cta = '''<div class="cta"><h2>Reden wir <span class="out">kurz.</span></h2><p>Erzählen Sie uns, was Ihnen Zeit kostet. Im kostenlosen Erstgespräch zeigen wir, was sich lohnt, und was nicht.</p>
 <div class="ctas"><a class="btn" href="/#kontakt">Erstgespräch anfragen <span>→</span></a><a class="btn ghost" href="mailto:contact@dop-agency.com?subject=Erstgespr%C3%A4ch">contact@dop-agency.com</a></div></div>'''
     if lang == 'en':
