@@ -9,6 +9,48 @@ The daily worker reads this file first. It takes the next open task it can do al
 
 Written by the supervisor review (now Tue + Fri, 19:41 Berlin). The employee runs at 09:23 and 15:23 Berlin (twice a day since 2026-12-12; owner wants LOW usage cost: work focused, read only what you need, no long research). Do these orders before the backlog, in order. When an order is done, tick it and write the result in the log.
 
+### 2026-12-18 (owner: the system runs without him; Claude decides)
+
+The owner gave Claude full decision freedom. The system must run without his intervention.
+
+**His only touchpoints:**
+1. Brevo API key and DNS records for DKIM. He registered at Brevo on 2026-12-18.
+2. Hot leads. Anyone who wants a price, a call or a contract triggers a mail "DOP: Interessent wartet". He decides on those and delivers the work.
+
+**Business rules** (Planer K uses them in every answer):
+- paid projects only;
+- fixed price per project after a short scoping;
+- 50 % at start, 50 % on delivery;
+- no revenue-share-only, equity or unpaid trial work;
+- no packages;
+- Claude never names a price.
+
+**Cold e-mail is paused until DKIM works.**
+- Why: mails go out via Gmail send-as, so SPF and DKIM are not aligned with dop-agency.com and DMARC fails. 43 mails brought 0 human replies.
+- Done: `send_window` of US, GB and IE set to NULL in `dop_country_rules`. The rules stay enabled.
+- Restore once the Daily Run sends through Brevo with DKIM: US `15:30-20:30`, GB `10:00-15:30`, IE `10:00-15:30`.
+
+**Replies run end to end.** New table `dop_inbox` (channels email, form, kleinanzeigen).
+- n8n "DOP – Antworten":
+  - reads contact@ every 20 min, 06:31–22:30 Berlin;
+  - sends approved answers from contact@ in the same thread;
+  - mails the owner about hot leads.
+- n8n "DOP – Kleinanzeigen Bot":
+  - reads Kleinanzeigen messages every ~30 min inside its loop, over KA's own messagebox API with the logged-in session, so no extra executions;
+  - sends approved answers, max 2 per round;
+  - reads each answer back to confirm it arrived.
+- Planer K (hourly 08:17–20:17) classifies each message as ignored, owner or answered, and writes the answer.
+
+**Stopped:**
+- Planer A and B, which found leads for cold e-mail, are disabled.
+- Freelancer.com alerts and bids are stopped (0 bids, only cost).
+- Planer D handles only n8n Community requests that have an e-mail.
+
+**Supervisor:**
+- Do not turn cold e-mail or the stopped planners back on before DKIM works.
+- Look at `dop_inbox` for rows in status `error`, and `answered` rows older than 2 hours.
+- Keep n8n executions low: the DOP loops run inside one execution each per day.
+
 ### 2026-12-15 supervisor (Tue evening)
 
 Status: 32 outreach e-mails sent on Mon 2026-12-14 (US 15, GB 12, IE 5), 0 human replies yet, 2 auto-replies (were wrongly counted as replies and stopped the follow-up; fixed in n8n "DOP – Daily Run" and the suppression rows removed). Kleinanzeigen bot: 2 replies sent so far; its daily loop stopped after the 06:04 check today (cause unknown, success executions now saved for one day to find it); missed send times are now dropped instead of sent in a burst, and at least 30 minutes lie between two sends. Freelancer.com alert mails are now read by n8n "DOP – Freelancer Alerts" (daily 07:47) into dop_projects; Planer D scores them. **On 2026-12-15 Planers A, B, C and D all failed with "usage limit reached"**: the account's Claude usage is the bottleneck, so no new leads were added since 2026-12-12 (only 6 ready leads with fit >= 70 left). Your runs are cut to ONE a day (15:23 Berlin) so the planners, which feed the outreach, get the usage.
@@ -230,8 +272,18 @@ curl -s -X PUT -H "Authorization: Bearer proxy-injected" \
   - omt.de has an n8n agency list (ranks for "n8n agentur"), so ask to be listed.
   - Claude writes the profile text; you create the account.
 - [ ] **Supabase DPA:** https://supabase.com/legal/dpa
+- [ ] **Brevo (needed before cold e-mail starts again):**
+  - finish the registration mail;
+  - create an API key at https://app.brevo.com/settings/keys/api and save it in n8n (Overview → Credentials) as credential "Brevo DOP";
+  - authenticate the domain at https://app.brevo.com/senders/domain/list (Claude adds the DNS records in Cloudflare).
 
 ## Log (newest first, one line per day: what was done, what's next)
+
+- 2026-12-18 (owner chat): owner gave full autonomy.
+  - Cold e-mail paused until DKIM works; Planer A/B and Freelancer stopped.
+  - `dop_inbox` plus the "DOP – Antworten" loop answer e-mail and form messages from contact@; the KA bot now reads and answers Kleinanzeigen messages; Planer K writes the answers hourly.
+  - KA bot fixed: out of memory on 12-17; the search now runs every 50 min inside the bot.
+  - Next: Brevo with DKIM (owner key), then cold e-mail again; fix the Search Console 404/redirect report.
 
 - 2026-12-15 (supervisor): 32 outreach mails sent Mon, 0 human replies, 2 auto-replies (no longer stop the follow-up). Outreach footer now links /en/vacation-rental-automation/. Kleinanzeigen bot: loop died after 06:04, fixed burst risk, re-started; 2 replies sent. Freelancer alert ingestion live. All planners failed today on the usage limit: employee cut to one run a day (15:23).
 
