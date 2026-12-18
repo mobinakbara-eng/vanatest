@@ -25,10 +25,9 @@ The owner gave Claude full decision freedom. The system must run without his int
 - no packages;
 - Claude never names a price.
 
-**Cold e-mail is paused until DKIM works.**
-- Why: mails go out via Gmail send-as, so SPF and DKIM are not aligned with dop-agency.com and DMARC fails. 43 mails brought 0 human replies.
-- Done: `send_window` of US, GB and IE set to NULL in `dop_country_rules`. The rules stay enabled.
-- Restore once the Daily Run sends through Brevo with DKIM: US `15:30-20:30`, GB `10:00-15:30`, IE `10:00-15:30`.
+**Cold e-mail: paused in the morning, back on the same day (owner, 2026-12-18 afternoon: "restart my previous system and move your own system forward independently").**
+- `send_window` restored: US `15:30-20:30`, GB `10:00-15:30`, IE `10:00-15:30`. The Daily Run sends again from its next start (07:40).
+- Still true: mails go out via Gmail send-as, so DKIM is not aligned with dop-agency.com. Move sending to Brevo with DKIM as soon as the owner adds the key; do not pause again without the owner.
 
 **Replies run end to end.** New table `dop_inbox` (channels email, form, kleinanzeigen).
 - n8n "DOP – Antworten":
@@ -41,13 +40,10 @@ The owner gave Claude full decision freedom. The system must run without his int
   - reads each answer back to confirm it arrived.
 - Planer K (hourly 08:17–20:17) classifies each message as ignored, owner or answered, and writes the answer.
 
-**Stopped:**
-- Planer A and B, which found leads for cold e-mail, are disabled.
-- Freelancer.com alerts and bids are stopped (0 bids, only cost).
-- Planer D handles only n8n Community requests that have an e-mail.
+**Back on (owner, same day):** Planer A and B, the Freelancer.com alerts, and Planer D's full prompt (all platforms) run as before 2026-12-18. The reply system above runs in addition, independently.
 
 **Supervisor:**
-- Do not turn cold e-mail or the stopped planners back on before DKIM works.
+- The old system (cold e-mail, Planer A/B/C/D, Freelancer alerts) and the reply system both run; do not switch either off without the owner.
 - Look at `dop_inbox` for rows in status `error`, and `answered` rows older than 2 hours.
 - Keep n8n executions low: the DOP loops run inside one execution each per day.
 
