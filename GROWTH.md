@@ -283,6 +283,8 @@ curl -s -X PUT -H "Authorization: Bearer proxy-injected" \
 
 ## Log (newest first, one line per day: what was done, what's next)
 
+- 2026-12-20 (owner: more and more precise cold e-mails): Planer A and B now run every day (were Mon–Fri) with higher targets (A 0.8 x total + 5, B 0.5 x total). New PRECISION rule in both: one visible pain from the company's site (stored as "pain: …" in facts) or no lead; the mail is built around that pain with one concrete workflow and a free sketch offer. Planer A re-checks ready leads below fit 70 (rewrite or block). Ramp unchanged: 50/day from 2026-12-21. Sending still via Gmail without DKIM until Brevo.
+
 - 2026-12-18 (supervisor): 43 sent, 0 replies, 0 bounces; ready leads all below fit 70 (nothing to send until Monday). 3 lessons added to dop_learnings. First automatic reply sent (Synvora). Orders written. No site deploy needed.
 
 - 2026-12-18 (owner chat): owner gave full autonomy.
