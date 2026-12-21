@@ -48,6 +48,13 @@ The owner gave Claude full decision freedom. The system must run without his int
   - reads each answer back to confirm it arrived.
 - Planer K (hourly 08:17–20:17) classifies each message as ignored, owner or answered, and writes the answer.
 
+**Kleinanzeigen outreach (owner, 2026-12-21: never stop, up to 70 a day, random times, not only Berlin):**
+- The KA bot sends at most 70 first messages a day, at random times between 08:00 and 21:30 Berlin, at least 6 minutes apart. It sends only to real Gesuche that Planer K or D scored as a fit (score >= 60). The real number depends on how many such ads exist: 70 is a ceiling, not a target. Never lower the fit bar or send template texts to reach it.
+- Search covers all of Germany (Kleinanzeigen is Germany-only); other countries come through the other platforms in Planer D.
+- Each loop round writes a heartbeat to `dop_heartbeat` (name 'ka'). Planer K restarts the loop over the Auffrischen webhook when the heartbeat is older than 45 minutes.
+- On a captcha the bot stops for the day. No anti-detection, proxies or captcha solving.
+- 2026-12-21: fixed the send flow for Kleinanzeigen's new contact dialog. Since 12-16 every attempt had failed with `no_contact_form`.
+
 **Back on (owner, same day):** Planer A and B, the Freelancer.com alerts, and Planer D's full prompt (all platforms) run as before 2026-12-18. The reply system above runs in addition, independently.
 
 **Supervisor:**
@@ -283,6 +290,7 @@ curl -s -X PUT -H "Authorization: Bearer proxy-injected" \
 
 ## Log (newest first, one line per day: what was done, what's next)
 
+- 2026-12-21 (owner: Kleinanzeigen must never stop, up to 70 a day, random times, not only Berlin): fixed the KA send flow for the new contact dialog (every send since 12-16 had failed). Cap 15 -> 70, random slots 08:00–21:30, at least 6 min apart; only real fitting Gesuche. A heartbeat plus a Planer K watchdog restarts the loop. 8 KA ads ready.
 - 2026-12-20 (owner: more and more precise cold e-mails): Planer A and B now run every day (were Mon–Fri) with higher targets (A 0.8 x total + 5, B 0.5 x total). New PRECISION rule in both: one visible pain from the company's site (stored as "pain: …" in facts) or no lead; the mail is built around that pain with one concrete workflow and a free sketch offer. Planer A re-checks ready leads below fit 70 (rewrite or block). Ramp unchanged: 50/day from 2026-12-21. Sending still via Gmail without DKIM until Brevo.
 
 - 2026-12-18 (supervisor): 43 sent, 0 replies, 0 bounces; ready leads all below fit 70 (nothing to send until Monday). 3 lessons added to dop_learnings. First automatic reply sent (Synvora). Orders written. No site deploy needed.
