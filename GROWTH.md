@@ -9,6 +9,10 @@ The daily worker reads this file first. It takes the next open task it can do al
 
 Written by the supervisor review (now Tue + Fri, 19:41 Berlin). The employee runs at 09:23 and 15:23 Berlin (twice a day since 2026-12-12; owner wants LOW usage cost: work focused, read only what you need, no long research). Do these orders before the backlog, in order. When an order is done, tick it and write the result in the log.
 
+### 2026-12-22 night (owner: which automations help sales; study of 108 agencies)
+
+Plan with numbers and limits: `drafts/agenten-plan.md`. Build in the order given there, one item per run, same checks as always.
+
 ### 2026-12-22 supervisor (Tue evening)
 
 Status: 82 companies contacted (37 today), 0 human replies to cold mail, 3 bounces (3.7 %), 0 stops. The brake is on, so the next days run at half volume (US 19, GB 4, IE 2) until the rate is below 3 %. All ready leads were re-checked: every mail server resolves. Published requests: 6 Kleinanzeigen messages plus 1 in the evening, 1 VPN job application, 2 Make community proposals; 1 real reply (Kleinanzeigen), answered within 15 minutes. 7 agency partners ready.
