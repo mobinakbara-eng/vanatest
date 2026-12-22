@@ -278,3 +278,4 @@ form .btn{justify-self:start}
 
 /* service page links in the footer (SEO: every landing page is linked from the home page) */
 .foot-links{display:flex;flex-wrap:wrap;justify-content:center;gap:10px 26px;padding:10px var(--pad) 0;font:500 14px var(--ui);color:var(--mute)}.foot-links a:hover{color:var(--ink)}
+.c-alt{margin-top:22px;font-size:16px;max-width:44ch}.c-alt a{text-decoration:underline;text-underline-offset:3px}

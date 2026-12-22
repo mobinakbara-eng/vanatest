@@ -1,1 +1,1 @@
-{"main_module":"worker.mjs","compatibility_date":"2026-12-01","bindings":[{"type":"send_email","name":"MAIL"}],"keep_bindings":["secret_text"]}
+{"main_module":"worker.mjs","compatibility_date":"2026-12-01","bindings":[{"type":"send_email","name":"MAIL"},{"type":"analytics_engine","name":"AE","dataset":"dop_site"},{"type":"ratelimit","name":"CHECK_RL","namespace_id":"4101","simple":{"limit":6,"period":60}}],"keep_bindings":["secret_text"]}

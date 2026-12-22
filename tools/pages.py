@@ -8,6 +8,7 @@ Each page is one file in docs/pages/<slug>.html:
     kicker: <small line above the h1>
     h1: <h1, may contain <span class="out">…</span>>
     lead: <intro paragraph>
+    script: <optional file in docs/, e.g. check.js>   hero_html: <optional HTML in place of the buttons>
     ---
     <body HTML: <section>…</section> blocks, FAQ as <details><summary>Q</summary><p>A</p></details>>
 
@@ -77,6 +78,15 @@ details p{padding:0 0 20px;color:#2b3138;max-width:70ch}
 footer{border-top:1px solid var(--line);padding:40px var(--pad) 50px;font:500 14px var(--ui);color:var(--mute)}
 footer .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:24px;max-width:1120px;margin:0 auto}
 footer b{display:block;color:var(--ink);margin-bottom:8px}footer a{display:block;text-decoration:none;padding:3px 0}footer a:hover{color:var(--ink)}
+[hidden]{display:none!important}
+.cform label{display:block;font:600 15px var(--ui);margin-bottom:8px}.crow{display:flex;flex-wrap:wrap;gap:10px;max-width:640px}
+.crow input{flex:1 1 240px;min-width:0;font:500 17px var(--ui);padding:14px 20px;border:1px solid var(--ink);border-radius:99px;background:var(--card);color:var(--ink)}
+.crow input:focus-visible{outline:3px solid var(--blue);outline-offset:2px}.crow .btn{cursor:pointer}.crow .btn:disabled{opacity:.5;cursor:default}
+.hp{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
+.cout{scroll-margin-top:70px;outline:none}.cout h2{overflow-wrap:anywhere}.cout h3{margin-top:28px}.c-note{font-size:16px;color:var(--mute)}
+.c-list{list-style:none;margin:20px 0;max-width:820px}.c-list li{display:grid;grid-template-columns:64px 1fr;gap:14px;padding:14px 0;border-bottom:1px solid var(--line)}
+.c-list b{display:block;font-family:var(--ui)}.c-tag{font:600 13px/1 var(--ui);align-self:start;margin-top:5px;padding:6px 0;text-align:center;border-radius:99px;border:1px solid var(--line)}
+.ok .c-tag{background:var(--ink);color:var(--bg)}.tip .c-tag{border-color:var(--blue);color:var(--blue)}
 @media (max-width:820px){header nav{display:none}.case{grid-template-columns:1fr}}
 '''
 
@@ -130,7 +140,7 @@ def ld(obj):
     return '<script type="application/ld+json">' + s.replace('</', '<\\/') + '</script>'
 
 
-def layout(pages, *, title, description, path, body, schema, current=None, robots='index,follow', lang='de', alts=()):
+def layout(pages, *, title, description, path, body, schema, current=None, robots='index,follow', lang='de', alts=(), script=None):
     u = UI[lang]
     same = [p for p in pages if p.get('lang', 'de') == lang]
     nav = ''.join(f'<a href="/{p["path"]}/"{" aria-current=page" if p["slug"] == current else ""}>{p["nav"]}</a>' for p in same if p.get('nav'))
@@ -165,6 +175,7 @@ def layout(pages, *, title, description, path, body, schema, current=None, robot
 <div><b>{u['services']}</b>{foot}</div>
 <div><b>{u['legal']}</b><a href="/impressum.html" lang="de">Impressum</a><a href="/datenschutz.html" lang="de">Datenschutz</a>{other}</div>
 </div></footer>
+{f'<script type="module" src="/{script}"></script>' if script else ''}
 </body>
 </html>
 '''
@@ -185,7 +196,9 @@ def render_page(p, pages):
                       'areaServed': ORG['areaServed'], 'url': SITE + path})
     if faqs:
         graph.append({'@type': 'FAQPage', 'mainEntity': [{'@type': 'Question', 'name': text(q), 'acceptedAnswer': {'@type': 'Answer', 'text': text(a)}} for q, a in faqs]})
-    if p.get('cta'):                   # optional: one focused call to action plus a proof line under it
+    if p.get('hero_html'):
+        ctas = p['hero_html']
+    elif p.get('cta'):                 # optional: one focused call to action plus a proof line under it
         ctas = f'<div class="ctas"><a class="btn" href="{p.get("cta_url", u["contact_url"])}">{p["cta"]} <span>→</span></a></div>'
         if p.get('proof'):
             ctas += f'<p class="proof">{p["proof"]}</p>'
@@ -200,7 +213,7 @@ def render_page(p, pages):
         cta = '''<div class="cta"><h2>Start small. <span class="out">See it work.</span></h2><p>You don't have to commit to a big project to find out whether we fit. Tell us which task eats your week, and we send you a short written sketch of how we would automate it. Free, no obligation.</p>
 <div class="ctas"><a class="btn" href="/en/#kontakt">Send a message <span>→</span></a><a class="btn ghost" href="mailto:contact@dop-agency.com?subject=Workflow%20sketch">contact@dop-agency.com</a></div></div>'''
     return layout(pages, title=p['title'], description=p['description'], path=path, body=hero + p['body'] + cta,
-                  schema={'@context': 'https://schema.org', '@graph': graph}, current=p['slug'], lang=lang, alts=alternates(p))
+                  schema={'@context': 'https://schema.org', '@graph': graph}, current=p['slug'], lang=lang, alts=alternates(p), script=p.get('script'))
 
 
 def render_404(pages):
@@ -225,3 +238,43 @@ def sitemap(pages, lastmod):
 
 
 ROBOTS = f'User-agent: *\nAllow: /\n\nSitemap: {SITE}/sitemap.xml\n'
+
+
+def llms_txt(pages):
+    """/llms.txt (llmstxt.org): a short, plain map of the site for AI assistants. Facts only, taken from the pages."""
+    def items(ps): return '\n'.join(f'- [{text(p["nav_long"])}]({SITE}/{p["path"]}/): {p["description"]}' for p in ps)
+    de = [p for p in pages if p['lang'] == 'de']; en = [p for p in pages if p['lang'] == 'en']
+    guides = [p for p in de if p['slug'].startswith('ratgeber')]; refs = [p for p in de if p['slug'].startswith('referenz')]
+    rest = [p for p in de if p not in guides and p not in refs]
+    return f"""# DOP
+
+> DOP is a small studio in Berlin, Germany, for websites, n8n automation and AI agents. It is led by A. Adi (Aminhassan Akbarabadi), who also runs ImmoCare4U, his own short-term rental business in Berlin. Languages: German, English, Persian.
+
+- Work: websites and web apps, n8n workflows, AI chatbots and agents, Smoobu automation for holiday lets, white-label work for other agencies
+- Terms: fixed price per project after a free first call, half at the start and half on delivery
+- Contact: contact@dop-agency.com or the form at {SITE}/#kontakt (German) and {SITE}/en/#kontakt (English)
+- Projects: ImmoCare4U (own business), AORA (web app), VANA Management (website), lawyer Ali Erkan (website in three languages), Maxim Café Bar (packaging), Goodtime Coffee (branding), Omid Mouazzen (personal branding)
+
+## English pages
+
+- [Home]({SITE}/en/): what DOP does, projects, contact
+{items(en)}
+
+## Leistungen (German)
+
+- [Startseite]({SITE}/): Überblick, Projekte, Rechner, Kontakt
+{items(rest)}
+
+## Referenzen (German)
+
+{items(refs)}
+
+## Ratgeber (German)
+
+{items(guides)}
+
+## Optional
+
+- [Impressum]({SITE}/impressum.html)
+- [Datenschutz]({SITE}/datenschutz.html)
+"""

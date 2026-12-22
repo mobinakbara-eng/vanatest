@@ -137,6 +137,8 @@ PAIRS = [
     ('Mit dem Absenden speichern wir Ihre Angaben, um Ihre Anfrage zu beantworten. Keine Weitergabe, kein Newsletter. Mehr dazu im <a href="datenschutz.html">Datenschutz</a>.',
      'When you send this, we store your details to answer your request. No sharing, no newsletter. Details in our <a href="/datenschutz.html" hreflang="de">privacy policy</a> (German).'),
     ('Anfrage senden <span>→</span>', 'Send request <span>→</span>'),
+    ('Lieber erst selbst schauen? <a href="/website-check/">Website-Check in Sekunden</a> oder <a href="/ratgeber/">Ratgeber lesen</a>',
+     'Rather look first? <a href="/en/website-check/">Check your website in seconds</a>, or see <a href="/en/white-label-automation/">how we work with agencies</a>'),
     # footer
     ('aria-label="Rechtliches"><a href="impressum.html">Impressum</a><a href="datenschutz.html">Datenschutz</a>',
      'aria-label="Legal"><a href="/impressum.html" hreflang="de">Legal notice</a><a href="/datenschutz.html" hreflang="de">Privacy</a>'),

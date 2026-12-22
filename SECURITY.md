@@ -21,7 +21,7 @@ Reporting a security problem: contact@dop-agency.com (see `/.well-known/security
 | **The contact form keeps its honeypot field** (`name="website"`, `tabindex="-1"`, class `.hp`). | Catches simple spam bots. |
 | **No secrets in any file.** The only key allowed in the page is the Supabase *publishable* key. Never put a `service_role`/`sb_secret_` key, a Cloudflare token (`cfat_…`) or a Supabase token (`sbp_…`) in the code. | The repository and the page are public. |
 
-## 2. JavaScript (`docs/app.js`)
+## 2. JavaScript (`docs/app.js`, `docs/check.js`)
 
 - **Never use:** `innerHTML`, `outerHTML`, `insertAdjacentHTML`, `document.write`, `eval`, `new Function`, or `setTimeout`/`setInterval` with a string. Use `textContent` and `createElement`. The CSP enforces Trusted Types (`require-trusted-types-for 'script'; trusted-types 'none'`), so these would also fail in the browser.
 - **No storage on the visitor's device:** no cookies, no `localStorage`/`sessionStorage`/IndexedDB. If you ever need storage, it needs a consent banner (§ 25 TDDDG) and new text in the Datenschutz page first.
@@ -48,17 +48,24 @@ Worker behaviour:
 - Malformed URLs get 400. Unknown files get 404. These error responses still carry the security headers and the CSP; the 404 body is `/404.html` (noindex, no ETag).
 - `/slug` redirects with 301 to `/slug/` when `/slug/index.html` exists; `/en` goes to `/en/`.
 - `www.` redirects with 301 to the domain without `www`.
-- **Contact form API `/api/contact`** (the only place that accepts POST):
+- **Contact form API `/api/contact`** (with `/api/check` the only places that accept POST):
   - It requires same-origin `Origin`, `application/json` and ≤ 12 KB. It validates all fields and refuses CR/LF in mail headers.
   - The honeypot returns a fake success.
   - The worker stores the request in Supabase with the publishable key; RLS and the rate-limit trigger still apply.
   - Then it sends a notification email through the Cloudflare `send_email` binding `MAIL` to the secret `NOTIFY_TO`. That address is never in the repository.
-  - Deploy only with `tools/worker-metadata.json`, which keeps the binding and the secret.
+  - Deploy only with `tools/worker-metadata.json`, which keeps the bindings and the secrets.
   - The page itself talks to no other host: CSP `connect-src 'self'`.
   - **Confirmation to the sender:**
-    - The worker sends only the address and the language to the Google Apps Script web app in the DOP Gmail account (`tools/gmail/confirm.gs`; the Worker secrets `CONFIRM_URL` and `CONFIRM_TOKEN`).
-    - The script sends a fixed text with no advertising (BGH VI ZR 134/15), and at most once per address per hour.
-    - Never add user-written text or advertising to it. Never commit the real token.
+    - The worker sends only the address, the language and the ticked topics (fixed list `FORM_TOPICS`) to the n8n workflow "DOP – Formular-Eingang" (Worker secrets `CONFIRM_URL` and `CONFIRM_TOKEN`). `tools/gmail/confirm.gs` is the older way and is not in use.
+    - The workflow sends fixed text blocks with no advertising (BGH VI ZR 134/15), and at most once per address per hour.
+    - Never add user-written text or advertising to it. Never commit the real token or the address of the workflow.
+- **Website check API `/api/check`** (POST, code in `tools/worker_check.js`):
+  - Same-origin JSON only, ≤ 1000 characters, honeypot, and the rate limit binding `CHECK_RL` (6 per minute per visitor). Without the binding the check is off (503).
+  - It fetches only the home page of a public host name over http(s) on the default port. IP addresses, internal names, our own domain, ports and logins in the address are refused, and every redirect target is checked again (at most 4).
+  - 8 seconds, 400 KB, HTML only. It returns facts (numbers and yes/no), never text of the page, and stores nothing.
+- **Counting** (`count()` in `tools/worker_check.js`, binding `AE`, dataset `dop_site`):
+  - Server side only: page path, language, host name of the referring site, mobile/desktop. **Never** write an IP address, a browser string, an identifier or form content to it, and never add a script in the browser for it (§ 25 TDDDG).
+  - Read it with `python3 tools/site_stats.py`.
 - `mta-sts.dop-agency.com` serves only the MTA-STS policy.
 - **Renew `security.txt` before it expires.** Its `Expires:` date is set in build_worker.py. The check fails 30 days before that date.
 
@@ -107,7 +114,7 @@ Worker behaviour:
    ```
    python3 tools/build_worker.py docs <work dir>
    ```
-   It must print `security check passed`.
+   It must print `brand check passed` (rules in BRAND.md) and `security check passed`.
 3. Test both languages on phone, tablet and desktop. The QA scripts used so far check layout, the form and console errors.
 4. Deploy `worker.mjs` (PUT to `/accounts/{id}/workers/scripts/dop-site`).
 5. Changed Cloudflare or Supabase settings? Compare them with section 4:

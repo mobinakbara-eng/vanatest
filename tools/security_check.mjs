@@ -1,10 +1,10 @@
 // Security gate for the DOP site. Runs the built Worker locally and checks every rule in SECURITY.md (repo root).
-// usage: node tools/security_check.mjs <path to worker.mjs> <path to app.js source>
+// usage: node tools/security_check.mjs <path to worker.mjs> <path to app.js source> <path to check.js source>
 // build_worker.py runs it after every build; any failure stops the build (exit code 1).
 import { readFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 
-const [workerPath, appPath] = process.argv.slice(2);
+const [workerPath, ...scripts] = process.argv.slice(2);   // every script that is served to visitors
 const w = (await import(pathToFileURL(workerPath).href + '?' + Date.now())).default;
 const SITE = 'https://dop-agency.com';
 const ALLOWED_CONNECT = [];   // the page talks only to its own origin (form -> /api/contact)
@@ -76,17 +76,20 @@ for (const p of pages) {
   const html = await r.text();
   checkHeaders(p, r); checkCsp(p, r.headers.get('content-security-policy'), html); checkHtml(p, html);
 }
-for (const p of ['/app.js', '/assets/dop-logo.svg', '/.well-known/security.txt']) {
+for (const p of ['/app.js', '/check.js', '/llms.txt', '/assets/dop-logo.svg', '/.well-known/security.txt']) {
   const r = await get(SITE + p); if (r.status !== 200) fail(p, `status ${r.status}`); else checkHeaders(p, r);
 }
 
 // 2. the JavaScript: no dangerous sinks, no storage, no third-party calls except the form endpoint
-const js = readFileSync(appPath, 'utf8');
 const BAD_JS = { 'innerHTML/outerHTML': /\.(inner|outer)HTML\s*=/, insertAdjacentHTML: /insertAdjacentHTML/, 'document.write': /document\.write/,
   eval: /\beval\s*\(/, 'new Function': /new\s+Function\s*\(/, 'string timer': /set(Timeout|Interval)\(\s*['"`]/, cookies: /document\.cookie/,
   localStorage: /localStorage/, sessionStorage: /sessionStorage/, indexedDB: /indexedDB/, 'secret key': /sb_secret|service_role|cfat_|sbp_[a-f0-9]{20}/ };
-for (const [k, re] of Object.entries(BAD_JS)) if (re.test(js)) fail('app.js', `uses ${k}`);
-for (const u of js.match(/https?:\/\/[\w.-]+/g) || []) if (!ALLOWED_CONNECT.includes(u)) fail('app.js', `talks to ${u} (add it to SECURITY.md + CSP first)`);
+if (scripts.length < 2) fail('scripts', 'app.js and check.js must both be checked');
+for (const f of scripts) {
+  const js = readFileSync(f, 'utf8'), name = f.split('/').pop();
+  for (const [k, re] of Object.entries(BAD_JS)) if (re.test(js)) fail(name, `uses ${k}`);
+  for (const u of js.match(/https?:\/\/[\w.-]+/g) || []) if (!ALLOWED_CONNECT.includes(u)) fail(name, `talks to ${u} (add it to SECURITY.md + CSP first)`);
+}
 
 // 3. Worker behaviour
 const expect = async (label, req, status, extra) => {
@@ -105,6 +108,28 @@ await expect('api: bad json', api('{nope'), 400);
 await expect('api: missing name', api(JSON.stringify({ email: 'a@b.de' })), 400);
 await expect('api: header injection mail', api(JSON.stringify({ name: 'x', email: 'a@b.de\r\nBcc: c@d.de' })), 400);
 await expect('api: honeypot', api(JSON.stringify({ name: 'x', email: 'a@b.de', website: 'spam' })), 200);
+// website check: must never fetch anything but the home page of a public host, and never without the rate limit
+const realFetch = globalThis.fetch; let asked = [];
+const RL = { CHECK_RL: { limit: async () => ({ success: true }) } };
+const chk = (body, headers) => new Request(SITE + '/api/check', { method: 'POST', body: typeof body === 'string' ? body : JSON.stringify(body), headers: { 'content-type': 'application/json', origin: SITE, ...headers } });
+const chkStatus = async (label, req, env, status) => { const r = await w.fetch(req, env); if (r.status !== status) fail(label, `expected ${status}, got ${r.status}`); else checkHeaders(label, r); return r; };
+globalThis.fetch = async (u, o) => { asked.push(String(u)); if (!o || o.redirect !== 'manual') fail('check', 'follows redirects without checking them');
+  return String(u).includes('redir.de') ? new Response(null, { status: 302, headers: { location: 'http://169.254.169.254/latest' } }) : new Response('<title>x</title>SECRETTEXT', { headers: { 'content-type': 'text/html' } }); };
+await chkStatus('check: GET', new Request(SITE + '/api/check'), RL, 405);
+await chkStatus('check: foreign origin', chk({ url: 'a.de' }, { origin: 'https://evil.example' }), RL, 403);
+await chkStatus('check: no rate limit binding', chk({ url: 'a.de' }), {}, 503);
+await chkStatus('check: over the limit', chk({ url: 'a.de' }), { CHECK_RL: { limit: async () => ({ success: false }) } }, 429);
+await chkStatus('check: honeypot', chk({ url: 'a.de', website: 'x' }), RL, 400);
+for (const bad of ['localhost', '127.0.0.1', 'http://10.0.0.1/', 'http://2130706433/', 'http://0x7f.1/', '[::1]', 'http://[fd00::1]/', 'a.de:8080', 'http://u:p@a.de/', 'file:///etc/passwd', 'ftp://a.de', 'javascript:alert(1)',
+  'x.internal', 'printer.local', 'dop-agency.com', 'www.dop-agency.com', 'dop-agency.com.', '127.0.0.1.nip.io', 'metadata.google.internal', 'intranet', '', 'a.de/../ b']) {
+  const before = asked.length, r = await w.fetch(chk({ url: bad }), RL); if (r.status !== 400 && bad !== 'a.de/../ b') fail('check', `accepted ${bad}`); if (bad !== 'a.de/../ b' && asked.length !== before) fail('check', `fetched ${bad}`);
+}
+asked = []; let cr = await (await w.fetch(chk({ url: 'redir.de' }), RL)).json();
+if (cr.ok || asked.some(u => u.includes('169.254'))) fail('check', 'followed a redirect to an internal address');
+asked = []; const ct = await (await w.fetch(chk({ url: 'https://a.de/admin?x=1' }), RL)).text();
+if (asked[0] !== 'https://a.de/') fail('check', `fetched ${asked[0]} instead of the home page`);
+if (ct.includes('SECRETTEXT')) fail('check', 'returns text of the checked page');
+globalThis.fetch = realFetch;
 await expect('bad %-encoding', new Request(SITE + '/%E0%A4%A'), 400);
 await expect('missing file', new Request(SITE + '/wp-login.php'), 404);
 await expect('missing page', new Request(SITE + '/gibt-es-nicht'), 404, async r => { const t = await r.clone().text(); checkCsp('404 page', r.headers.get('content-security-policy'), t); checkHtml('404 page', t); });

@@ -54,6 +54,9 @@ css = versioned(css)
 js = run(f'{SRC}/app.js', '--minify', '--format=esm', '--target=es2022', '--loader=js', '--log-level=error')
 open(f'{OUT}/app.js', 'w').write(js)
 ver['app.js'] = h8(js.encode())
+cjs = run(f'{SRC}/check.js', '--minify', '--format=esm', '--target=es2022', '--loader=js', '--log-level=error')   # website check page
+open(f'{OUT}/check.js', 'w').write(cjs)
+ver['check.js'] = h8(cjs.encode())
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import i18n_en
@@ -65,6 +68,8 @@ def page(html):
     html = re.sub(r'>\s+<', '><', html)          # drop whitespace between tags
     return re.sub(r'<!--(?!\[).*?-->', '', html, flags=re.S)
 
+if subprocess.run([sys.executable, f'{TOOLS}/brand_check.py']).returncode:   # brand gate (BRAND.md): no prices, no invented facts, own colours and logo
+    sys.exit('build stopped: brand check failed')
 import pages as P, datetime                   # landing pages (docs/pages/*.html), sitemap, robots.txt, 404 page
 de_src = open(f'{SRC}/index.html').read().replace('</head>', P.ld(P.home_schema()) + '\n</head>', 1)
 html = page(de_src)
@@ -78,10 +83,11 @@ open(f'{OUT}/.well-known/security.txt', 'w').write(
 lp = P.load(SRC)
 for pg in lp:
     os.makedirs(f'{OUT}/{pg["path"]}')
-    open(f'{OUT}/{pg["path"]}/index.html', 'w').write(re.sub(r'>\s+<', '><', P.render_page(pg, lp)))
+    open(f'{OUT}/{pg["path"]}/index.html', 'w').write(re.sub(r'>\s+<', '><', P.render_page(pg, lp)).replace('src="/check.js"', f'src="/check.js?v={ver["check.js"]}"'))
 open(f'{OUT}/404.html', 'w').write(re.sub(r'>\s+<', '><', P.render_404(lp)))
 open(f'{OUT}/sitemap.xml', 'w').write(P.sitemap(lp, datetime.date.today().isoformat()))
 open(f'{OUT}/robots.txt', 'w').write(P.ROBOTS)
+open(f'{OUT}/llms.txt', 'w').write(P.llms_txt(lp))
 for f in ('impressum.html', 'datenschutz.html'):   # legal pages (German), standalone
     open(f'{OUT}/{f}', 'w').write(re.sub(r'>\s+<', '><', open(f'{SRC}/{f}').read()))
 
@@ -146,6 +152,7 @@ export default {
     const go = to => new Response(null, { status: 301, headers: { ...SEC, location: to } });
     if (url.hostname.startsWith('www.')) { url.hostname = url.hostname.slice(4); return go(url.toString()); }
     if (url.pathname === '/api/contact') return contact(req, env, url, ctx);
+    if (url.pathname === '/api/check') return check(req, env, url);
     if (req.method !== 'GET' && req.method !== 'HEAD') return new Response('Method not allowed', { status: 405, headers: { ...SEC, allow: 'GET, HEAD' } });
     let p; try { p = decodeURIComponent(url.pathname); } catch { return new Response('Bad request', { status: 400, headers: SEC }); }
     if (p.endsWith('/')) p += 'index.html';
@@ -167,6 +174,7 @@ export default {
     let body = f.raw, enc = null;
     if (f.br && /\\bbr\\b/.test(ae)) { body = f.br; enc = 'br'; } else if (f.gz && /\\bgzip\\b/.test(ae)) { body = f.gz; enc = 'gzip'; }
     if (enc) h.set('content-encoding', enc);
+    if (html && status === 200 && req.method === 'GET') count(req, env, 'view', url.pathname);
     return new Response(req.method === 'HEAD' ? null : bytes(body), { status, headers: h, encodeBody: enc ? 'manual' : 'automatic' });
   },
 };
@@ -174,6 +182,7 @@ export default {
 CONTACT_JS = r'''// Contact form (SECURITY.md 3): same-origin JSON POST -> validated -> stored in Supabase (RLS + rate limit there)
 // -> notification mail through Cloudflare Email Routing (binding MAIL, recipient in secret NOTIFY_TO, never in the repo)
 const SB_URL = 'https://jlonnylkrwrhpqihcxuu.supabase.co', SB_KEY = 'sb_publishable_w3HJcvf3XMi2Y2J0mMFu5A_QapvaL2G';
+const FORM_TOPICS = ['Website', 'Automatisierung', 'KI-Agent'];
 const MAIL_RE = /^[^\s@<>"',;]+@[^\s@<>"',;]+\.[^\s@<>"',;]+$/;
 const b64 = s => { const u = new TextEncoder().encode(s); let t = ''; for (let i = 0; i < u.length; i += 0x8000) t += String.fromCharCode(...u.subarray(i, i + 0x8000)); return btoa(t); };
 const oneLine = s => String(s).replace(/[\r\n\t\0]+/g, ' ').trim();
@@ -198,32 +207,34 @@ async function contact(req, env, url, ctx) {
     r = await fetch(SB_URL + '/rest/v1/contact_messages', { method: 'POST', headers: { apikey: SB_KEY, 'content-type': 'application/json', prefer: 'return=minimal' }, body: JSON.stringify(row) });
   } catch { return j({ ok: false }, 502); }
   if (!r.ok) return j({ ok: false }, r.status === 400 || r.status === 429 ? 429 : 502);  // 400 = rate limit / check failed in the database
+  count(req, env, 'request', source.endsWith('/en') ? '/en/' : '/');
   const jobs = [];
   if (env && env.MAIL && env.NOTIFY_TO) jobs.push((async () => {
     try {
       const { EmailMessage } = await import('cloudflare:email');
       const from = 'formular@dop-agency.com', subj = 'Neue Anfrage: ' + name + (topics.length ? ' (' + topics.join(', ') + ')' : '');
-      const text = 'Name: ' + name + '\nE-Mail: ' + email + '\nThemen: ' + (topics.join(', ') || '-') + '\nSeite: ' + source + '\n\n' + (message || '') + '\n\n-- \nGespeichert in Supabase (contact_messages). Antworten: einfach auf diese Mail antworten.\n';
+      const text = 'Name: ' + name + '\nE-Mail: ' + email + '\nThemen: ' + (topics.join(', ') || '-') + '\nSeite: ' + source + '\n\n' + (message || '') + '\n\n-- \nGespeichert in Supabase (contact_messages). \nDas System schreibt dem Absender sofort eine Eingangsbestaetigung und zwischen 8 und 21 Uhr innerhalb etwa einer Stunde eine persoenliche Antwort. Wenn du selbst antworten willst: einfach auf diese Mail antworten.\n';
       const mime = ['From: DOP Website <' + from + '>', 'To: <' + env.NOTIFY_TO + '>', 'Reply-To: ' + '<' + email + '>',
         'Subject: =?UTF-8?B?' + b64(subj) + '?=', 'Date: ' + new Date().toUTCString(), 'Message-ID: <' + crypto.randomUUID() + '@dop-agency.com>',
         'MIME-Version: 1.0', 'Content-Type: text/plain; charset=utf-8', 'Content-Transfer-Encoding: base64', '', b64(text).replace(/.{76}/g, '$&\r\n')].join('\r\n');
       await env.MAIL.send(new EmailMessage(from, env.NOTIFY_TO, mime));
     } catch (e) { console.error('notify mail failed', String(e)); }   // the request is stored anyway
   })());
-  // confirmation to the sender: Google Apps Script web app in the DOP Gmail account sends a fixed text from contact@
-  // (only the address and the language go there; no user text, so the form can't be abused to mail arbitrary content)
+  // confirmation to the sender: the n8n workflow "DOP – Formular-Eingang" sends fixed text blocks from contact@
+  // (only the address, the language and the ticked topics go there; no user text, so the form can't be abused to mail arbitrary content)
   if (env && env.CONFIRM_URL && env.CONFIRM_TOKEN) jobs.push(fetch(env.CONFIRM_URL, { method: 'POST', headers: { 'content-type': 'application/json' },
-    body: JSON.stringify({ token: env.CONFIRM_TOKEN, to: email, lang: source.endsWith('/en') ? 'en' : 'de' }) })
+    body: JSON.stringify({ token: env.CONFIRM_TOKEN, to: email, lang: source.endsWith('/en') ? 'en' : 'de', topics: topics.filter(t => FORM_TOPICS.includes(t)) }) })
     .then(r => { if (!r.ok) console.error('confirmation failed', r.status); }, e => console.error('confirmation failed', String(e))));
   const all = Promise.all(jobs);
   if (ctx && ctx.waitUntil) ctx.waitUntil(all); else await all;
   return j({ ok: true }, 200);
 }
 '''
+CONTACT_JS += open(f'{TOOLS}/worker_check.js').read()
 worker = worker.replace('/*CONTACT*/', CONTACT_JS, 1)
 open(f'{S}/worker.mjs', 'w').write(worker)
 # security gate (SECURITY.md): a build that breaks a security rule must not be deployed
-if subprocess.run(['node', os.path.join(os.path.dirname(os.path.abspath(__file__)), 'security_check.mjs'), f'{S}/worker.mjs', f'{SRC}/app.js']).returncode:
+if subprocess.run(['node', os.path.join(os.path.dirname(os.path.abspath(__file__)), 'security_check.mjs'), f'{S}/worker.mjs', f'{SRC}/app.js', f'{SRC}/check.js']).returncode:
     os.remove(f'{S}/worker.mjs')
     sys.exit('build stopped: security check failed, worker.mjs removed')
 print(f"files {len(files)}  raw {total['raw']//1024} KB  over the wire (br) {total['br']//1024} KB  worker {len(worker)//1024} KB")
