@@ -19,6 +19,7 @@ Bottlenecks found, and what changed:
 - **Brevo is not for cold mail** (its policy requires consent). This replaces the earlier "move sending to Brevo" order.
 - Freelancer.com bids still wait for the official API token of the owner. No browser bot.
 - Second order the same day (learn from companies with results): research, analysis and changes are in `lead-finder/outreach/RESEARCH_2026-12-22.md`. Shorter mails, follow-up after 3 days plus a last one, planners in rounds, example sketches on the English page. Judge the segment only after 135 contacted companies.
+- Third order the same day (reach 135 contacted companies within two days, faster and more precise): 363 domains checked, 59 new US leads with a mail written from their own owner page. The daily total stays at 50 from one mailbox; unused GB/IE slots went to the US (38 / 8 / 4). Planner A now tests 50+ domains per round. The bounce brake (3 %) stays on.
 
 ### 2026-12-18 supervisor (Fri evening)
 
