@@ -11,7 +11,18 @@ Written by the supervisor review (now Tue + Fri, 19:41 Berlin). The employee run
 
 ### 2026-12-22 night (owner: which automations help sales; study of 108 agencies)
 
-Plan with numbers and limits: `drafts/agenten-plan.md`. Build in the order given there, one item per run, same checks as always.
+Plan with numbers and limits: `drafts/agenten-plan.md`. **All ten items were built the same night** (owner: "do them"):
+
+1. [x] Quick answer: form → n8n "DOP – Formular-Eingang" sends the confirmation with one question per ticked topic within seconds (before, no confirmation went out at all: `CONFIRM_URL` was missing). Planner K writes the personal answer at its next hourly run.
+2. [x] Instant check: /website-check/ and /en/website-check/ (`tools/worker_check.js`, `docs/check.js`).
+3. [x] Reference matcher: table `dop_references`, read by planners C, D and K. New proof goes there, not into the prompts.
+4. [x] Reminders: view `dop_followups_due` + function `dop_followup_add` (`lead-finder/outreach/followups.sql`), after 3 and 7 days, only for people who wrote to us first. Planner K writes them.
+5. [x] Offer draft: planner K puts it into the owner's alert mail, price left blank.
+6. [x] Project of the week: Wednesdays, own session. First one: /referenz-vana-management/ and `drafts/social/2026-12-23-vana-management.md`.
+7. [x] /llms.txt, guide linked from the home page, /automatisierung-fuer-agenturen/ and /en/white-label-automation/.
+8. [x] Cookie-free counts: `python3 tools/site_stats.py 7`. Form starts are left out on purpose: they need a script event in the visitor's browser (§ 25 TDDDG).
+9. [x] Quote requests ready in `drafts/kundenstimmen.md`; the owner sends them himself.
+10. [x] Brand gate: BRAND.md and `tools/brand_check.py`, part of every build.
 
 ### 2026-12-22 supervisor (Tue evening)
 
@@ -19,8 +30,8 @@ Status: 82 companies contacted (37 today), 0 human replies to cold mail, 3 bounc
 Fixed: a bounce was counted once per mention in the bounce mail, so the day report showed 6 instead of 2.
 The employee trigger is still disabled (usage). Orders for its next run:
 
-1. [ ] **Proof first.** Add a short "Wer baut das?" block (owner leads personally, own business ImmoCare4U, named client sites) to /webagentur-berlin/ and /en/vacation-rental-automation/. Everyone who replied asked for references. Facts only. Accept: security check passes, Playwright 390/1366 clean, deployed with tools/worker-metadata.json, pushed.
-2. [ ] **Agency page.** One English page for agency partners (white label, fixed price, we stay in the background), linked from the English page. Accept: real content only, no client numbers, same checks as above.
+1. [x] **Proof first.** Add a short "Wer baut das?" block (owner leads personally, own business ImmoCare4U, named client sites) to /webagentur-berlin/ and /en/vacation-rental-automation/. Everyone who replied asked for references. Facts only. Accept: security check passes, Playwright 390/1366 clean, deployed with tools/worker-metadata.json, pushed.
+2. [x] **Agency page.** One English page for agency partners (white label, fixed price, we stay in the background), linked from the English page. Accept: real content only, no client numbers, same checks as above.
 3. [ ] Work small: one deliverable per run, no subagents, at most 20 tool calls.
 
 ### 2026-12-22, evening (owner: too few projects, find new ways, use the experience of others)
@@ -50,7 +61,7 @@ Status: 43 cold mails (US 16, GB 20, IE 7), 0 human replies, 0 bounces, 0 stops;
 
 1. [ ] **Work small** (usage cost): one deliverable per run, no subagents, at most 20 tool calls.
 2. [ ] **Published requests first.** Improve Planer C's sources: find 3 public boards where people post paid website/automation requests with an e-mail or an apply-by-mail note (like the n8n Community "hiring" category). Add them to dop_sources as `proposed` with note '[PLATFORM] …'. Accept: 3 rows with a working URL and one example post each.
-3. [ ] **Proof page for the reply questions.** Founders ask "did you build it yourselves, which paying clients, who leads". Add a short "Wer baut das?" block (owner leads personally, own business ImmoCare4U, named client sites) to /webagentur-berlin/ and /en/vacation-rental-automation/. Facts only. Accept: security check passes, Playwright 390/1366 clean, deployed with tools/worker-metadata.json, pushed.
+3. [x] **Proof page for the reply questions.** Founders ask "did you build it yourselves, which paying clients, who leads". Add a short "Wer baut das?" block (owner leads personally, own business ImmoCare4U, named client sites) to /webagentur-berlin/ and /en/vacation-rental-automation/. Facts only. Accept: security check passes, Playwright 390/1366 clean, deployed with tools/worker-metadata.json, pushed.
 
 ### 2026-12-18 (owner: the system runs without him; Claude decides)
 
@@ -325,6 +336,7 @@ curl -s -X PUT -H "Authorization: Bearer proxy-injected" \
 
 ## Log (newest first, one line per day: what was done, what's next)
 
+- 2026-12-22 night (owner: do the ten items of the agent plan): built and deployed all ten, see the newest order block. Five new pages, website check, llms.txt, counts, brand gate, reminders, reference table. Next: read the counts after one week, customer quotes from the owner.
 - 2026-12-21 (owner: Kleinanzeigen must never stop, up to 70 a day, random times, not only Berlin): fixed the KA send flow for the new contact dialog (every send since 12-16 had failed). Cap 15 -> 70, random slots 08:00–21:30, at least 6 min apart; only real fitting Gesuche. A heartbeat plus a Planer K watchdog restarts the loop. 8 KA ads ready.
 - 2026-12-20 (owner: more and more precise cold e-mails): Planer A and B now run every day (were Mon–Fri) with higher targets (A 0.8 x total + 5, B 0.5 x total). New PRECISION rule in both: one visible pain from the company's site (stored as "pain: …" in facts) or no lead; the mail is built around that pain with one concrete workflow and a free sketch offer. Planer A re-checks ready leads below fit 70 (rewrite or block). Ramp unchanged: 50/day from 2026-12-21. Sending still via Gmail without DKIM until Brevo.
 

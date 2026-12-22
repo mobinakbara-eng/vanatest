@@ -39,7 +39,7 @@ async function load(u) {                       // follows at most 4 redirects by
       continue;
     }
     const ttfb = Date.now() - t0, type = r.headers.get('content-type') || '';
-    if (r.status >= 400 || !/html/i.test(type)) { if (r.body) await r.body.cancel(); return { err: r.status >= 400 ? 'status' : 'type', status: r.status }; }
+    if (r.status >= 400 || !/html/i.test(type)) { if (r.body) await r.body.cancel(); return { err: r.status >= 520 && r.status < 540 ? 'down' : r.status >= 400 ? 'status' : 'type', status: r.status }; }
     const parts = []; let size = 0, cut = false; const rd = r.body.getReader();
     for (;;) { const { done, value } = await rd.read(); if (done) break; parts.push(value); size += value.length; if (size > 400000) { cut = true; await rd.cancel(); break; } }
     const all = new Uint8Array(size); let o = 0; for (const p of parts) { all.set(p, o); o += p.length; }
@@ -59,10 +59,10 @@ function facts(html, u) {
     h1: n(/<h1\b/gi), schema: has(/application\/ld\+json|itemtype=["']https?:\/\/schema\.org/i),
     tel: has(/href=["']?tel:/i), mail: has(/href=["']?mailto:/i), form: has(/<form\b/i) && has(/<textarea\b|type=["']?email/i),
     contactPage: has(/href=["'][^"']*(kontakt|contact|anfrage|enquir|inquir)/i),
-    booking: has(/calendly\.com|cal\.com\/|tidycal|doctolib|treatwell|simplybook|shore\.com|timify|opentable|thefork|resmio|quandoo|acuityscheduling|book(ing)?s?\.[a-z]|termin-?(buchen|buchung|vereinbaren)|online-?termin|book-?(now|online)/i),
+    booking: has(/calendly\.com|cal\.com\/|tidycal|doctolib|treatwell|simplybook|shore\.com|timify|opentable|thefork|resmio|quandoo|acuityscheduling|\/\/book(ing)?s?\.[a-z]|termin-?(buchen|buchung|vereinbaren)|online-?termin|book-?(now|online)/i),
     chat: has(/tawk\.to|intercom|crisp\.chat|tidio|userlike|livechatinc|zendesk|usercentrics-chat|botpress|voiceflow|landbot/i), whatsapp: has(/wa\.me\/|api\.whatsapp\.com|whatsapp:\/\//i),
     gfonts: has(/fonts\.(googleapis|gstatic)\.com/i), extScripts: hosts.size,
-    imgs: imgs.length, noAlt: imgs.filter(i => !/\balt=/i.test(i)).length,
+    imgs: imgs.length, noAlt: imgs.filter(i => !/\salt(?=[\s=>\/])/i.test(i)).length,
     imprint: has(/impressum|imprint/i), privacy: has(/datenschutz|privacy/i),
   };
 }

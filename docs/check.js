@@ -19,7 +19,7 @@ const FAIL = t('Der Check klappt gerade nicht. Schreiben Sie uns kurz, dann prü
 
 function rows(d) {                    // [state, title, explanation]; state: ok | tip | info
   const r = [], add = (ok, a, b, c) => r.push([ok ? 'ok' : 'tip', a, ok ? b : c]);
-  const s = (d.ttfb / 1000).toLocaleString(EN ? 'en-GB' : 'de-DE', { maximumFractionDigits: 1 });
+  const s = Math.max(0.1, d.ttfb / 1000).toLocaleString(EN ? 'en-GB' : 'de-DE', { maximumFractionDigits: 1 });
   add(d.ttfb < 1000, t('Antwortzeit', 'Response time'), t(`Der Server hat nach ${s} Sekunden geantwortet. Das ist zügig.`, `The server answered after ${s} seconds. That is quick.`),
     t(`Der Server hat erst nach ${s} Sekunden geantwortet. In dieser Zeit sieht der Besucher nichts.`, `The server took ${s} seconds to answer. Visitors see nothing during that time.`));
   add(d.https, t('Verschlüsselung', 'Encryption'), t('Die Seite läuft über https.', 'The site runs on https.'), t('Die Seite läuft ohne https. Browser zeigen dann „Nicht sicher“ an.', 'The site runs without https. Browsers then show “Not secure”.'));
@@ -28,7 +28,7 @@ function rows(d) {                    // [state, title, explanation]; state: ok 
     !d.desc ? t('Es fehlt eine Beschreibung. Google sucht sich dann selbst einen Text aus.', 'There is no description, so Google picks a text by itself.') : t(`Der Seitentitel hat ${d.title} Zeichen. Gut lesbar sind etwa 15 bis 70.`, `The page title has ${d.title} characters. About 15 to 70 read well.`));
   add(d.schema, t('Daten für Suchmaschinen und KI', 'Data for search engines and AI'), t('Strukturierte Daten sind vorhanden.', 'Structured data is present.'), t('Keine strukturierten Daten gefunden. Damit erklärt man Google und KI-Suchen eindeutig, wer Sie sind.', 'No structured data found. It tells Google and AI search clearly who you are.'));
   const ways = [d.tel && t('Telefon', 'phone'), d.mail && t('E-Mail', 'e-mail'), d.form && t('Formular', 'form'), d.whatsapp && 'WhatsApp', d.booking && t('Terminbuchung', 'online booking'), d.chat && 'Chat'].filter(Boolean);
-  add(ways.length > 1, t('Kontaktwege auf der Startseite', 'Ways to get in touch on the home page'), t('Gefunden: ', 'Found: ') + ways.join(', ') + '.',
+  if (!d.cut || ways.length > 1) add(ways.length > 1, t('Kontaktwege auf der Startseite', 'Ways to get in touch on the home page'), t('Gefunden: ', 'Found: ') + ways.join(', ') + '.',
     ways.length ? t(`Nur ein direkter Weg gefunden: ${ways[0]}.`, `Only one direct way found: ${ways[0]}.`) : d.contactPage ? t('Nur ein Link zur Kontaktseite. Jeder zusätzliche Klick kostet Anfragen.', 'Only a link to the contact page. Every extra click costs enquiries.') : t('Kein direkter Kontaktweg gefunden.', 'No direct way to get in touch found.'));
   if (d.noAlt) r.push(['tip', t('Bilder', 'Images'), t(`${d.noAlt} von ${d.imgs} Bildern haben keine Beschreibung für Screenreader und Suchmaschinen.`, `${d.noAlt} of ${d.imgs} images have no description for screen readers and search engines.`)]);
   if (d.gfonts) r.push(['tip', 'Google Fonts', t('Schriften laden direkt von Google. Dabei geht die IP-Adresse der Besucher an Google. Besser vom eigenen Server laden.', 'Fonts load straight from Google, which passes visitors’ IP addresses to Google. Better to serve them from your own server.')]);
@@ -38,7 +38,7 @@ function rows(d) {                    // [state, title, explanation]; state: ok 
 function ideas(d) {
   const r = [];
   if (d.form || d.mail || d.contactPage) r.push(t('Neue Anfragen automatisch bestätigen, nach Thema sortieren und als Antwortentwurf vorlegen.', 'Confirm new enquiries automatically, sort them by topic and prepare a draft reply.'));
-  if (!d.booking) r.push(t('Termine direkt online buchen lassen, mit Erinnerung vor dem Termin.', 'Let people book appointments online, with a reminder before the date.'));
+  if (!d.booking && !d.cut) r.push(t('Termine direkt online buchen lassen, mit Erinnerung vor dem Termin.', 'Let people book appointments online, with a reminder before the date.'));
   if (d.tel && !d.chat) r.push(t('Häufige Fragen außerhalb der Bürozeiten beantworten und Rückrufwünsche sammeln.', 'Answer common questions outside office hours and collect call-back requests.'));
   if (d.whatsapp) r.push(t('WhatsApp-Nachrichten und E-Mails an einem Ort zusammenführen.', 'Bring WhatsApp messages and e-mails together in one place.'));
   return r.slice(0, 3);

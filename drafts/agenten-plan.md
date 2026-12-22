@@ -1,5 +1,7 @@
 # Plan: what the sales, marketing and brand agents should do next (2026-12-22)
 
+**Status: all ten items built on 2026-12-22, see GROWTH.md.** The table shows the state before that.
+
 Basis: the homepages of 108 agencies (43 AI/automation, 65 web/marketing; mainly DE, UK, US), read once by script with one checklist.
 Limits: homepage only, pattern search, so the shares are approximate. It shows what others have, not what brings them customers.
 
