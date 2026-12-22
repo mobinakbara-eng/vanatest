@@ -111,7 +111,8 @@ await expect('api: honeypot', api(JSON.stringify({ name: 'x', email: 'a@b.de', w
 // website check: must never fetch anything but the home page of a public host, and never without the rate limit
 const realFetch = globalThis.fetch; let asked = [];
 const RL = { CHECK_RL: { limit: async () => ({ success: true }) } };
-const chk = (body, headers) => new Request(SITE + '/api/check', { method: 'POST', body: typeof body === 'string' ? body : JSON.stringify(body), headers: { 'content-type': 'application/json', origin: SITE, ...headers } });
+let ipNo = 0;   // each test request comes from another visitor, so only the test below meets the limit
+const chk = (body, headers) => new Request(SITE + '/api/check', { method: 'POST', body: typeof body === 'string' ? body : JSON.stringify(body), headers: { 'content-type': 'application/json', origin: SITE, 'cf-connecting-ip': `192.0.2.${++ipNo}`, ...headers } });
 const chkStatus = async (label, req, env, status) => { const r = await w.fetch(req, env); if (r.status !== status) fail(label, `expected ${status}, got ${r.status}`); else checkHeaders(label, r); return r; };
 globalThis.fetch = async (u, o) => { asked.push(String(u)); if (!o || o.redirect !== 'manual') fail('check', 'follows redirects without checking them');
   return String(u).includes('redir.de') ? new Response(null, { status: 302, headers: { location: 'http://169.254.169.254/latest' } }) : new Response('<title>x</title>SECRETTEXT', { headers: { 'content-type': 'text/html' } }); };
@@ -129,6 +130,10 @@ if (cr.ok || asked.some(u => u.includes('169.254'))) fail('check', 'followed a r
 asked = []; const ct = await (await w.fetch(chk({ url: 'https://a.de/admin?x=1' }), RL)).text();
 if (asked[0] !== 'https://a.de/') fail('check', `fetched ${asked[0]} instead of the home page`);
 if (ct.includes('SECRETTEXT')) fail('check', 'returns text of the checked page');
+let limited = 0; for (let i = 0; i < 10; i++) if ((await w.fetch(chk({ url: 'a.de' }, { 'cf-connecting-ip': '198.51.100.7' }), RL)).status === 429) limited++;
+if (limited !== 4) fail('check', `10 requests of one visitor in a minute: ${limited} refused, expected 4`);
+limited = 0; for (let i = 0; i < 12; i++) if ((await w.fetch(chk({ url: 'one-site.de' }), RL)).status === 429) limited++;
+if (limited !== 4) fail('check', `12 checks of one site in a minute: ${limited} refused, expected 4`);
 globalThis.fetch = realFetch;
 await expect('bad %-encoding', new Request(SITE + '/%E0%A4%A'), 400);
 await expect('missing file', new Request(SITE + '/wp-login.php'), 404);

@@ -60,7 +60,7 @@ Worker behaviour:
     - The workflow sends fixed text blocks with no advertising (BGH VI ZR 134/15), and at most once per address per hour.
     - Never add user-written text or advertising to it. Never commit the real token or the address of the workflow.
 - **Website check API `/api/check`** (POST, code in `tools/worker_check.js`):
-  - Same-origin JSON only, ≤ 1000 characters, honeypot, and the rate limit binding `CHECK_RL` (6 per minute per visitor). Without the binding the check is off (503).
+  - Same-origin JSON only, ≤ 1000 characters, honeypot, and two brakes: the binding `CHECK_RL` (6 per minute per visitor and per checked site) and an exact counter in the Worker instance (6 per visitor, 8 per checked site, 60 in total). Without the binding the check is off (503).
   - It fetches only the home page of a public host name over http(s) on the default port. IP addresses, internal names, our own domain, ports and logins in the address are refused, and every redirect target is checked again (at most 4).
   - 8 seconds, 400 KB, HTML only. It returns facts (numbers and yes/no), never text of the page, and stores nothing.
 - **Counting** (`count()` in `tools/worker_check.js`, binding `AE`, dataset `dop_site`):

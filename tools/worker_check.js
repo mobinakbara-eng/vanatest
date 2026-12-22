@@ -19,6 +19,13 @@ function count(req, env, event, path) {
 // Abuse limits: same-origin POST, rate limit per visitor (binding CHECK_RL; without it the check is off),
 // only http(s) on the default port to a real public host name, every redirect checked again, 8 s, 400 KB, HTML only.
 // Nothing of the address or the result is stored, and the page text itself is never returned.
+// second brake next to CHECK_RL (which counts loosely): exact count per minute in the memory of this Worker instance, never stored
+const recent = new Map();
+function tooMany(key, max) {
+  const now = Date.now(); if (recent.size > 2000) recent.clear();
+  const l = (recent.get(key) || []).filter(t => now - t < 60000); l.push(now); recent.set(key, l.slice(-100));
+  return l.length > max;
+}
 const HOST_RE = /^(?=.{4,253}$)(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+(?:[a-z]{2,24}|xn--[a-z0-9-]{2,59})$/;
 const HOST_NO = /(^|\.)(localhost|local|internal|intranet|lan|home|corp|arpa|onion|test|example|invalid|workers\.dev|dop-agency\.com)$|(^|\.)(nip|sslip|xip)\.io$|^(metadata|instance-data)\./;
 const CHECK_UA = 'Mozilla/5.0 (compatible; DOP-Website-Check/1.0; +https://dop-agency.com/website-check/)';
@@ -78,7 +85,8 @@ async function check(req, env, url) {
   let s = d.url.trim(); const typed = /^[a-z][a-z0-9+.-]*:/i.test(s); if (!typed) s = 'https://' + s;
   const u = safeUrl(s); if (!u) return j({ ok: false, err: 'url' }, 400);
   if (!env || !env.CHECK_RL) return j({ ok: false, err: 'off' }, 503);
-  if (!(await env.CHECK_RL.limit({ key: req.headers.get('cf-connecting-ip') || 'x' })).success) return j({ ok: false, err: 'busy' }, 429);
+  const ip = req.headers.get('cf-connecting-ip') || 'x', who = ip.includes(':') ? ip.split(':').slice(0, 4).join(':') : ip;   // IPv6: one network = one visitor
+  if (tooMany(who, 6) || tooMany('host:' + u.hostname.replace(/^www\./, ''), 8) || tooMany('all', 60) || !(await env.CHECK_RL.limit({ key: who })).success || !(await env.CHECK_RL.limit({ key: 'host:' + u.hostname })).success) return j({ ok: false, err: 'busy' }, 429);
   u.protocol = 'https:'; u.pathname = '/'; u.search = '';          // always the home page
   let p, plain = false;
   try { p = await load(u); } catch (e) { p = { err: /timeout|abort/i.test(String(e && e.name)) ? 'slow' : 'down' }; }
