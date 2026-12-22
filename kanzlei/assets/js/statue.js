@@ -1,6 +1,6 @@
 /* ==========================================================================
    Justitia – 3D-Statue (three.js), gesteuert durch die Scroll-Szene in main.js
-   - Bronze-Material mit Umgebungsreflexionen
+   - Bronze-Material als vorab gerechnetes Matcap-Bild
    - Drehung folgt dem Scrollen, weich gedämpft
    - Lädt erst nach dem Seitenaufbau, rendert nur bei Bewegung
    Modell: "Lady Justice" von Kenny Maguire Studio, CC BY 4.0
@@ -8,14 +8,14 @@
    ========================================================================== */
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 
 const canvas = document.querySelector('[data-canvas]');
 const poster = document.querySelector('[data-poster]');
 // Leichteres Modell für Handys bzw. Geräte mit wenig Speicher
 const SMALL = window.innerWidth < 760 || (navigator.deviceMemory && navigator.deviceMemory <= 4);
-const MODEL_URL = window.STATUE_MODEL_URL || (SMALL ? 'assets/models/lady-justice-mobile.glb' : 'assets/models/lady-justice.glb');
+const MATCAP_URL = 'assets/img/bronze-matcap.webp';
+const MODEL_URL = (SMALL ? 'assets/models/lady-justice-mobile.glb' : 'assets/models/lady-justice.glb');
 
 // Bei „Datensparmodus“ oder sehr langsamer Verbindung bleibt es beim Standbild
 const conn = navigator.connection || {};
@@ -28,23 +28,25 @@ function webglOK() {
 
 // 3D erst laden, wenn die Seite fertig ist und der Browser Luft hat – das Standbild ist sofort da
 function whenIdle(fn) {
-  const go = () => ('requestIdleCallback' in window ? requestIdleCallback(fn, { timeout: 1500 }) : setTimeout(fn, 200));
+  const go = () => ('requestIdleCallback' in window ? requestIdleCallback(fn, { timeout: 400 }) : setTimeout(fn, 50));
   if (document.readyState === 'complete') go(); else window.addEventListener('load', go, { once: true });
 }
-if (canvas && !SKIP_3D && webglOK()) whenIdle(init);
+if (canvas && !SKIP_3D && webglOK()) {
+  // Modell und Material gleichzeitig laden (nicht nacheinander)
+  const model = fetch(MODEL_URL).then((r) => { if (!r.ok) throw new Error('model'); return r.arrayBuffer(); });
+  const files = Promise.all([model, new THREE.TextureLoader().loadAsync(MATCAP_URL)]);
+  files.catch(() => { /* Dateien nicht geladen: Standbild bleibt sichtbar */ });
+  whenIdle(() => init(files));
+}
 
-function init() {
+function init(files) {
   const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const dpr = Math.min(window.devicePixelRatio || 1, SMALL ? 1.25 : 2);
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: dpr < 2, alpha: true, powerPreference: 'high-performance' });
   renderer.setPixelRatio(dpr);
   renderer.outputColorSpace = THREE.SRGBColorSpace;
-  renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 0.95;
 
   const scene = new THREE.Scene();
-  const pmrem = new THREE.PMREMGenerator(renderer);
-  scene.environment = pmrem.fromScene(new RoomEnvironment(renderer), 0.04).texture;
 
   // nahezu orthografische Kamera: Statue wirkt ruhig, Größe exakt steuerbar
   const FOV = 14, DIST = 12;
@@ -52,48 +54,24 @@ function init() {
   camera.position.set(0, 0, DIST);
   const VIS_H = 2 * DIST * Math.tan(THREE.MathUtils.degToRad(FOV / 2)); // sichtbare Höhe auf Ebene z=0
 
-  const key = new THREE.DirectionalLight(0xffe2c4, 2.4); key.position.set(-4, 6, 6); scene.add(key);
-  const rim = new THREE.DirectionalLight(0xffffff, 1.6); rim.position.set(5, 3, -5); scene.add(rim);
-  scene.add(new THREE.HemisphereLight(0xffffff, 0x6b5a48, 0.5));
-
   const pivot = new THREE.Group();   // Position + Maßstab
   const spinner = new THREE.Group(); // Drehung
   pivot.add(spinner); scene.add(pivot);
 
-  const bronze = new THREE.MeshStandardMaterial({ color: 0x6a4527, metalness: 0.85, roughness: 0.5, envMapIntensity: 1.0 });
-
-  // Leistung ohne Qualitätsverlust: Kamera und Licht sind fest, nur die Statue dreht sich.
-  // Darum lässt sich das Bronze-Aussehen einmal auf eine Kugel rendern ("Matcap") und danach
-  // per Textur nachschlagen – gleiches Bild, aber ein Bruchteil der Rechenarbeit pro Pixel.
-  function bakeMatcap() {
-    const N = 512;
-    const off = document.createElement('canvas'); off.width = off.height = N;
-    const r2 = new THREE.WebGLRenderer({ canvas: off, antialias: true, alpha: true, preserveDrawingBuffer: true });
-    r2.setPixelRatio(1); r2.setSize(N, N, false);
-    r2.outputColorSpace = renderer.outputColorSpace; r2.toneMapping = renderer.toneMapping; r2.toneMappingExposure = renderer.toneMappingExposure;
-    const s2 = new THREE.Scene();
-    const pm2 = new THREE.PMREMGenerator(r2);
-    s2.environment = pm2.fromScene(new RoomEnvironment(r2), 0.04).texture;
-    scene.children.filter((o) => o.isLight).forEach((l) => { const c = l.clone(); s2.add(c); if (c.target) { c.target.position.copy(l.target.position); s2.add(c.target); } });
-    s2.add(new THREE.Mesh(new THREE.SphereGeometry(1, 128, 128), bronze));
-    // Blickrichtung wie bei der Szenenkamera (fast orthografisch, FOV 14°)
-    const cam2 = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.1, 100); cam2.position.set(0, 0, DIST); cam2.lookAt(0, 0, 0);
-    r2.render(s2, cam2);
-    const tex = new THREE.CanvasTexture(off); tex.colorSpace = THREE.SRGBColorSpace;
-    pm2.dispose();
-    return { tex, dispose: () => r2.dispose() };
-  }
-  let surface = bronze;
-  try {
-    const mc = bakeMatcap();
-    surface = new THREE.MeshMatcapMaterial({ matcap: mc.tex });
-    surface.toneMapped = false;   // Tonemapping steckt bereits in der Matcap
-    setTimeout(mc.dispose, 0);
-  } catch (e) { surface = bronze; }
+  // Kamera und Licht sind fest, nur die Statue dreht sich. Darum steckt das komplette Bronze-Aussehen
+  // (Licht, Reflexionen, Tonemapping) in einem vorab gerechneten Bild ("Matcap", assets/img/bronze-matcap.webp:
+  // Kugel, Farbe 0x6a4527, metalness .85, roughness .5, RoomEnvironment, Exposure .95).
+  // Gleiches Bild wie mit echter Beleuchtung, aber ohne jede Lichtberechnung auf dem Gerät.
+  const surface = new THREE.MeshMatcapMaterial();
+  surface.toneMapped = false;
 
   const loader = new GLTFLoader();
   loader.setMeshoptDecoder(MeshoptDecoder);
-  loader.load(MODEL_URL, (gltf) => {
+  files.then(([buffer, matcap]) => {
+    matcap.colorSpace = THREE.SRGBColorSpace;
+    surface.matcap = matcap;
+    return loader.parseAsync(buffer, '');
+  }).then((gltf) => {
     const model = gltf.scene;
     // Normalen werden hier berechnet (spart Dateigröße, kein WebAssembly-Decoder nötig)
     model.traverse((o) => { if (o.isMesh) { if (!o.geometry.attributes.normal) o.geometry.computeVertexNormals(); o.material = surface; } });
@@ -120,7 +98,7 @@ function init() {
         start();
       });
     });
-  }, undefined, () => { /* Modell nicht geladen: Poster bleibt sichtbar */ });
+  }).catch(() => { /* Modell nicht geladen: Poster bleibt sichtbar */ });
 
   // Layout-Anteile beziehen sich auf die feste Höhe (svh) – in Canvas-Pixel umrechnen,
   // damit die Statue nicht mitwackelt, wenn die Adressleiste im Handy-Browser ein-/ausfährt.
@@ -147,6 +125,8 @@ function init() {
     camera.aspect = w / h; camera.updateProjectionMatrix();
   }
   window.addEventListener('resize', () => { resize(); start(); });
+  // Handy-Browser geben den Grafikspeicher im Hintergrund frei – nach der Rückkehr neu zeichnen, sonst fehlt die Statue
+  canvas.addEventListener('webglcontextrestored', () => { settled = 0; start(); });
 
   // Die Ebene ist fest im Hintergrund; Rendern stoppt automatisch, wenn nichts mehr passiert.
   const visible = true;
