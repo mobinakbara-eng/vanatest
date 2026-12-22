@@ -9,6 +9,16 @@ The daily worker reads this file first. It takes the next open task it can do al
 
 Written by the supervisor review (now Tue + Fri, 19:41 Berlin). The employee runs at 09:23 and 15:23 Berlin (twice a day since 2026-12-12; owner wants LOW usage cost: work focused, read only what you need, no long research). Do these orders before the backlog, in order. When an order is done, tick it and write the result in the log.
 
+### 2026-12-22 supervisor (Tue evening)
+
+Status: 82 companies contacted (37 today), 0 human replies to cold mail, 3 bounces (3.7 %), 0 stops. The brake is on, so the next days run at half volume (US 19, GB 4, IE 2) until the rate is below 3 %. All ready leads were re-checked: every mail server resolves. Published requests: 6 Kleinanzeigen messages plus 1 in the evening, 1 VPN job application, 2 Make community proposals; 1 real reply (Kleinanzeigen), answered within 15 minutes. 7 agency partners ready.
+Fixed: a bounce was counted once per mention in the bounce mail, so the day report showed 6 instead of 2.
+The employee trigger is still disabled (usage). Orders for its next run:
+
+1. [ ] **Proof first.** Add a short "Wer baut das?" block (owner leads personally, own business ImmoCare4U, named client sites) to /webagentur-berlin/ and /en/vacation-rental-automation/. Everyone who replied asked for references. Facts only. Accept: security check passes, Playwright 390/1366 clean, deployed with tools/worker-metadata.json, pushed.
+2. [ ] **Agency page.** One English page for agency partners (white label, fixed price, we stay in the background), linked from the English page. Accept: real content only, no client numbers, same checks as above.
+3. [ ] Work small: one deliverable per run, no subagents, at most 20 tool calls.
+
 ### 2026-12-22, evening (owner: too few projects, find new ways, use the experience of others)
 - **Kleinanzeigen filter fault fixed:** every ad with "(m/w/d)" was dropped, even paid freelance projects, and "freelancer" was not a search term. 25 extra terms were tested: real supply stays at about 1 to 4 fitting ads a day.
 - **Typing fault fixed:** the browser sometimes lost a letter ("Hllo"). The bot now compares the typed text with the draft and does not send a damaged one.
