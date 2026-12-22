@@ -9,6 +9,15 @@ The daily worker reads this file first. It takes the next open task it can do al
 
 Written by the supervisor review (now Tue + Fri, 19:41 Berlin). The employee runs at 09:23 and 15:23 Berlin (twice a day since 2026-12-12; owner wants LOW usage cost: work focused, read only what you need, no long research). Do these orders before the backlog, in order. When an order is done, tick it and write the result in the log.
 
+### 2026-12-22, evening (owner: too few projects, find new ways, use the experience of others)
+- **Kleinanzeigen filter fault fixed:** every ad with "(m/w/d)" was dropped, even paid freelance projects, and "freelancer" was not a search term. 25 extra terms were tested: real supply stays at about 1 to 4 fitting ads a day.
+- **Typing fault fixed:** the browser sometimes lost a letter ("Hllo"). The bot now compares the typed text with the draft and does not send a damaged one.
+- **Agency partners:** the segment had never been worked, because Planner B stopped on the stock of other segments. It now runs daily with its own stock limit.
+- **Make community:** the right board is `hire-help/74`, not `hire-a-pro`. Planner K reads it every hour.
+- **Tested and dropped:** Bubble, Ghost, Frappe, WeWeb, Shopify and Discourse job boards (almost only sellers), Contracts Finder (no open website tender), freelancermap (one fitting project in two weeks).
+- **Experience of others:** in SparkToro's agency surveys referrals from clients are the top source, partner referrals come second, and only about 6 % name outbound sales first. So: past clients, partners and published requests before more cold mail.
+- Texts for Hacker News and a postal letter test: `drafts/neue-wege.md`. Letters cost money: owner decides.
+
 ### 2026-12-22 (owner: audit the whole system, raise efficiency)
 Bottlenecks found, and what changed:
 - **Cold-mail supply was zero.** Planner A checked about 90 firms and stored 0: WebFetch was blocked, domains were guessed, runs stopped early. New `lead-finder/tools/scout.py` reads a named company's own site by plain HTTPS, lists the address it publishes, checks Companies House / CRO and shows real sentences about manual work. It is a reading aid for companies picked one by one, not a list builder; the planner still confirms every address on its page. Planners A and B were rewritten around it.
