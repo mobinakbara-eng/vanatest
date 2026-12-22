@@ -33,7 +33,7 @@
 - School of Motion graph editor lesson, transcript read up to the bounce: schoolofmotion.com/tutorials/intro-to-the-graph-editor-in-after-effects
 - IBM Carbon motion: carbondesignsystem.com/elements/motion/overview
 - Remotion performance tips: remotion.dev/docs/performance
-- Subtitle speed: search summary only, pmc.ncbi.nlm.nih.gov/articles/PMC6007935
+- Subtitle speed (Szarkowska and Gerber-Morón 2018), abstract read: pmc.ncbi.nlm.nih.gov/articles/PMC6007935
 - Law: wko.at/sbg/news/abmahnwelle-wegen-musiknutzung-auf-social-media, e-recht24.de (13142), haendlerbund.de/de/ratgeber/marketing/musiknutzung-instagram,
   digital-strategy.ec.europa.eu/de/factpages/quick-facts-transparency-rules-ai-systems
 

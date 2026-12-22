@@ -46,5 +46,7 @@ Meta's own page not seen. No published figures for organic Reels.
 - Overlay: `ffmpeg -i in.mp4 -vf "drawbox=65:270:950:978:red@0.6:4" -frames:v 1 check.png`
 
 ## Reading speed
-Subtitle guidelines usually cite about 12-17 characters per second, and the research behind them is mixed. For key text use
-at most 12-15 cps, so a 30-character line needs 2 s or more. Word-by-word captions that repeat speech may run faster.
+Old guidelines say 12-17 characters per second. An eye-tracking study (74 viewers, 12/16/20 cps, film clips) found that most viewers
+kept up even at 20 cps; slow subtitles in English clips caused re-reading and frustration.
+Working rule: captions that repeat speech up to 20 cps, never held artificially long. Key text that is **not** spoken about 12-15 cps
+(own estimate), because the viewer must read and listen at once.
