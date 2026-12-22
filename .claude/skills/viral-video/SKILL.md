@@ -6,7 +6,8 @@ description: Script, plan, edit and review short vertical videos (Reels, TikTok,
 # Viral video craft
 
 Reply to the user in Persian; scripts for ImmoCare4U, VANA and DOP are in German unless they ask otherwise.
-Evidence and sources: `references/sources.md`. 3D and motion recipes: `references/motion-3d.md`.
+Measured effects, safe zone, reading speed: `references/evidence.md`. **Read `references/legal-de.md` before choosing music, a trend or AI footage.**
+3D and motion recipes: `references/motion-3d.md`. Sources and open study list: `references/sources.md`.
 
 **Never promise virality.** The best published models explain less than half of how far a post spreads. The job is to raise
 the odds per video and make many good attempts. Never invent numbers, clients, testimonials or results for a script:
@@ -31,6 +32,8 @@ It must give **topic clarity** and **curiosity aimed at this viewer**. Write 5 o
 | Irrelevance | Is it about "ich"? | "du/dein/Sie" plus a pain they already have |
 | Disinterest | Is there a gap between A (what they believe) and B (what you claim)? | State or imply the contrast |
 
+Design **one image a viewer could describe tomorrow**; in tested ads this was the best predictor of a top result.
+
 Three layers say the same thing at once: picture (movement or an odd object in frame 1), on-screen text, spoken line.
 The picture and text must work on mute. No greeting, no logo intro, no "in diesem Video".
 
@@ -46,7 +49,8 @@ Patterns (fill with true facts only):
 1. **Hook** opens one question.
 2. **Progress**: the viewer always sees how near the answer is (steps, counter, before to after).
 3. **Conflict**: something is uncertain or goes wrong. Smooth stories lose people.
-4. **Answer** late, short and complete. Never bait without paying off.
+4. **Answer** late, short and complete, resolved on screen and ending on a good feeling. An open tension that is never released scored like no story.
+   For leads, show the visible **result**, not just the product in use.
 5. **End**: one call to action, or a last line that runs into the first for a loop. Never both.
 
 Link beats with "aber" / "deshalb", not "und dann". One idea per video. Read it aloud, then cut every sentence that
@@ -62,7 +66,7 @@ Deliver a script as a table: `time | spoken | on-screen text | picture | sound`,
 - Do not trim everything. Keep a pause where a face reacts or a line must land.
 - An effect must explain or emphasise. If a plain cut says it, use the cut.
 - If the viewer would have to imagine it, show it, animated, and remove it when it has done its job.
-- Key text stays inside the platform's safe zone, off the face, and up long enough to read twice.
+- Key text stays inside the safe zone (numbers in evidence.md), off the face, and up long enough to read twice.
 
 ## 5. Sound
 
@@ -102,5 +106,6 @@ rates, lesson. **Measured results from the user's own accounts outrank everythin
 - [ ] Conflict present, promise paid off
 - [ ] Send reason named
 - [ ] Every number and claim true and supplied by the user
-- [ ] Music and footage licensed
+- [ ] Music licensed for business use on every target platform; AI footage or voice labelled where needed
+- [ ] Brand colour or element present throughout, not only at the end
 - [ ] Contact sheet checked: text readable, nothing over the face
