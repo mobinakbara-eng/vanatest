@@ -319,7 +319,7 @@ curl -s -X PUT -H "Authorization: Bearer proxy-injected" \
   - category "Webdesigner" or "Internetmarketing-Service";
   - **hide the home address** (service-area business: Berlin);
   - website https://dop-agency.com, email contact@dop-agency.com.
-- [ ] **Backlinks from your own projects:** a small "Website: DOP" link to https://dop-agency.com in the footer of immocare4u.com, vana-management.com, kanzlei-erkan.com and aora-plattform.com (with the owners' OK).
+- [ ] **Backlinks from your own projects:** a small "Website: DOP" link to https://dop-agency.com in the footer of immocare4u.com, vana-management.com, kanzlei-erkan.com and aora-plattform.com (with the owners' OK). **Status 2026-12-23:** live on aora-plattform.com (home page) and kanzlei-erkan.com (DE/EN/TR, Ali Erkan agreed). Open: vana-management.com (waiting for the client's OK), immocare4u.com (no access from here).
 - [ ] **Directories:** use the same name, city and website everywhere.
   - Gelbe Seiten, Das Örtliche, 11880, Cylex, Yelp;
   - ProvenExpert, Sortlist, DesignRush, Clutch, agenturmatching.de;
