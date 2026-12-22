@@ -7,6 +7,8 @@ The daily worker reads this file first. It takes the next open task it can do al
 
 ## Orders from the supervisor (read first; newest on top)
 
+**Standing step for every supervisor review:** `python3 tools/site_stats.py 4` (visits from 2026-12-23 on; the 12 views before that are mostly our own tests), and count reminders sent (`dop_inbox.ext_id like 'fu%'`) and answers to them.
+
 Written by the supervisor review (now Tue + Fri, 19:41 Berlin). The employee runs at 09:23 and 15:23 Berlin (twice a day since 2026-12-12; owner wants LOW usage cost: work focused, read only what you need, no long research). Do these orders before the backlog, in order. When an order is done, tick it and write the result in the log.
 
 ### 2026-12-22 night (owner: which automations help sales; study of 108 agencies)
@@ -251,6 +253,8 @@ curl -s -X PUT -H "Authorization: Bearer proxy-injected" \
 
 - **Always deploy with `tools/worker-metadata.json`.** It keeps the mail binding and the `NOTIFY_TO` secret that the contact form needs. Without it, the form stops sending notification emails.
 
+- **After every deploy with new or changed pages:** `python3 tools/indexnow.py /new-page/` tells Bing and the other IndexNow engines at once (no login). Google reads the sitemap.
+
 - **New landing page:** add a file `docs/pages/<slug>.html`; its format is described in the header of `tools/pages.py`. It automatically gets the layout, JSON-LD, the sitemap entry and footer links. Also link it from the home page footer (`.foot-links` in `docs/index.html`).
 - **Quality bar:**
   - one page per search intent;
@@ -299,7 +303,7 @@ curl -s -X PUT -H "Authorization: Bearer proxy-injected" \
 - [ ] Guide: Rechnungen automatisieren
 - [ ] Guide: Digitalprämie Berlin (only if the programme is open; cite the official source)
 - [ ] English versions of the landing pages (only after the German ones rank)
-- [ ] IndexNow key file and ping for Bing/Yandex after each new page (needs a host allowed by the network; skip if blocked)
+- [x] IndexNow: `tools/indexnow.py` (2026-12-23)
 - [ ] **Lead radar (every day, ~20 min):**
   - search public project boards and tenders for *published* requests that fit DOP: website, relaunch, n8n, automation, KI-Chatbot, in Berlin or remote;
   - sources: freelancermap.de project list, GULP, Malt public projects, twago, service.bund.de / berlin.de Vergabeplattform small tenders, reddit r/n8n "hiring", n8n community "Jobs" category;

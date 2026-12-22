@@ -88,6 +88,8 @@ open(f'{OUT}/404.html', 'w').write(re.sub(r'>\s+<', '><', P.render_404(lp)))
 open(f'{OUT}/sitemap.xml', 'w').write(P.sitemap(lp, datetime.date.today().isoformat()))
 open(f'{OUT}/robots.txt', 'w').write(P.ROBOTS)
 open(f'{OUT}/llms.txt', 'w').write(P.llms_txt(lp))
+import indexnow                               # public key file for tools/indexnow.py
+open(f'{OUT}/{indexnow.KEY}.txt', 'w').write(indexnow.KEY)
 for f in ('impressum.html', 'datenschutz.html'):   # legal pages (German), standalone
     open(f'{OUT}/{f}', 'w').write(re.sub(r'>\s+<', '><', open(f'{SRC}/{f}').read()))
 
