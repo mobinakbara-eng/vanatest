@@ -130,7 +130,7 @@ if (cr.ok || asked.some(u => u.includes('169.254'))) fail('check', 'followed a r
 asked = []; const ct = await (await w.fetch(chk({ url: 'https://a.de/admin?x=1' }), RL)).text();
 if (asked[0] !== 'https://a.de/') fail('check', `fetched ${asked[0]} instead of the home page`);
 if (ct.includes('SECRETTEXT')) fail('check', 'returns text of the checked page');
-let limited = 0; for (let i = 0; i < 10; i++) if ((await w.fetch(chk({ url: 'a.de' }, { 'cf-connecting-ip': '198.51.100.7' }), RL)).status === 429) limited++;
+let limited = 0; for (let i = 0; i < 10; i++) if ((await w.fetch(chk({ url: `s${i}.de` }, { 'cf-connecting-ip': '198.51.100.7' }), RL)).status === 429) limited++;
 if (limited !== 4) fail('check', `10 requests of one visitor in a minute: ${limited} refused, expected 4`);
 limited = 0; for (let i = 0; i < 12; i++) if ((await w.fetch(chk({ url: 'one-site.de' }), RL)).status === 429) limited++;
 if (limited !== 4) fail('check', `12 checks of one site in a minute: ${limited} refused, expected 4`);
