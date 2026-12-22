@@ -94,6 +94,15 @@ def cro(name=None, num=None):
     return None
 
 
+def has_mx(dom):
+    """False only if DNS says clearly that the domain takes no mail (these bounce)."""
+    try:
+        d = json.loads(get('https://dns.google/resolve?type=MX&name=' + dom, 20000)[1])
+        return bool(d.get('Answer')) if d.get('Status') in (0, 3) else None
+    except Exception:
+        return None
+
+
 def scout(dom):
     dom = re.sub(r'^https?://', '', dom.strip()).split('/')[0]
     out = {'domain': base(dom)}
@@ -178,6 +187,10 @@ def scout(dom):
                chain=(CHAIN.search(alltext) or [None])[0], no_marketing=(lambda m: alltext[max(0, m.start() - 60):m.end() + 60] if m else None)(NOMARK.search(alltext)), pages=len(pages))
     if not mails:
         out['skip'] = 'no address on own domain'
+    else:
+        out['mx'] = has_mx(next(iter(mails)).split('@')[1])
+        if out['mx'] is False:
+            out['skip'] = 'domain takes no mail (no MX)'
     return out
 
 

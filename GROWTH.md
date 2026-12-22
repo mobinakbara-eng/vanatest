@@ -18,6 +18,7 @@ Bottlenecks found, and what changed:
 - **Kleinanzeigen:** real demand is about 0 to 1 fitting request a day, so 70 a day is a ceiling, not a target. Requests up to 30 days old may be answered if the ad is still online; keyword "ki" replaced by "seo".
 - **Brevo is not for cold mail** (its policy requires consent). This replaces the earlier "move sending to Brevo" order.
 - Freelancer.com bids still wait for the official API token of the owner. No browser bot.
+- Second order the same day (learn from companies with results): research, analysis and changes are in `lead-finder/outreach/RESEARCH_2026-12-22.md`. Shorter mails, follow-up after 3 days plus a last one, planners in rounds, example sketches on the English page. Judge the segment only after 135 contacted companies.
 
 ### 2026-12-18 supervisor (Fri evening)
 
