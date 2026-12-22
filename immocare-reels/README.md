@@ -1,5 +1,7 @@
 # ImmoCare4U reels
 
+Hooks, scripts, pacing and 3D craft: `.claude/skills/viral-video/SKILL.md`. 3D insert template: `blender/house_pop.py`.
+
 Toolchain + house style for turning a raw phone clip into a finished ImmoCare4U reel.
 The full workflow and the approved style are in `.claude/skills/immocare-reel/SKILL.md`.
 
