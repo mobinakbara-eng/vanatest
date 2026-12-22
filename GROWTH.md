@@ -9,6 +9,16 @@ The daily worker reads this file first. It takes the next open task it can do al
 
 Written by the supervisor review (now Tue + Fri, 19:41 Berlin). The employee runs at 09:23 and 15:23 Berlin (twice a day since 2026-12-12; owner wants LOW usage cost: work focused, read only what you need, no long research). Do these orders before the backlog, in order. When an order is done, tick it and write the result in the log.
 
+### 2026-12-22 (owner: audit the whole system, raise efficiency)
+Bottlenecks found, and what changed:
+- **Cold-mail supply was zero.** Planner A checked about 90 firms and stored 0: WebFetch was blocked, domains were guessed, runs stopped early. New `lead-finder/tools/scout.py` reads a named company's own site by plain HTTPS, lists the address it publishes, checks Companies House / CRO and shows real sentences about manual work. It is a reading aid for companies picked one by one, not a list builder; the planner still confirms every address on its page. Planners A and B were rewritten around it.
+- airroi.com is off limits (its terms forbid automated access). findrentals.com, visitnorthnorfolk.com and the CRO open data are active sources.
+- Christmas: the owner's rule "do not pause again without the owner" stands, so sending continues on weekdays. A pause from 24 December to 1 January is only a recommendation to him.
+- **Published requests are the best channel.** Planner K now also reads new n8n Community jobs every hour and queues the application at once (about 20 minutes to sending, weekends too), without extra n8n executions.
+- **Kleinanzeigen:** real demand is about 0 to 1 fitting request a day, so 70 a day is a ceiling, not a target. Requests up to 30 days old may be answered if the ad is still online; keyword "ki" replaced by "seo".
+- **Brevo is not for cold mail** (its policy requires consent). This replaces the earlier "move sending to Brevo" order.
+- Freelancer.com bids still wait for the official API token of the owner. No browser bot.
+
 ### 2026-12-18 supervisor (Fri evening)
 
 Status: 43 cold mails (US 16, GB 20, IE 7), 0 human replies, 0 bounces, 0 stops; follow-ups are due from 20 Dec. Ready leads: 9, but none with fit_score >= 70, so the Daily Run has nothing to send until Planer A/B run again on Monday. Projects: n8n Community 2 applied (1 real reply, answered automatically today), Kleinanzeigen 2 applied, 63 skipped (good ads are deleted within hours). The reply system (dop_inbox) works: first automatic answer sent 18 Dec from contact@ in the same thread. The employee trigger is still disabled (usage); these orders are for its next run when it is switched on.
@@ -283,7 +293,7 @@ curl -s -X PUT -H "Authorization: Bearer proxy-injected" \
   - omt.de has an n8n agency list (ranks for "n8n agentur"), so ask to be listed.
   - Claude writes the profile text; you create the account.
 - [ ] **Supabase DPA:** https://supabase.com/legal/dpa
-- [ ] **Brevo (needed before cold e-mail starts again):**
+- [ ] ~~**Brevo (needed before cold e-mail starts again):**~~ Dropped for cold mail on 2026-12-22: Brevo's anti-spam policy requires consent and suspends accounts for cold lists. The aligned option is a real mailbox on dop-agency.com with DKIM (costs money, owner decides).
   - finish the registration mail;
   - create an API key at https://app.brevo.com/settings/keys/api and save it in n8n (Overview → Credentials) as credential "Brevo DOP";
   - authenticate the domain at https://app.brevo.com/senders/domain/list (Claude adds the DNS records in Cloudflare).
