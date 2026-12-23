@@ -42,7 +42,7 @@ class World:
             # rest coordinates for the texture (so the soil moves with its half)
             ru=np.concatenate([np.stack([YW.ravel()*0,YW.ravel()*0],1).reshape(n,nw,2),np.stack([X,Y],-1)],1);ru[:,:nw,0]=YW;ru[:,:nw,1]=DW
             uv=me.uv_layers.new(name="UVMap");li=np.empty(len(me.loops),int);me.loops.foreach_get("vertex_index",li);uv.data.foreach_set("uv",ru.reshape(-1,2)[li].astype(np.float32).ravel())
-        me=bpy.data.meshes.new("floor");me.from_pydata([(-30,-160,-6.4),(30,-160,-6.4),(30,150,-6.4),(-30,150,-6.4)],[],[(0,1,2,3)]);k=bpy.data.materials.new("dark");k.use_nodes=True;q=next(x for x in k.node_tree.nodes if x.type=='BSDF_PRINCIPLED');q.inputs[0].default_value=(.003,.014,.026,1);me.materials.append(k);c.objects.link(bpy.data.objects.new("floor",me))
+        me=bpy.data.meshes.new("floor");me.from_pydata([(-30,-160,-6.4),(30,-160,-6.4),(30,150,-6.4),(-30,150,-6.4)],[],[(0,1,2,3)]);k=bpy.data.materials.new("dark");k.use_nodes=True;q=next(x for x in k.node_tree.nodes if x.type=='BSDF_PRINCIPLED');q.inputs[0].default_value=(.003,.014,.026,1);q.inputs["Roughness"].default_value=1.;q.inputs["Specular IOR Level"].default_value=0.;me.materials.append(k);c.objects.link(bpy.data.objects.new("floor",me))
     def open(s,front,soft=5.,amount=1.):
         """front: y up to which the earth has split; behind it the gap eases open over `soft` metres"""
         a=np.clip((front-s.y)/soft,0,1);a=1-(1-a)**2.2;a*=amount;w=halfw(s.y)*a;heave=.055*np.exp(-((s.y-front+.8)/1.1)**2)

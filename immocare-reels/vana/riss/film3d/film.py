@@ -10,7 +10,7 @@ def lib(f,names=None):
     for o in c.objects:
         if o:col.objects.link(o)
     return [o for o in c.objects if o]
-CV=None;CLO=os.environ.get('CLO',CG+'/cloth/verts.npy');P_N=m.P['jacket'].name
+CV=None;CLO=os.environ.get('CLO',CG+'/cloth/fixed.npy');P_N=m.P['jacket'].name
 if os.path.exists(CLO) and not os.environ.get('NOCLOTH'):
     CV=np.load(CLO,mmap_mode='r');J=[x for x in lib(CG+'/cloth/suit.blend',[P_N]) if x.type=='MESH'][0];o=m.P['jacket'];J.data.materials.clear();J.data.materials.append(o.data.materials[0]);J.parent=m.rig;J.matrix_parent_inverse=o.matrix_parent_inverse.copy();J.matrix_basis=o.matrix_basis.copy();o.hide_render=True;J.modifiers.clear();J.modifiers.new('s','SUBSURF').render_levels=1
 ch=lib(CG+"/assets/GreenChair_01/GreenChair_01.blend",["GreenChair_01"])[0];ch.parent=root;m.rig.parent=root
@@ -40,7 +40,7 @@ for i in range(1500):                                                         # 
     o=stone(sz);o.location=(x,y,float(WD.height(x,y))+sz*.04);ST.append((o,"lie",0,0,0))
 FL=[]
 for i in range(300):                                                         # thrown up where the earth bursts
-    y=g.uniform(-54,-1.5);o=stone(float(np.clip(g.lognormal(-3.2,.55),.015,.20)));FL.append((o,y,g.normal(0,.35),np.array([g.normal(0,1.7),g.uniform(-1.5,2.5),g.uniform(2.,6.2)]),g.uniform(-9,9,3)))
+    y=g.uniform(-54,-1.5);o=stone(float(np.clip(g.lognormal(-3.7,.5),.010,.065)));FL.append((o,y,g.normal(0,.35),np.array([g.normal(0,1.7),g.uniform(-1.5,2.5),g.uniform(2.,6.2)]),g.uniform(-9,9,3)))
 CR=[]
 for i in range(60):                                                          # crumbling at his feet all along
     CR.append((stone(float(g.uniform(.012,.06))),g.uniform(5.2,20),g.uniform(-.9,.5),g.uniform(-6,6,3)))

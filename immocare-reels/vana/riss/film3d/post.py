@@ -91,5 +91,5 @@ def do(f):
 if __name__=="__main__":
     from multiprocessing import Pool
     F=[f for f in sorted(FR) if os.path.exists(f"{src}/{f:04d}.exr") and (len(sys.argv)<4 or str(f) in sys.argv[3].split(","))]
-    with Pool(4) as p:
+    with Pool(int(os.environ.get("NP","2"))) as p:
         for f in p.imap_unordered(do,F):pass

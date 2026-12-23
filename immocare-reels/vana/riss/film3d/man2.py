@@ -64,7 +64,7 @@ class G:
     def m(s,op,a,b_=0.,c=0.):return s.n("ShaderNodeMath",{0:a,1:b_,2:c},operation=op).outputs[0]
     def mix(s,f,a,b_,mode='MIX'):return s.n("ShaderNodeMix",{0:f,6:a,7:b_},data_type='RGBA',blend_type=mode).outputs[2]
 M,t,p=mat("skin");w=G(t);SK=CG+"/mh/makehuman_system_assets_cc0/skins/old_caucasian_male/old_lightskinned_male_diffuse.png"
-base=w.mix(1.,w.img(SK,"UVMap"),(1.0,.86,.80,1),'MULTIPLY');obj=w.n("ShaderNodeTexCoord").outputs[2];base=w.mix(w.at("mscalp"),base,(.53,.335,.255,1));base=w.mix(w.m("MULTIPLY",w.at("mhair"),.5),base,(.20,.165,.145,1))   # UV for patterns: sticks to the skin
+base=w.mix(1.,w.img(SK,"UVMap"),(1.0,.86,.80,1),'MULTIPLY');obj=w.n("ShaderNodeTexCoord").outputs[2];base=w.mix(w.at("mscalp"),base,(.53,.335,.255,1));base=w.mix(w.m("MULTIPLY",w.at("mhair"),.3),base,(.20,.165,.145,1))   # UV for patterns: sticks to the skin
 blot=w.n("ShaderNodeTexNoise",{0:obj,2:55.,3:6.,4:.65}).outputs[0]
 base=w.mix(w.m('MULTIPLY',w.n("ShaderNodeMapRange",{0:blot,1:.52,2:.75}).outputs[0],.5),base,(.40,.13,.09,1))
 sp=w.n("ShaderNodeTexNoise",{0:obj,2:170.,3:2.}).outputs[0];base=w.mix(w.m('MULTIPLY',w.n("ShaderNodeMapRange",{0:sp,1:.68,2:.74}).outputs[0],.55),base,(.30,.17,.11,1))

@@ -100,4 +100,4 @@ def grow_dir(a,b,spread):
         return np.stack(P,1)
     return f
 def make(man):
-    h=Hair(man);h.add("hair","h_side",32000,.058,10,.00010,"hairwhite",grow_scalp(h.TOP),.16,((1300,.85),(300,.6),(80,.3)));h.add("fly","h_side",700,.075,12,.00006,"hairwhite",grow_scalp(h.TOP),.38);h.add("brow","h_brow",900,.015,5,.00008,"browhair",grow_dir(.55,(.75,-.1,.10),.35),.05);h.add("beard","h_beard",10000,.0026,3,.00005,"stubble",grow_dir(.7,(.1,-.1,-.8),.35));return h
+    h=Hair(man);h.add("hair","h_side",22000,.060,10,.00013,"hairwhite",grow_scalp(h.TOP),.16,((1100,.88),(260,.80),(70,.55)));h.add("fly","h_side",700,.075,12,.00006,"hairwhite",grow_scalp(h.TOP),.38);h.add("brow","h_brow",900,.015,5,.00008,"browhair",grow_dir(.55,(.75,-.1,.10),.35),.05);h.add("beard","h_beard",10000,.0026,3,.00005,"stubble",grow_dir(.7,(.1,-.1,-.8),.35));return h
