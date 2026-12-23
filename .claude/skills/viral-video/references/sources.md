@@ -42,6 +42,10 @@
   Animation Mentor sitting; Morphic ice sounds. Partly read: Epic skin, GPU Gems 3 skin, yelzkizi hair, Will Gibbons.
 - CC0 sound recordings: opengameart.org
 
+- Craft round 2 (2026-12-23), read in full: vimeo.com/blog/post/j-cuts-l-cuts; adobe.com continuity editing (eye trace, match cuts);
+  premiumbeat.com 9 essential cuts; izotope.com Mixing Audio for Video part 4. DaVinci Resolve 20 Colorist Guide (Blackmagic PDF): only the skin tone,
+  node order and look chapters. Refused automated access, not read: frame.io, editshare, pro-tools-expert, pixflow.
+
 ## Where they disagree
 - **Hook vs. emotion**: Kallaway calls the hook 80 % of the result; the NP Digital chart ranks it below engagement, novelty and
   relatability. Treat the hook as the entry ticket, the content as the reason to share.

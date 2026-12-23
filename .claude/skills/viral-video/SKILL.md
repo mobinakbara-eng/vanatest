@@ -7,7 +7,7 @@ description: Script, plan, edit and review short vertical videos (Reels, TikTok,
 
 Reply to the user in Persian; scripts for ImmoCare4U, VANA and DOP are in German unless they ask otherwise.
 Measured effects, safe zone, reading speed: `references/evidence.md`. **Read `references/legal-de.md` before choosing music, a trend or AI footage.**
-3D and motion recipes: `references/motion-3d.md`. Sources and open study list: `references/sources.md`.
+Cuts, mix and colour, with two small tools: `references/craft.md`. 3D and motion recipes: `references/motion-3d.md`. Sources and open study list: `references/sources.md`.
 
 **Never promise virality.** The best published models explain less than half of how far a post spreads. The job is to raise
 the odds per video and make many good attempts. Never invent numbers, clients, testimonials or results for a script:
