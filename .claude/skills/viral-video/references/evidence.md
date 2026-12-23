@@ -50,3 +50,13 @@ Old guidelines say 12-17 characters per second. An eye-tracking study (74 viewer
 kept up even at 20 cps; slow subtitles in English clips caused re-reading and frustration.
 Working rule: captions that repeat speech up to 20 cps, never held artificially long. Key text that is **not** spoken about 12-15 cps
 (own estimate), because the viewer must read and listen at once.
+
+## Emotion and sharing (search summaries read 2026-12-23, papers not read in full)
+- Berger/McDuff (facial coding, hundreds of video ads): high arousal raises sharing, **sadness and confusion lower it**.
+  A sad scene needs a turn into relief, awe or warmth.
+- Akpinar/Berger 2017 "Valuable Virality": emotional ads get shared; they only help the brand when the brand is **part of the plot**.
+- Tannenbaum et al. 2015 (127 articles): fear appeals work on average (d = .29), weaker without a way out. No backfire found.
+- Robalino/Hershfield 2023 (about 50,000 savers, Mexico): seeing one's older self raised one-time payments only modestly. Good story device, no proof of sales.
+- DocMorris "Take Care" (old man trains, reason shown last): **give a struggling character a goal and hold back why.**
+- Ground text is unreadable on a fast low camera run: stand the words up in the path (tested in `vana/riss/film3d/probe.py`).
+- Cut a rough timing version from existing footage before any long render; it exposes reading time and story gaps cheaply.
