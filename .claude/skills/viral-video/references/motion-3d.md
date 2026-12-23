@@ -74,6 +74,8 @@ Remotion `spring()`: defaults mass 1, damping 10, stiffness 100 bounce visibly. 
 - **Camera**: one move at a time with motion blur, shorter shutter on very fast runs or the picture turns to mush.
 - **Test order**: a separate quick scene for the one faulty part (hair, face) from three angles, then 3 film frames, then the full render,
   every 4th frame first so a preview exists early. Keep the render resumable.
+- **Interpolating frames** (optical flow) is fine for slow pushes and rises. When the camera circles a figure it leaves ghost edges on thin
+  shapes (chair back, hair): render every frame there. Check frames that were filled in, not only the rendered ones.
 - **Sound**: recordings, not synthesis, for breath, wood and ice. Slowing a recording to .4-.6 makes it bigger. Frozen lakes "twang":
   high tones arrive before low ones. Drop to near silence just before the key moment.
 
