@@ -89,6 +89,14 @@ Remotion `spring()`: defaults mass 1, damping 10, stiffness 100 bounce visibly. 
 - **Surprise order**: blind wall, first window with a waving person, half old and half new house, whole house. Wide shots at f/22, or it looks like a toy.
 - **Heavy trees**: keep 10 % of the leaves at 2.3 times the size.
 - **Sound**: one note per window from the same timing list as the picture. `loudnorm` in dynamic mode flattened the build-up; use fixed gain plus limiter.
+- **Ending inside the scene**: the claim and the logo are lit signs on the roof of the same house, not a pasted end card. Letters rise unlit,
+  one beat of silence, then they switch on with two short flickers. The owner's reaction to this film was very good.
+- **Sign letters from a font**: tell holes from outlines by contour direction, not by containment. Overlapping contours otherwise break "f" and "t".
+- **Dusk**: a facade at night needs its own wash lights and a slightly higher exposure, or it sinks into black. Claim thinner than the logo, so the logo leads.
+- **Extending a finished render**: start every new effect (tint, exposure, camera) exactly at the join frame. Then compare join difference with the one before it.
+- **Small falling debris**: draw it as a 2D layer over the plates (`krumen.py`). In Cycles it was invisible or cost 60 s per frame.
+- **Memory (15 GB, 4 cores)**: four Blender processes, never a fifth beside them; it was killed. Frames as PNG, so an aborted run resumes.
+- **Render time**: about 130 s per frame and process at 720x1280, so 180 frames take about 1.6 h. Background jobs stop after 2 h.
 
 ## Running it here
 `pip install bpy` works without a Blender install; the wheel must match the Python version (5.3.1 needs Python 3.13, 430 MB).
