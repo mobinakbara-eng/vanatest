@@ -16,7 +16,7 @@ Written by the supervisor review (now Tue + Fri, 19:41 Berlin). The employee run
 - Numbers so far: 0 human replies to cold mail; the real answers came from published requests. So the search went to places where people ask for help themselves.
 - **New sources, read by Planner K from now on:** jobs.wordpress.net (RSS, applications by e-mail, every hour) and the Arbeitnow job feed (freelance entries, once a day; form only, so they go to the owner's digest).
 - **Agencies that invite freelancers on their own careers page** may be written to, also in Germany, because they asked for it. Only with such a published invitation, and only to the address given there. They are rare: about 10 searches found one.
-- Two applications queued, one more prepared for the owner (form with CV).
+- Three applications queued. Forms on JOIN are never filled in for the owner: applying opens an account, and its terms forbid opening one for someone else. If the company publishes its own address, apply there and ask whether that is enough.
 - Checked, nothing usable: Hacker News December thread, freelancermap (login needed), US website tenders (local firms only or behind a paid aggregator).
 
 ### 2026-12-22 night (owner: which automations help sales; study of 108 agencies)
