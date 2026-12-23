@@ -3,10 +3,10 @@ import sys,os,subprocess,numpy as np
 from PIL import Image,ImageDraw,ImageFont,ImageFilter
 src,out,step=sys.argv[1],sys.argv[2],int(sys.argv[3]);W,H=1080,1920;DUR=26.;A="/home/user/vanatest/immocare-reels/assets"
 sm=lambda x:(lambda t:t*t*(3-2*t))(min(1,max(0,x)))
-def line(s,sz,w,col=(245,240,232)):
-    f=ImageFont.truetype(A+"/fonts/Gabarito.ttf",sz);f.set_variation_by_axes([w]);im=Image.new("RGBA",(W,sz*2));sh=im.copy();ImageDraw.Draw(sh).text((W/2,sz),s,font=f,fill=(15,11,8,150),anchor="mm");im=Image.alpha_composite(sh.filter(ImageFilter.GaussianBlur(16)),im);ImageDraw.Draw(im).text((W/2,sz),s,font=f,fill=col,anchor="mm");return im
-lg=Image.open(A+"/brand_vana/logo.png").convert("RGBA");L=Image.new("RGBA",lg.size,(245,240,232));L.putalpha(lg.getchannel("A"));L=L.resize((470,round(470*lg.height/lg.width)),Image.LANCZOS)
-T=[(L,((W-470)//2,270),21.3,1.1),(line("Bevor es zu spät ist:",62,500),(0,470),22.1,.8),(line("Sorgen Sie vor.",118,700),(0,540),22.8,.8),(line("Mit Immobilien.",78,600,(240,200,140)),(0,712),23.5,.8)]
+def line(s,sz,w,col=(23,32,46)):
+    f=ImageFont.truetype(A+"/fonts/Gabarito.ttf",sz);f.set_variation_by_axes([w]);im=Image.new("RGBA",(W,sz*2));sh=im.copy();ImageDraw.Draw(sh).text((W/2,sz),s,font=f,fill=(240,244,248,190),anchor="mm");im=Image.alpha_composite(sh.filter(ImageFilter.GaussianBlur(16)),im);ImageDraw.Draw(im).text((W/2,sz),s,font=f,fill=col,anchor="mm");return im
+lg=Image.open(A+"/brand_vana/logo.png").convert("RGBA");L=Image.new("RGBA",lg.size,(23,32,46));L.putalpha(lg.getchannel("A"));L=L.resize((600,round(600*lg.height/lg.width)),Image.LANCZOS);L.putalpha(L.getchannel("A").filter(ImageFilter.MaxFilter(3)))
+T=[(L,((W-600)//2,262),21.3,1.1),(line("Bevor es zu spät ist:",62,500),(0,482),22.1,.8),(line("Sorgen Sie vor.",118,700),(0,552),22.8,.8),(line("Mit Immobilien.",84,700,(6,93,83)),(0,724),23.5,.8)]
 def titles(im,t):
     if t<21.2:return im
     im=im.convert("RGBA")
