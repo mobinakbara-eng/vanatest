@@ -41,3 +41,5 @@ Both clients said they are happy and left the wording to us. A text we wrote is 
 |---|---|---|---|
 | 2026-12-23 | Ali Erkan (told the owner) | none, only: satisfied | yes, wording left to us |
 | 2026-12-23 | Vahid Naseri (told the owner) | none, only: satisfied | yes, wording left to us |
+| 2026-12-23 | Ali Erkan | „Die Website ist ruhig, seriös und schnell, und meine Mandanten können sie auf Deutsch, Englisch und Türkisch lesen. Ich bin mit dem Ergebnis sehr zufrieden.“ | yes, "passt" (told by the owner) |
+| 2026-12-23 | Vahid Naseri | „Auf unserer Website sehen Kunden sofort, was wir machen und wie der Ablauf ist. Ich bin mit dem Ergebnis sehr zufrieden.“ | yes, "passt" (told by the owner) |

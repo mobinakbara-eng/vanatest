@@ -8,6 +8,14 @@ usage as a script: python3 tools/i18n_en.py <de index.html> <en index.html>
 import sys
 
 PAIRS = [
+    # client voices
+    ('data-label="Kundenstimmen"', 'data-label="Clients"'),
+    ('Was Kunden <span class="out">sagen.</span>', 'What clients <span class="out">say.</span>'),
+    ('„Die Website ist ruhig, seriös und schnell, und meine Mandanten können sie auf Deutsch, Englisch und Türkisch lesen. Ich bin mit dem Ergebnis sehr zufrieden.“', '“The website is calm, serious and fast, and my clients can read it in German, English and Turkish. I am very happy with the result.”'),
+    ('„Auf unserer Website sehen Kunden sofort, was wir machen und wie der Ablauf ist. Ich bin mit dem Ergebnis sehr zufrieden.“', '“On our website customers see at once what we do and how it works. I am very happy with the result.”'),
+    ('<b>Rechtsanwalt Ali Erkan</b>, Berlin <a class="ref" href="/referenz-kanzlei-erkan/">Zur Referenz <span>→</span></a>', '<b>Ali Erkan</b>, lawyer, Berlin <a class="ref" href="/referenz-kanzlei-erkan/" hreflang="de">Case study (German) <span>→</span></a>'),
+    ('<a class="ref" href="/referenz-vana-management/">Zur Referenz <span>→</span></a>', '<a class="ref" href="/referenz-vana-management/" hreflang="de">Case study (German) <span>→</span></a>'),
+    ('<p class="qnote">Den Wortlaut haben wir vorgeschlagen, beide Kunden haben ihren Text gelesen und im Dezember 2026 freigegeben. Eine Gegenleistung gab es nicht.</p>', '<p class="qnote">Translated from German. We suggested the wording; both clients read their text and approved it in December 2026. Nothing was given in return.</p>'),
     # head
     ('<html lang="de"', '<html lang="en"'),
     ('<title>Webagentur Berlin für Websites &amp; KI-Automatisierung | DOP</title>', '<title>DOP · Berlin web agency for websites &amp; AI automation</title>'),

@@ -61,6 +61,7 @@ a.card{display:block;text-decoration:none}a.card:hover{border-color:var(--ink)}
 .steps li{counter-increment:s;display:grid;grid-template-columns:52px 1fr;gap:12px;padding:16px 0;border-bottom:1px solid var(--line)}
 .steps li:before{content:"0" counter(s);font:600 26px/1 var(--disp);color:var(--blue)}
 .steps b{display:block;font-family:var(--ui)}
+.quote{margin:22px 0 0;padding:26px 28px;max-width:760px;background:var(--card);border:1px solid var(--line);border-radius:18px;display:flex;flex-direction:column;justify-content:space-between;gap:16px}.grid .quote{margin:0}.quote p{margin:0;font-size:19px;line-height:1.55;color:var(--ink)}.quote figcaption{font-size:15px;color:var(--mute)}.quote b{color:var(--ink)}p.qnote{margin-top:14px;font-size:14px;color:var(--mute)}
 ul.check{list-style:none;margin:18px 0;max-width:68ch}ul.check li{padding:6px 0 6px 30px;position:relative}
 ul.check li:before{content:"→";position:absolute;left:0;color:var(--blue);font-weight:600}
 .case{display:grid;grid-template-columns:1.1fr 1fr;gap:28px;align-items:center;margin-top:24px}
