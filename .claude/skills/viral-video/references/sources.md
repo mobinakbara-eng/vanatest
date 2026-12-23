@@ -37,6 +37,11 @@
 - Law: wko.at/sbg/news/abmahnwelle-wegen-musiknutzung-auf-social-media, e-recht24.de (13142), haendlerbund.de/de/ratgeber/marketing/musiknutzung-instagram,
   digital-strategy.ec.europa.eu/de/factpages/quick-facts-transparency-rules-ai-systems
 
+- 3D realism, written lessons read for "Der Riss" (2026-12-23): CG Cookie ice shading; 80.lv and gamesartist frozen lake; 80.lv deep cracks and
+  windowsill; Pixar Louise and Photorealistic Head; Blender Guru photorealism; Blender hair nodes blog and manual; Blender cloth manual;
+  Animation Mentor sitting; Morphic ice sounds. Partly read: Epic skin, GPU Gems 3 skin, yelzkizi hair, Will Gibbons.
+- CC0 sound recordings: opengameart.org
+
 ## Where they disagree
 - **Hook vs. emotion**: Kallaway calls the hook 80 % of the result; the NP Digital chart ranks it below engagement, novelty and
   relatability. Treat the hook as the entry ticket, the content as the reason to share.

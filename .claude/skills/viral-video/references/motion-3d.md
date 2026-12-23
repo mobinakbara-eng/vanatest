@@ -41,6 +41,21 @@ Remotion `spring()`: defaults mass 1, damping 10, stiffness 100 bounce visibly. 
   gives clean reflections on glossy products.
 - Alternatives: two side lights plus top/back; or two back lights at 45 deg with a weak soft front light.
 
+## Realistic people and ice (own film "Der Riss", 2026-12; code in `immocare-reels/vana/riss/film3d`)
+- **Skin**: subsurface weight about .55 with a scale in millimetres (.0028 m), two gloss layers, wrinkles as a map that
+  follows the expression, small colour faults (spots, red nose and ears in the cold). Orange skin: lower saturation, not exposure.
+- **Hair** on a head: several clump levels (1300, 300, 80 clumps), a few long loose strands, and hair colour painted on the scalp below.
+  A light base colour blows out in backlight, so start at mid grey. The denoiser smears hair at small sizes: judge at final resolution.
+- **Sweat**: tiny, dense beads that only change gloss. Large dark beads look like a skin disease.
+- **Cloth**: simulate it, cache the vertices, then render from the cache. Snow lies only on faces that look up.
+- **Ice**: IOR 1.309, broken-up roughness, cracks at two depths, never white above about .8, blue only where light travels far.
+  Straight, even layers in the wall look like CG: warp them.
+- **Camera**: one move at a time with motion blur, shorter shutter on very fast runs or the picture turns to mush.
+- **Test order**: a separate quick scene for the one faulty part (hair, face) from three angles, then 3 film frames, then the full render,
+  every 4th frame first so a preview exists early. Keep the render resumable.
+- **Sound**: recordings, not synthesis, for breath, wood and ice. Slowing a recording to .4-.6 makes it bigger. Frozen lakes "twang":
+  high tones arrive before low ones. Drop to near silence just before the key moment.
+
 ## Running it here
 `pip install bpy` works without a Blender install; the wheel must match the Python version (5.3.1 needs Python 3.13, 430 MB).
 Template: `immocare-reels/blender/house_pop.py OUT [--frames 1,16,48] [--width 540] [--alpha]`.
