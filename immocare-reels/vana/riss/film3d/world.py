@@ -42,7 +42,7 @@ class World:
             # rest coordinates for the texture (so the soil moves with its half)
             ru=np.concatenate([np.stack([YW.ravel()*0,YW.ravel()*0],1).reshape(n,nw,2),np.stack([X,Y],-1)],1);ru[:,:nw,0]=YW;ru[:,:nw,1]=DW
             uv=me.uv_layers.new(name="UVMap");li=np.empty(len(me.loops),int);me.loops.foreach_get("vertex_index",li);uv.data.foreach_set("uv",ru.reshape(-1,2)[li].astype(np.float32).ravel())
-        me=bpy.data.meshes.new("floor");me.from_pydata([(-30,-160,-6.4),(30,-160,-6.4),(30,150,-6.4),(-30,150,-6.4)],[],[(0,1,2,3)]);k=bpy.data.materials.new("dark");k.use_nodes=True;q=next(x for x in k.node_tree.nodes if x.type=='BSDF_PRINCIPLED');q.inputs[0].default_value=(.012,.009,.007,1);me.materials.append(k);c.objects.link(bpy.data.objects.new("floor",me))
+        me=bpy.data.meshes.new("floor");me.from_pydata([(-30,-160,-6.4),(30,-160,-6.4),(30,150,-6.4),(-30,150,-6.4)],[],[(0,1,2,3)]);k=bpy.data.materials.new("dark");k.use_nodes=True;q=next(x for x in k.node_tree.nodes if x.type=='BSDF_PRINCIPLED');q.inputs[0].default_value=(.003,.014,.026,1);me.materials.append(k);c.objects.link(bpy.data.objects.new("floor",me))
     def open(s,front,soft=5.,amount=1.):
         """front: y up to which the earth has split; behind it the gap eases open over `soft` metres"""
         a=np.clip((front-s.y)/soft,0,1);a=1-(1-a)**2.2;a*=amount;w=halfw(s.y)*a;heave=.055*np.exp(-((s.y-front+.8)/1.1)**2)
@@ -50,7 +50,7 @@ class World:
             U=np.abs(q["X"]-q["x0"][:,None]);sh=q["sd"]*w[:,None]*np.exp(-U/26)
             lip=np.exp(-U/.55)*(.055*a[:,None]+heave[:,None]*(1+.6*vn(q["X"],q["Y"],1.4,55,2)))
             nz_=np.exp(-U/.25)*edge(s.y,q["sd"]+5)[:,None]*.5*a[:,None]*q["sd"]*q["sd"]
-            G=np.stack([q["X"]+sh+nz_,q["Y"],q["H"]+lip-.05*a[:,None]*np.exp(-U/.10)],-1);gx=G[:,0,:]
+            G=np.stack([q["X"]+sh+nz_,q["Y"],q["H"]+lip-(.045+.05*vn(q['Y'],q['X']*0,3.1,71,3))[:]*a[:,None]*np.exp(-(U/.13)**2)+.05*a[:,None]*np.clip(vn(q['X'],q['Y'],6.5,72,4,.6)-.05,0,1)*np.exp(-U/.35)],-1);gx=G[:,0,:]
             dp=np.minimum(q["DW"],7)*np.clip(a*3,.0,1)[:,None];wx=gx[:,0][:,None]+q["sd"]*(q["W"]*np.clip(q["DW"]/.35,0,1)*np.clip(a*2,0,1)[:,None]-0)-q["sd"]*np.minimum(w[:,None]*.93,.10*q["DW"]*a[:,None])
             Wl=np.stack([wx,q["YW"],gx[:,2][:,None]-dp],-1);P=np.concatenate([Wl,G],1).reshape(-1,3).astype(np.float32);me=q["o"].data;me.vertices.foreach_set("co",P.ravel());me.update()
 def nodes(name):

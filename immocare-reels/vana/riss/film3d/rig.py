@@ -65,10 +65,14 @@ class Hair:
         return w
     def frame(s,V,T):
         a,b,c=V[T[:,0]],V[T[:,1]],V[T[:,2]];x=b-a;x/=np.linalg.norm(x,axis=1,keepdims=True)+1e-12;z=np.cross(b-a,c-a);z/=np.linalg.norm(z,axis=1,keepdims=True)+1e-12;return np.stack([x,np.cross(z,x),z],2)
-    def add(s,name,group,N,L,K,rad,mat,grow,wind=0.):
+    def add(s,name,group,N,L,K,rad,mat,grow,wind=0.,clump=()):
         w=s.w(group);p=s.area*w[s.T].mean(1);t=s.rng.choice(len(s.T),N,p=p/p.sum());r=s.rng.random((N,2));f=r.sum(1)>1;r[f]=1-r[f];bc=np.stack([1-r.sum(1),r[:,0],r[:,1]],1);T=s.T[t]
         root=np.einsum('nk,nkj->nj',bc,s.B0[T]);n=np.einsum('nk,nkj->nj',bc,s.vn[T]);n/=np.linalg.norm(n,axis=1,keepdims=True);ln=L*(1-.6*s.rng.random(N)**1.5)
-        pts=grow(root,n,ln,K,s.rng);R=s.frame(s.B0,T);loc=np.einsum('nji,nkj->nki',R,pts-root[:,None])
+        pts=grow(root,n,ln,K,s.rng)
+        for cl,am in clump:                              # coarse and fine clumps, tips run together
+            from scipy.spatial import cKDTree
+            gi=s.rng.choice(N,cl,replace=False);k=cKDTree(root[gi]).query(root)[1];tt=np.linspace(0,1,K)[None,:,None];a=(am*s.rng.uniform(.2,1.,(N,1,1)))*tt**1.1;off=(pts-root[:,None]);go=off[gi][k];tgt=root[gi][k][:,None]+go*(ln/ln[gi][k])[:,None,None];pts=pts*(1-a)+tgt*a
+        R=s.frame(s.B0,T);loc=np.einsum('nji,nkj->nki',R,pts-root[:,None])
         d=bpy.data.hair_curves.new(name);d.add_curves([K]*N);o=bpy.data.objects.new(name,d);bpy.context.scene.collection.objects.link(o);d.materials.append(bpy.data.materials[mat]);u=np.linspace(0,1,K)
         a=d.attributes.get("radius") or d.attributes.new("radius",'FLOAT','POINT');a.data.foreach_set("value",(rad*(s.rng.uniform(.7,1.2,N)[:,None])*(1-.75*u**2)[None]).ravel().astype(np.float32));s.sets.append((o,T,bc,loc,ln,u,wind,s.rng.random((N,4))))
     def update(s,time,V,mw):
@@ -82,11 +86,11 @@ def nz(v):return v/np.maximum(np.linalg.norm(v,axis=-1,keepdims=True),1e-9)
 def grow_scalp(TOP):
     C=np.array([0,-.045,TOP-.100])                        # skull centre
     def f(r,n,ln,K,g):
-        N=len(r);P=[r-n*.001];cl=g.integers(0,max(1,N//34),N);cv=g.normal(0,1,(cl.max()+1,3))[cl]
+        N=len(r);P=[r-n*.001];cl=g.integers(0,max(1,N//34),N);cv=g.normal(0,1,(cl.max()+1,3))[cl];lift=g.random((N,1))**2
         side=np.abs(r[:,0:1])/.075;comb=np.concatenate([np.sign(r[:,0:1])*.12,np.full((N,1),.55),-.35-.55*side],1);w0=np.linalg.norm((r-C),axis=1,keepdims=True);d=nz(n*.8+comb*.25+.15*g.normal(0,1,(N,3)))
         for k in range(1,K):
-            t=k/(K-1);en=nz(P[-1]-C);ct=comb-en*(comb*en).sum(1,keepdims=True);ct=nz(ct+np.array([0,0,-.25]))+en*(.10+.10*g.random((N,1)));d=nz(d*(1-.42*t)+ct*(.62+.35*t)+cv*.24+g.normal(0,.09,(N,3))+np.array([0,0,-.10*t]));q=P[-1]+d*(ln/(K-1))[:,None]
-            e=q-C;l=np.linalg.norm(e,axis=1,keepdims=True);mn=w0+.0015+.007*t;q=np.where(l<mn,C+e*mn/l,q);P.append(q)
+            t=k/(K-1);en=nz(P[-1]-C);ct=comb-en*(comb*en).sum(1,keepdims=True);ct=nz(ct+np.array([0,0,-.25]))+en*(.10+.10*g.random((N,1)));d=nz(d*(1-.42*t)+ct*(.50+.30*t)+cv*(.14+.34*t)+g.normal(0,.09,(N,3))+np.array([0,0,-.10*t]));q=P[-1]+d*(ln/(K-1))[:,None]
+            e=q-C;l=np.linalg.norm(e,axis=1,keepdims=True);mn=w0+.001+(.0015+.0085*lift)*t;q=np.where(l<mn,C+e*mn/l,q);P.append(q)
         return np.stack(P,1)
     return f
 def grow_dir(a,b,spread):
@@ -96,4 +100,4 @@ def grow_dir(a,b,spread):
         return np.stack(P,1)
     return f
 def make(man):
-    h=Hair(man);h.add("hair","h_side",11000,.062,11,.00007,"hairwhite",grow_scalp(h.TOP),.62);h.add("brow","h_brow",900,.015,5,.00008,"browhair",grow_dir(.55,(.75,-.1,.10),.35),.05);h.add("beard","h_beard",10000,.0026,3,.00005,"stubble",grow_dir(.7,(.1,-.1,-.8),.35));return h
+    h=Hair(man);h.add("hair","h_side",32000,.058,10,.00010,"hairwhite",grow_scalp(h.TOP),.16,((1300,.85),(300,.6),(80,.3)));h.add("fly","h_side",700,.075,12,.00006,"hairwhite",grow_scalp(h.TOP),.38);h.add("brow","h_brow",900,.015,5,.00008,"browhair",grow_dir(.55,(.75,-.1,.10),.35),.05);h.add("beard","h_beard",10000,.0026,3,.00005,"stubble",grow_dir(.7,(.1,-.1,-.8),.35));return h

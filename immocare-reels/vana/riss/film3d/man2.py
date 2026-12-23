@@ -27,8 +27,8 @@ me.calc_loop_triangles();N=np.empty(n*3);me.vertices.foreach_get("normal",N);N=N
 m=st(px,372,412)*st(-px,-748,-708)*st(py,225,310)*st(-py,-716,-690)*st(-N[:,1],.05,.45);m[(~body)|(B[:,1]>-.02)]=0
 uv=me.uv_layers.new(name="scan");li=np.empty(len(me.loops),int);me.loops.foreach_get("vertex_index",li);uv.data.foreach_set("uv",np.stack([u[li],v[li]],1).ravel());me.uv_layers[0].active=True;me.uv_layers[0].active_render=True
 def attr(nm,w): a=me.attributes.new(nm,'FLOAT','POINT');a.data.foreach_set("value",w.astype(np.float32))
-attr("mscan",m)
-face=st(B[:,2],TOP-.27,TOP-.24);attr("mface",face);attr("mscalp",np.clip(scalp*st(B[:,1],-.085,-.05),0,1))
+attr("mscan",m);hz0=TOP-B[:,2];hh=np.clip(scalp,0,1)*st(B[:,1],-.080,-.050)*np.where((np.abs(B[:,0])>.046)|(B[:,1]>.0),1,0)*st(hz0,.010,.045)*body;attr("mhair",hh);cold=np.exp(-((B-np.array([0,-.150,TOP-.150]))**2).sum(1)/.022**2)+.75*np.exp(-((np.abs(B)*[1,0,0]+B*[0,1,1]-np.array([.045,-.115,TOP-.152]))**2).sum(1)/.020**2)+.8*np.exp(-((np.abs(B)*[1,0,0]+B*[0,1,1]-np.array([.083,-.02,TOP-.135]))**2).sum(1)/.03**2);attr("mcold",np.clip(cold*body,0,1))
+face=st(B[:,2],TOP-.27,TOP-.24);attr("mface",face);attr("mscalp",np.clip(np.maximum(scalp*st(B[:,1],-.128,-.104),st(B[:,2],TOP-.066,TOP-.048)*body),0,1))
 fx,fz=px,560-(B[:,2]-(TOP-.13))*4000;sidex=np.abs(B[:,0])
 beard=st(fz,600,680)*st(-fz,-930,-850)*st(-B[:,1],-.01,.03)*np.clip(1-m*0,0,1);beard[(np.abs(fx-560)<98)&(fz>712)&(fz<742)]=0;beard[~body]=0;attr("mbeard",beard)
 # images
@@ -64,35 +64,35 @@ class G:
     def m(s,op,a,b_=0.,c=0.):return s.n("ShaderNodeMath",{0:a,1:b_,2:c},operation=op).outputs[0]
     def mix(s,f,a,b_,mode='MIX'):return s.n("ShaderNodeMix",{0:f,6:a,7:b_},data_type='RGBA',blend_type=mode).outputs[2]
 M,t,p=mat("skin");w=G(t);SK=CG+"/mh/makehuman_system_assets_cc0/skins/old_caucasian_male/old_lightskinned_male_diffuse.png"
-base=w.mix(1.,w.img(SK,"UVMap"),(1.0,.86,.80,1),'MULTIPLY');obj=w.n("ShaderNodeTexCoord").outputs[2];base=w.mix(w.at("mscalp"),base,(.46,.27,.19,1))   # UV for patterns: sticks to the skin
+base=w.mix(1.,w.img(SK,"UVMap"),(1.0,.86,.80,1),'MULTIPLY');obj=w.n("ShaderNodeTexCoord").outputs[2];base=w.mix(w.at("mscalp"),base,(.53,.335,.255,1));base=w.mix(w.m("MULTIPLY",w.at("mhair"),.5),base,(.20,.165,.145,1))   # UV for patterns: sticks to the skin
 blot=w.n("ShaderNodeTexNoise",{0:obj,2:55.,3:6.,4:.65}).outputs[0]
 base=w.mix(w.m('MULTIPLY',w.n("ShaderNodeMapRange",{0:blot,1:.52,2:.75}).outputs[0],.5),base,(.40,.13,.09,1))
-sp=w.n("ShaderNodeTexNoise",{0:obj,2:170.,3:2.}).outputs[0];base=w.mix(w.m('MULTIPLY',w.n("ShaderNodeMapRange",{0:sp,1:.68,2:.74}).outputs[0],.55),base,(.22,.11,.06,1))
+sp=w.n("ShaderNodeTexNoise",{0:obj,2:170.,3:2.}).outputs[0];base=w.mix(w.m('MULTIPLY',w.n("ShaderNodeMapRange",{0:sp,1:.68,2:.74}).outputs[0],.55),base,(.30,.17,.11,1))
 ms=w.at("mscan");col=w.mix(ms,base,w.img(CG+"/scan_col.png","scan"))
 dirt=w.n("ShaderNodeTexNoise",{0:obj,2:14.,3:8.,4:.7}).outputs[0];col=w.mix(w.m('MULTIPLY',w.n("ShaderNodeMapRange",{0:dirt,1:.5,2:.78}).outputs[0],.45),col,(.27,.19,.12,1))
-t.links.new(col,p.inputs["Base Color"])
+col=w.mix(w.m("MULTIPLY",w.at("mcold"),.24),col,(.50,.13,.10,1));col=w.n("ShaderNodeHueSaturation",{0:.5,1:.78,2:1.,4:col}).outputs[0];t.links.new(col,p.inputs["Base Color"])
 por=w.n("ShaderNodeTexVoronoi",{0:obj,2:900.},feature='F1').outputs[0];fold=w.n("ShaderNodeTexNoise",{0:obj,2:420.,3:4.,4:.6}).outputs[0]
 hgt=w.m('ADD',w.m('MULTIPLY',por,.25),w.m('MULTIPLY',fold,.55));hgt=w.m('ADD',hgt,w.m('MULTIPLY',w.m('MULTIPLY',w.img(CG+"/skin_h.png","UVMap",True),1.6),w.m('SUBTRACT',1.,w.at('mscalp'))))
 hgt=w.m('ADD',w.m('MULTIPLY',hgt,w.m('SUBTRACT',1.,w.m('MULTIPLY',ms,.75))),w.m('MULTIPLY',w.m('MULTIPLY',w.img(CG+"/scan_h.png","scan",True),ms),2.4))
 # sweat: beads as raised, very smooth dots
 sw=w.n("ShaderNodeValue",label="sweat");sw.name="SWEAT";sw.outputs[0].default_value=.5
-vo=w.n("ShaderNodeTexVoronoi",{0:obj,2:260.,8:1.},feature='F1');sel=w.n("ShaderNodeSeparateColor",{0:vo.outputs[1]}).outputs[0]
-bead=w.m('MULTIPLY',w.n("ShaderNodeMapRange",{0:vo.outputs[0],1:.30,2:.12}).outputs[0],w.m('LESS_THAN',sel,w.m('MULTIPLY',sw.outputs[0],.35)));bead=w.m('MULTIPLY',bead,w.at("mface"))
-hgt=w.m('ADD',hgt,w.m('MULTIPLY',bead,1.3));t.links.new(w.n("ShaderNodeBump",{0:.75,1:.00075,'Height':hgt}).outputs[0],p.inputs["Normal"])
-ro=w.m('SUBTRACT',.52,w.m('MULTIPLY',w.m('MULTIPLY',w.at("mface"),sw.outputs[0]),.17));ro=w.m('ADD',w.m('MULTIPLY',ro,w.m('SUBTRACT',1.,bead)),w.m('MULTIPLY',bead,.06));t.links.new(ro,p.inputs["Roughness"])
-p.inputs["Subsurface Weight"].default_value=.16;p.inputs["Subsurface Radius"].default_value=(1,.32,.14);p.inputs["Subsurface Scale"].default_value=.006;p.inputs["Specular IOR Level"].default_value=.42
+vo=w.n("ShaderNodeTexVoronoi",{0:obj,2:330.,8:1.},feature='F1');sel=w.n("ShaderNodeSeparateColor",{0:vo.outputs[1]}).outputs[0]
+bead=w.m('MULTIPLY',w.n("ShaderNodeMapRange",{0:vo.outputs[0],1:.34,2:.05}).outputs[0],w.m('LESS_THAN',sel,w.m('MULTIPLY',sw.outputs[0],.42)));bead=w.m('MULTIPLY',bead,w.at("mface"))
+hgt=w.m('ADD',hgt,w.m('MULTIPLY',bead,.9));t.links.new(w.n("ShaderNodeBump",{0:.75,1:.00075,'Height':hgt}).outputs[0],p.inputs["Normal"])
+ro=w.m('SUBTRACT',.52,w.m('MULTIPLY',w.m('MULTIPLY',w.at("mface"),sw.outputs[0]),.25));ro=w.m('ADD',w.m('MULTIPLY',ro,w.m('SUBTRACT',1.,bead)),w.m('MULTIPLY',bead,.03));t.links.new(ro,p.inputs["Roughness"])
+p.inputs["Subsurface Weight"].default_value=.55;p.inputs["Subsurface Radius"].default_value=(1,.32,.14);p.inputs["Subsurface Scale"].default_value=.0028;t.links.new(w.m("ADD",.10,w.m("MULTIPLY",bead,.9)),p.inputs["Coat Weight"]);p.inputs["Coat Roughness"].default_value=.30;p.inputs["Coat IOR"].default_value=1.4;p.inputs["Specular IOR Level"].default_value=.42
 me.materials.clear();me.materials.append(M)
 # --- 3 hair
 def hmat(nm,c,r=.35):
     H=bpy.data.materials.new(nm);H.use_nodes=True;t=H.node_tree;t.nodes.clear();o=t.nodes.new("ShaderNodeOutputMaterial");x=t.nodes.new("ShaderNodeBsdfHairPrincipled");x.parametrization='COLOR';x.inputs["Color"].default_value=(*c,1);x.inputs["Roughness"].default_value=r;x.inputs["Random Roughness"].default_value=.2
-    if "Random Color" in x.inputs: x.inputs["Random Color"].default_value=.35
+    if "Random Color" in x.inputs: x.inputs["Random Color"].default_value=.7
     t.links.new(x.outputs[0],o.inputs[0]);me.materials.append(H);return len(me.materials)
-wh=hmat("hairwhite",(.40,.375,.33),.45);gy=hmat("stubble",(.62,.59,.55));ey=hmat("browhair",(.70,.66,.58))
+wh=hmat("hairwhite",(.32,.31,.29),.28);gy=hmat("stubble",(.62,.59,.55));ey=hmat("browhair",(.70,.66,.58))
 def group(nm,w):
     G_=b.vertex_groups.new(name=nm)
     for i in np.nonzero(w>.01)[0]: G_.add([int(i)],float(min(1,w[i])),'REPLACE')
 hz=TOP-B[:,2];top=st(-hz,-.045,-.02)*st(-B[:,1],-.05,0)
-hair=np.clip(scalp,0,1)*(st(B[:,1],-.062,-.035));dens=hair*np.where((sidex>.050)|(B[:,1]>.012),1,.0);dens=dens*st(hz,.012,.035)+hair*.07;dens[~body]=0;group("h_side",dens)
+hair=np.clip(scalp,0,1)*(st(B[:,1],-.080,-.055));dens=hair*np.where((sidex>.050)|(B[:,1]>.012),1,.0);dens=dens*st(hz,.012,.035)+hair*.07;dens[~body]=0;group("h_side",dens)
 brow=np.exp(-(((np.abs(px-560)-118)/52)**4))*np.exp(-((py-(425-.10*(np.abs(px-560)-118)))/13)**4)*(N[:,1]<-.2)*body*(B[:,1]<-.02);group("h_brow",brow);group("h_beard",beard)
 def hairs(nm,vg_,cnt,ln,mat_,rad,child,rl=.5,nf=1,tx=(0,0,0),br=.0,rough=(0,0,0),clump=.0,seg=5):
     md=b.modifiers.new(nm,'PARTICLE_SYSTEM');ps=b.particle_systems[-1];s=ps.settings;s.name=nm;s.type='HAIR';s.use_advanced_hair=True;s.count=cnt;s.hair_length=ln;s.hair_step=seg;s.display_step=3;s.render_step=4;s.emit_from='FACE';s.use_modifier_stack=False
@@ -109,7 +109,7 @@ def cloth(o,col,tex,sc,rough,bump,tint=1.,wr=9.):
     import glob
     f=lambda k:sorted(glob.glob(f"{A}/{tex}/textures/*{k}*"))
     d=w.img(f("diff")[0],u,scale=sc);d=w.n("ShaderNodeHueSaturation",{0:.5,1:0.,2:tint,4:d}).outputs[0];c=w.mix(1.,d,(*col,1),'MULTIPLY')
-    ob=w.n("ShaderNodeTexCoord").outputs[2];du=w.n("ShaderNodeTexNoise",{0:ob,2:3.,3:8.,4:.65}).outputs[0];c=w.mix(w.m('MULTIPLY',w.n("ShaderNodeMapRange",{0:du,1:.45,2:.8}).outputs[0],.55),c,(.36,.27,.18,1));t.links.new(c,p.inputs[0])
+    ob=w.n("ShaderNodeTexCoord").outputs[2];du=w.n("ShaderNodeTexNoise",{0:ob,2:3.,3:8.,4:.65}).outputs[0];c=w.mix(w.m('MULTIPLY',w.n("ShaderNodeMapRange",{0:du,1:.52,2:.85}).outputs[0],.22),c,(.62,.66,.70,1));t.links.new(c,p.inputs[0])
     nr=[x for x in f("nor") if "gl" in x] or f("nor");nm=w.n("ShaderNodeNormalMap",{0:bump,1:w.img(nr[0],u,True,sc)},uv_map=u).outputs[0]
     big=w.n("ShaderNodeTexNoise",{0:ob,2:wr,3:3.,8:1.6}).outputs[0];t.links.new(w.n("ShaderNodeBump",{0:.45,1:.012,'Height':big,'Normal':nm}).outputs[0],p.inputs["Normal"])
     p.inputs["Roughness"].default_value=rough;p.inputs["Specular IOR Level"].default_value=.15;p.inputs["Sheen Weight"].default_value=.25;p.inputs["Sheen Roughness"].default_value=.5;o.data.materials.clear();o.data.materials.append(M)
@@ -142,5 +142,14 @@ for M in P["shoes"].data.materials:
     t=M.node_tree;q=[x for x in t.nodes if x.type=='BSDF_PRINCIPLED']
     if q and q[0].inputs[0].links:
         w=G(t);l=q[0].inputs[0].links[0].from_socket;t.links.new(w.mix(.35,w.mix(1.,l,(.30,.27,.25,1),'MULTIPLY'),(.20,.15,.10,1)),q[0].inputs[0]);q[0].inputs["Roughness"].default_value=.7
+
+def frost(M,amt,lo=.45,hi=.95,sc=38.):
+    t=M.node_tree;q=[x for x in t.nodes if x.type=='BSDF_PRINCIPLED']
+    if not q:return
+    q=q[0];w=G(t);nz=w.n("ShaderNodeSeparateXYZ",{0:w.n("ShaderNodeNewGeometry").outputs[1]}).outputs[2];ob=w.n("ShaderNodeTexCoord").outputs[3];n1=w.n("ShaderNodeTexNoise",{0:ob,2:sc,3:6.,4:.7}).outputs[0]
+    f=w.n("ShaderNodeMapRange",{0:w.m('ADD',nz,w.m('MULTIPLY',w.m('SUBTRACT',n1,.5),1.7)),1:lo,2:hi}).outputs[0];f=w.m('MULTIPLY',f,amt);l=q.inputs[0].links;a=l[0].from_socket if l else None
+    c=w.mix(f,a if a else tuple(q.inputs[0].default_value),(.80,.83,.87,1));t.links.new(c,q.inputs[0])
+frost(P["jacket"].data.materials[0],.80,.62,1.05)
+for M in P["shoes"].data.materials:frost(M,.8,.5,.9)
 bpy.ops.file.pack_all() if False else None
 bpy.ops.wm.save_as_mainfile(filepath=CG+"/man2.blend");print("OK",TOP,m.max(),dens.sum(),brow.sum(),beard.sum())

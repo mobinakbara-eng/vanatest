@@ -1,0 +1,7 @@
+import sys,os;CG="/tmp/claude-0/s/744028979632/scratchpad/cg";sys.path.insert(0,CG+"/src");import bpy
+from act import *
+bpy.ops.wm.open_mainfile(filepath=CG+"/man2.blend");s=bpy.context.scene;m=Man();h=make(m);seat(m,lean=2,slump=8,nod=2,val={},time=0);m.apply();h.update(1.,m.verts(),m.b.matrix_world)
+w=bpy.data.worlds.new("w");s.world=w;w.use_nodes=True;n=w.node_tree;e=n.nodes.new("ShaderNodeTexEnvironment");e.image=bpy.data.images.load(CG+"/assets/snow_field_puresky.hdr");n.links.new(e.outputs[0],n.nodes["Background"].inputs[0]);n.nodes["Background"].inputs[1].default_value=.8
+su=bpy.data.objects.new("s",bpy.data.lights.new("s","SUN"));s.collection.objects.link(su);su.data.energy=3.6;su.data.color=(1,.84,.64);su.rotation_euler=Vector((.74,-.52,-.30)).to_track_quat('-Z','Y').to_euler()
+c=bpy.data.objects.new("c",bpy.data.cameras.new("c"));s.collection.objects.link(c);s.camera=c;c.data.lens=75;H=m.pos("head")+Vector((0,0,.09));a=math.radians(float(sys.argv[2]));p=H+Vector((math.sin(a)*1.0,-math.cos(a)*1.0,.12));c.location=p;c.rotation_euler=(H-p).to_track_quat('-Z','Y').to_euler()
+r=s.render;r.engine='CYCLES';s.cycles.samples=int(os.environ.get("SP","24"));s.cycles.use_denoising=True;r.resolution_x=r.resolution_y=int(os.environ.get("R","420"));r.threads_mode='FIXED';r.threads=1;s.view_settings.view_transform='AgX';r.filepath=sys.argv[1];r.image_settings.file_format='PNG';bpy.ops.render.render(write_still=True)
