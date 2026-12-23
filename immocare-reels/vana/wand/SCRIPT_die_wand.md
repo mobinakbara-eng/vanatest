@@ -15,7 +15,7 @@ Alles eigene 3D-Animation (Blender), keine Fotos, kein KI-Video.
 
 Caption: „Wo sind die Striche von deinem Kind?“
 
-Stand: 0–12 s in Arbeit (`film3d/`), der Rest folgt nach der Rückmeldung.
+Stand 23.12.2026: angehalten. Rückmeldung nach dem Rohschnitt: kein Bezug zum Geschäft von VANA. Der Film spricht Mieter an, VANA aber Investoren und Eigentümer. Hand, Rolle, Wand und Licht (`film3d/`) sind weiter verwendbar.
 
 ## Ton (alles CC0, freesound.org)
 Rolle 708207 · Lachen 18/15: 218308, 12: 240324, 9/7: 365632, 5: 135387, 3: 260774 · „Papa“ 665064 (Kind, 2 Jahre).
