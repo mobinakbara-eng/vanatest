@@ -49,6 +49,10 @@
 - Motion round 3 (2026-12-23), read: Blender manual pages Fields, Instances and Principled BSDF; Remotion docs on three, transparent videos;
   schoolofmotion.com tiny typography decisions; linearity.io kinetic typography (most of it). Material 3 motion page gave no text without a browser.
 
+- Strategy round 4 (2026-12-23), read: commoncog.com/obviously-awesome (summary of Dunford, about half), smoobu.com success story "Rent2Rent",
+  hello.pricelabs.co leads guide (half), haufe.de social media for agents, berlin.de Zweckentfremdungsverbot. Only abstract or search summary:
+  Oldroyd et al. 2011 (response time).
+
 ## Where they disagree
 - **Hook vs. emotion**: Kallaway calls the hook 80 % of the result; the NP Digital chart ranks it below engagement, novelty and
   relatability. Treat the hook as the entry ticket, the content as the reason to share.

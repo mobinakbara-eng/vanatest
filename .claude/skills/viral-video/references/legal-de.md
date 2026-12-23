@@ -11,6 +11,16 @@ Not legal advice. Sources read 2026-12-23: WKO Salzburg (updated 10.11.2026), e-
   YouTube**; e-recht24 says to credit the author); paid libraries, after reading their terms.
 - Keep a note of source and licence for every track. For ElevenLabs music check that the plan at the time covered commercial use.
 
+## Advertising short-term lets in Berlin (berlin.de, read 2026-12-23)
+- Letting a flat as holiday accommodation normally needs a permit. The law was last changed on 17 June 2026.
+- The **registration number must be clearly shown** in every public offer or advert for the unit, so also in a reel that offers a flat.
+  Businesses still apply for it in writing at the Bezirksamt.
+- A reel about the management service is not an offer of a flat. As soon as one bookable flat is shown, ask the user for its number.
+- Never tell owners "you can simply let it on Airbnb".
+
+## Claims
+No promised returns, safety or occupancy. A true number needs a source the user can show.
+
 ## AI content (EU AI Act, Art. 50, applies since 2 August 2026)
 - Deployers must clearly disclose deepfakes: AI-made or AI-altered image, audio or video that resembles **existing people, objects, places or
   events** and could pass as real. Content made before that date does not need labels retroactively.

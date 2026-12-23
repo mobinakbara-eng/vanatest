@@ -7,7 +7,8 @@ description: Script, plan, edit and review short vertical videos (Reels, TikTok,
 
 Reply to the user in Persian; scripts for ImmoCare4U, VANA and DOP are in German unless they ask otherwise.
 Measured effects, safe zone, reading speed: `references/evidence.md`. **Read `references/legal-de.md` before choosing music, a trend or AI footage.**
-Cuts, mix and colour, with two small tools: `references/craft.md`. 3D and motion recipes: `references/motion-3d.md`. Sources and open study list: `references/sources.md`.
+Cuts, mix and colour, with two small tools: `references/craft.md`. Positioning, offer and lead path: `references/strategy.md`. Finished German example scripts: `immocare-reels/scripts/`.
+3D and motion recipes: `references/motion-3d.md`. Sources and open study list: `references/sources.md`.
 
 **Never promise virality.** The best published models explain less than half of how far a post spreads. The job is to raise
 the odds per video and make many good attempts. Never invent numbers, clients, testimonials or results for a script:
@@ -15,8 +16,9 @@ ask, or leave a marked gap `[ZAHL?]`.
 
 ## 1. Before writing
 
-Fix these four in one line each:
+Fix these five in one line each:
 - **Viewer**: one person with one problem (owner whose flat stands empty, not "property owners").
+- **Opponent**: what they do today instead (nothing, by hand, alone). The hook attacks that, never a competitor.
 - **Payoff**: what they know, feel or can do at the end.
 - **Send reason**: who would they forward it to, and why? No answer means pick another idea.
 - **Goal**: reach (broad, emotional or local topic) or leads (narrow problem plus proof). One video serves one goal.
