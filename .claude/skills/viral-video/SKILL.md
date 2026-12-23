@@ -23,6 +23,10 @@ Fix these five in one line each:
 - **Send reason**: who would they forward it to, and why? No answer means pick another idea.
 - **Goal**: reach (broad, emotional or local topic) or leads (narrow problem plus proof). One video serves one goal.
 
+**One idea per film.** Say it in one short sentence a child repeats ("516 rents paid, and all he owns is the chair"). Needs a second
+sentence, a symbol explained or a table of reasons? Throw it away. Keep the owner's own scenes and add one thing that explains them.
+The owner rejected two layered scripts for this (2026-12). Show it on picture, do not argue for it.
+
 ## 2. Hook (seconds 0-3)
 
 It must give **topic clarity** and **curiosity aimed at this viewer**. Write 5 or more variants, then check each:

@@ -1,4 +1,4 @@
-# VANA „Später.“ (Der Riss, v4) – Vorschlag, noch nicht freigegeben
+# VANA „Später.“ – vom Inhaber abgelehnt am 2026-12-23 (zu viele Ideen auf einmal)
 
 **Ein Satz:** Wer „später“ auf den Grundriss schreibt, reißt das Eis auf, rast durch 40 Jahre Ausreden und trifft am Ende sich selbst.
 
