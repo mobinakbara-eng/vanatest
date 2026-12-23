@@ -156,9 +156,9 @@ area("win",(-1.7,-.42,1.5),(0,0,1.15),.9,1.3,float(E("WIN","22")),(.80,.90,1.0))
 # ---------- camera: one take
 def nz_(t,sd,f):return .6*math.sin(t*f*2.1+sd)+.4*math.sin(t*f*3.7+2.1*sd)
 sm=lambda x:(lambda k:k*k*k*(k*(6*k-15)+10))(min(1,max(0,x)))
-ZL=PchipInterpolator([-.5,0,1,2,3,4,5,6,7,8,9,10,11,12.2],[1.800,1.798,1.760,1.655,1.545,1.440,1.330,1.220,1.120,1.030,.935,.862,.818,.802])
+ZL=PchipInterpolator([-.5,0,1,2,3,4,5,6,7,8,9,10,11,12.2],[1.800,1.798,1.760,1.655,1.545,1.440,1.330,1.220,1.120,1.030,.945,.886,.872,.868])
 def cam(t):
-    a=sm((t-.9)/2.6);b=sm((t-8.3)/3.1);d=.62+.25*a-.33*b;x=-.055*a*(1-b)-.02*b;z=float(ZL(t));h=.0016
+    a=sm((t-.9)/2.6);b=sm((t-8.3)/3.1);d=.62+.25*a-.27*b;x=-.055*a*(1-b)-.02*b;z=float(ZL(t));h=.0016
     p=Vector((x+h*nz_(t,1,1.3)-.03,-d,z-.045*a+h*nz_(t,2,1.1)));tg=Vector((-.002+.0011*nz_(t,3,1.7),0,z+.0011*nz_(t,4,1.5)));return p,tg,45.,.5*nz_(t,5,.9),(Vector((0,0,zc(t)-.05))-p).length,4.0
 cd=bpy.data.cameras.new("cam");C=bpy.data.objects.new("cam",cd);col.objects.link(C);s.camera=C;cd.clip_start=.02;cd.dof.use_dof=True;C.rotation_mode='QUATERNION'
 QA=[None]
