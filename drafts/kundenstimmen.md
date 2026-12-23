@@ -25,8 +25,19 @@ Hallo, eure Dosen und Becher sind bei uns auf der Website zu sehen. Magst du mir
 
 سلام امید جان، روی سایت dop-agency.com کارت رو به عنوان نمونه گذاشتیم. می‌تونی توی دو سه جمله بنویسی همکاری برات چطور بود و چی برات مهم بود؟ لطفاً راستش رو بنویس. و بگو اجازه دارم با اسمت منتشرش کنم یا نه. ممنون!
 
+## Short version: the client only has to answer "passt" (2026-12-23)
+
+Both clients said they are happy and left the wording to us. A text we wrote is only their quote once they have read and approved exactly that text. Until then the site says in our own words that they are satisfied.
+
+**Ali:** Hallo Ali, danke dir! Mein Vorschlag, bitte ändere alles, was nicht stimmt: „Die Website ist ruhig, seriös und schnell, und meine Mandanten können sie auf Deutsch, Englisch und Türkisch lesen. Ich bin mit dem Ergebnis sehr zufrieden.“ Rechtsanwalt Ali Erkan, Berlin. Stimmt das so für dich, und darf es auf dop-agency.com? Dann reicht „passt“.
+
+**Vahid:** Hallo Vahid, danke dir! Mein Vorschlag, bitte ändere alles, was nicht stimmt: „Auf unserer Website sehen Kunden sofort, was wir machen und wie der Ablauf ist. Ich bin mit dem Ergebnis sehr zufrieden.“ Vahid Naseri, VANA Management, Berlin. Stimmt das so für dich, und darf es auf dop-agency.com? Dann reicht „passt“.
+
+**ImmoCare4U:** our own business, so a quote from inside it is never shown as a client's voice. Only with full name, role and the words "eigenes Unternehmen".
+
 ## Received
 
 | Date | From | Quote (word for word) | Permission |
 |---|---|---|---|
-| | | | |
+| 2026-12-23 | Ali Erkan (told the owner) | none, only: satisfied | yes, wording left to us |
+| 2026-12-23 | Vahid Naseri (told the owner) | none, only: satisfied | yes, wording left to us |

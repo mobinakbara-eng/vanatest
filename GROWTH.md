@@ -17,6 +17,8 @@ Written by the supervisor review (now Tue + Fri, 19:41 Berlin). The employee run
 - **New sources, read by Planner K from now on:** jobs.wordpress.net (RSS, applications by e-mail, every hour) and the Arbeitnow job feed (freelance entries, once a day; form only, so they go to the owner's digest).
 - **Agencies that invite freelancers on their own careers page** may be written to, also in Germany, because they asked for it. Only with such a published invitation, and only to the address given there. They are rare: about 10 searches found one.
 - Three applications queued. Forms on JOIN are never filled in for the owner: applying opens an account, and its terms forbid opening one for someone else. If the company publishes its own address, apply there and ask whether that is enough.
+- Both reference pages now say, in our own words, that the client is satisfied (Ali Erkan, Vahid Naseri; both agreed, told to the owner). No invented quotes: a real quote needs the client's "passt" to the exact text, see `drafts/kundenstimmen.md`.
+- Second search round, no new request that fits: 32 community forums (9 do not answer), Mastodon, Bluesky, RemoteOK, We Work Remotely, Remotive, Blume, charity tenders. ILRI website tender (due 15 Jan) needs Drupal and three years of audited accounts; IFST closed in August. ActiveLink blocks AI crawlers in robots.txt: do not read it automatically.
 - Checked, nothing usable: Hacker News December thread, freelancermap (login needed), US website tenders (local firms only or behind a paid aggregator).
 
 ### 2026-12-22 night (owner: which automations help sales; study of 108 agencies)
