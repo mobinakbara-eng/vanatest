@@ -195,15 +195,27 @@ def oldwin():
     q=B();q.add([(cx-.0137,-.0036,z0+.0018),(cx-.0009,-.0036,z0+.0018),(cx-.0009,-.0036,z0+.036),(cx-.0137,-.0036,z0+.036)],[(0,1,2,3)]);q.add([(cx+.0009,-.0036,z0+.0018),(cx+.0137,-.0036,z0+.0018),(cx+.0137,-.0036,z0+.022),(cx+.0082,-.0036,z0+.027),(cx+.0060,-.0036,z0+.0185),(cx+.0009,-.0036,z0+.024)],[(0,1,2,5),(2,3,4,5)] if False else [(0,1,4,5)]);q.add([(cx+.0060,-.0036,z0+.0185),(cx+.0137,-.0036,z0+.0018),(cx+.0137,-.0036,z0+.022),(cx+.0082,-.0036,z0+.027)],[(0,1,2,3)]);q.add([(cx-.0137,-.0036,z0+.0382),(cx+.0137,-.0036,z0+.0382),(cx+.0137,-.0036,z1-.0018),(cx-.0137,-.0036,z1-.0018)],[(0,1,2,3)]);OW.append(q.obj("dirtyglass",Mdg))
 oldwin()
 with bpy.data.libraries.load(BD+"ph/pe/H2.blend") as(a,c):c.objects=["H2"]
-GM=c.objects[0];col.objects.link(GM);GP={k:np.load(BD+f"ph/pe/H2_{k}.npy") for k in("gz","op","ob","bl","wa","wb")};GM.scale=(1.05/40,)*3
+GM=c.objects[0];col.objects.link(GM);GP={k:np.load(BD+f"ph/pe/H2_{k}.npy") for k in("gz","op","ob","bl","wa","wb")};GM.scale=(1.15/40,)*3
+GP["bl"]=GP["bl"]*.80+GP["op"]*.20;GP["b0"]=GP["ob"]*.6+GP["gz"]*.4
 def gran(t):                                                                                      # steps to the window, looks at the ball, opens, blows the dust away, waves
-    K=[(0,"gz"),(8.05,"gz"),(8.45,"op"),(8.75,"op"),(9.05,"ob"),(9.25,"bl"),(9.75,"bl"),(10.05,"op"),(10.35,"wa")];i=max(j for j,k in enumerate(K) if k[0]<=t)
+    K=[(0,"gz"),(8.10,"gz"),(8.50,"op"),(8.70,"op"),(9.05,"b0"),(9.22,"bl"),(9.70,"bl"),(10.0,"op"),(10.25,"wa")];i=max(j for j,k in enumerate(K) if k[0]<=t)
     if i<len(K)-1:q=sm((t-K[i][0])/(K[i+1][0]-K[i][0]));P=GP[K[i][1]]*(1-q)+GP[K[i+1][1]]*q
     else:q=.5-.5*math.cos((t-K[-1][0])*6.5);P=GP["wa"]*(1-q)+GP["wb"]*q
     GM.data.vertices.foreach_set("co",P.ravel());GM.data.update();GM.hide_render=t<TL+.16
-    st_=sm((t-TL-.15)/.75);y=.0245*(1-st_)+.0165*st_-.0050*sm((t-8.45)/.45);GM.location=(ax[2]+.011*(1-st_)-.001+.0004*math.sin(t*1.9),y,FL[2]+.0045);GM.rotation_euler=(0,0,.75*(1-st_)+.10+.05*math.sin(t*1.3))
+    st_=sm((t-TL-.15)/.75);y=.0245*(1-st_)+.0165*st_-.0042*sm((t-8.45)/.45);GM.location=(ax[2]+.011*(1-st_)-.001+.0004*math.sin(t*1.9),y,FL[2]+.0045-.0040*sm((t-7.2)/.6));GM.rotation_euler=(0,0,.75*(1-st_)+.10+.05*math.sin(t*1.3))
     q=sm((t-8.10)/.42)
-    for h,sd in LEAF:h.rotation_euler=(0,0,sd*math.radians(98)*q*(1. if sd>0 else .96))
+    for h,sd in LEAF:h.rotation_euler=(0,0,-sd*math.radians(98)*q*(1. if sd>0 else .96))
+def room():                                                                                        # her room: cupboard, books, vase, pictures, armchair, a plant on the sill
+    cx=ax[2];za=FL[2]+.0062;yb=Y0+.0555;K=1/40;R=[]
+    def put_(n,loc,k=1.,rz=0.,D_="/tmp/claude-0/s/744028979632/scratchpad/kom/"):
+        with bpy.data.libraries.load(D_+f"ph/m/{n}.blend") as(a,c):c.objects=list(a.objects)
+        R.append(dup([o for o in c.objects if o],loc,K*k,rz))
+    put_("painted_wooden_cabinet",(cx+.0115,yb-.0075,za));put_("ceramic_vase_01",(cx+.0060,yb-.0075,za+.0295));put_("book_encyclopedia_set_01",(cx+.0120,yb-.0070,za+.0295),.8)
+    put_("fancy_picture_frame_02",(cx-.0135,yb,za+.0375),.95);put_("hanging_picture_frame_01",(cx+.0125,yb,za+.0455),.62);put_("modern_arm_chair_01",(cx-.0155,yb-.017,za),1.,.5)
+    put_("potted_plant_04",(cx+.0112,-.0050,.3172),PLK_)
+    return R
+PLK_=float(E("PLK","1.35"))
+HR=room() if not E("NOPROP") else []
 #@@@
 # ================= camera
 def savez(fn):                                                                                     # depth for the dust, half size, 16 bit

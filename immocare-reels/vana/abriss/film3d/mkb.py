@@ -7,6 +7,7 @@ node=cut("node helper","facade: one mesh")
 win=cut("windows","people")
 win=rep(win,"        frame(fw,cx,.030,z0,z1);gl.box","        if (fi,i)==(2,2):herowin(cx,z0,z1);continue\n        frame(fw,cx,.030,z0,z1);gl.box")
 win=rep(win,"        if fi==3 and i==0:to=tcross(cx,z0+.022)+.10\n","")
+win=rep(win,"if z1-z0>.04 else 0","if z1-z0>.04 and k!=-1 else 0");win=rep(win,"if rg.random()<.6:u=rg.uniform(x0,x1-.014)","if k!=-1 and rg.random()<.6:u=rg.uniform(x0,x1-.014)")
 win=rep(win,"k=0\nfor fi,b_ in enumerate(FL):","exec(HEROSRC)\nk=0\nfor fi,b_ in enumerate(FL):")
 peo=cut("people","balconies: grow");peo=peo[:peo.index("if not E(\"NOPE\"):")]+'''
 if not E("NOPE"):

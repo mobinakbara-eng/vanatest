@@ -17,11 +17,14 @@ for i in range(620):                                                            
     for k in range(3):puff((IMP[0]+q*d[0],-.010,IMP[1]+q*d[2]),v*(1-.17*k)+g.normal(0,.03,3),q/6.+.003*k,g.uniform(.0022,.0050)*(1+.8*big),g.uniform(.014,.030)*(1+.55*big),g.uniform(.5,1.2),g.uniform(.35,.95)*(1.25 if big else 1.),.02)
 Z=np.load(os.path.join(os.path.dirname(os.path.abspath(__file__)),"../tex/shell.npz"));CE=Z["CE"];RR=Z["RR"];TC,RI=ZT.loose(CE[:,0],CE[:,2],np.random.default_rng(31),len(CE))
 for c in range(len(CE)):                                                                           # every piece that breaks away smokes
-    if TC[c]<ZT.TAUS:continue
-    for k in range(1+int(RR[c]>.007)):v=np.array([g.normal(0,.10),-g.uniform(.05,.34),-g.uniform(.05,.45)]);puff(CE[c]+[0,-.010,0],v,TC[c]+g.uniform(0,.12),g.uniform(.008,.016),g.uniform(.035,.060),g.uniform(.55,1.15),g.uniform(.25,.60),-.02)
+    if TC[c]<ZT.TAUS or g.random()<.30:continue
+    for k in range(1+int(RR[c]>.007)):v=np.array([g.normal(0,.10),-g.uniform(.05,.34),-g.uniform(.05,.45)]);puff(CE[c]+[0,-.010,0],v,TC[c]+g.uniform(0,.12),g.uniform(.008,.016),g.uniform(.026,.052),g.uniform(.45,.95),g.uniform(.12,.42),-.02)
 for i in range(420):                                                                               # rolls up from the street where the rubble lands
     x=g.uniform(-.27,.27);tc=ZT.TAUS+.38+abs(x-IMP[0])*1.2+g.uniform(0,.55);puff((x,-g.uniform(.02,.12),.012),(g.normal(0,.22)+x*.6,-g.uniform(.1,.75),g.uniform(.10,.55)),tc,g.uniform(.012,.022),g.uniform(.050,.085),g.uniform(.8,1.7),g.uniform(.45,1.0),.05)
-P=np.array(P,np.float32);print("puffs",len(P))
+P=np.array(P,np.float32);PM=P;P=[];tb=tau(9.27)                                                     # she blows the dust off the sill
+for i in range(230):
+    x=-.0417+g.uniform(-.0145,.0145);d=g.uniform(0,.30);sp=g.uniform(.35,1.1)*(1-.5*d/.3);puff((x,-.0085-g.uniform(0,.006),.3165),((x+.0417)*3.5*sp+g.normal(0,.025),-.36*sp,g.uniform(.0,.075)),tb+d,g.uniform(.0010,.0024),g.uniform(.006,.017),g.uniform(.40,.85),g.uniform(.4,1.),-.010)
+PW=np.array(P,np.float32);print("puffs",len(PM),len(PW))
 @nb.njit(fastmath=True,cache=True)
 def nse(N,x,y,z):
     n=N.shape[0];fx=math.floor(x);fy=math.floor(y);fz=math.floor(z);a=x-fx;b=y-fy;c=z-fz;i=int(fx)%n;j=int(fy)%n;k=int(fz)%n;i1=(i+1)%n;j1=(j+1)%n;k1=(k+1)%n
@@ -92,17 +95,25 @@ def march(D,L,N,ZB,o,R,U,F,hx,hy,g0,vx,sg,out,jit,wp,wa,near,wn):
 def basis(t):
     p,tg,ln,ro=ZT.cam(t);F=tg-p;F=F/np.linalg.norm(F);R=np.cross(F,[0,0,1.]);R/=np.linalg.norm(R);U=np.cross(R,F);a=math.radians(ro);R2=R*math.cos(a)+U*math.sin(a);U2=-R*math.sin(a)+U*math.cos(a);return p,R2,U2,F,ln
 jit=np.random.default_rng(2).random((64,64)).astype(np.float32);LT=np.array([-.35,-.62,.70]);LT/=np.linalg.norm(LT)
+def layer(q,t,G0,VX,GN,PP,sg,zz,h,w,wn):
+    D=np.zeros(GN,np.float32);splat(PP,q,D,N,G0.astype(np.float32),VX)
+    if D.max()<=0:return None
+    L=np.ones(tuple(n//2 for n in GN),np.float32);light(D,L,sg*1.05,VX,*LT);sub=[-.18,0,.18] if ZT.shake(t)>.12 else [0];o_=np.zeros((h,w,3),np.float32)
+    for k in sub:p,R,U,F,ln=basis(t+k/FPS);out=np.empty((h,w,3),np.float32);hy=18./ln;march(D,L,N,zz,p,R,U,F,hy*w/h,hy,G0,VX,sg,out,jit,np.array([-.0417,-.004,.352]),1.*(t>ZT.TL),.045,wn);o_+=out/len(sub)
+    return o_
 def frame(f,img,zb,sc=1):
-    t=f/FPS;q=tau(t)
-    if q<=0 or q>4.2:return img
-    G0,VX,GN=GRD(q);D=np.zeros(GN,np.float32);splat(P,q,D,N,G0.astype(np.float32),VX)
-    if D.max()<=0:return img
-    sg=float(os.environ.get("SIG","74"))*(1-.84*ZT.sm((q-.03)/.15)*(1-ZT.sm((q-ZT.TAUS)/.25)));L=np.ones(tuple(n//2 for n in GN),np.float32);light(D,L,sg*.55,VX,*LT);H,W=img.shape[:2];h,w=zb.shape;zz=cv2.medianBlur(zb.astype(np.float32),3)
-    sub=[-.18,0,.18] if ZT.shake(t)>.12 else [0];o_=np.zeros((h,w,3),np.float32)
-    for k in sub:p,R,U,F,ln=basis(t+k/FPS);out=np.empty((h,w,3),np.float32);hy=18./ln;march(D,L,N,zz,p,R,U,F,hy*w/h,hy,G0,VX,sg,out,jit,np.array([-.0417,-.004,.352]),1.*(t>ZT.TL),.045,.0016*.9/VX if False else 1.15*VX/.0030);o_+=out/len(sub)
-    o_=cv2.GaussianBlur(o_,(0,0),.8);o_=cv2.resize(o_,(W,H),interpolation=cv2.INTER_CUBIC)
-    gd=ZT.sm((t-TS)/1.8);am=np.array([.150,.150,.156])*(1-gd)+np.array([.21,.19,.165])*gd;su=np.array([.30,.295,.285])*(1-gd)+np.array([.62,.50,.35])*gd;wm=np.array([.95,.50,.18])
-    x=(img[...,::-1].astype(np.float32)/255)**2.2;T=np.clip(o_[...,:1],0,1);x=x*T+(1-T)*am+o_[...,1:2]*su+o_[...,2:3]*wm*.20;return (np.clip(x,0,1)**(1/2.2)*255+.5).astype(np.uint8)[...,::-1]
+    t=f/FPS;q=tau(t);LY=[]
+    if 0<q<=4.2:LY.append((*GRD(q),PM,float(os.environ.get("SIG","74"))*(1-.84*ZT.sm((q-.03)/.15)*(1-ZT.sm((q-ZT.TAUS)/.25)))))
+    if tb<q<tb+1.9:LY.append((np.array([-.0417-.080,-.185,.262]),.0011,(146,170,110),PW,46.*(1-.55*ZT.sm((q-tb)/.7))))
+    if not LY:return img
+    H,W=img.shape[:2];h,w=zb.shape;zz=cv2.medianBlur(zb.astype(np.float32),3);rate=(tau(t+.02)-tau(t-.02))/.04;fast=ZT.sm((rate-.25)/.5)*(1-ZT.sm((t-8.3)/.4))
+    if fast>.05:zz=cv2.erode(zz,np.ones((3,3),np.uint8))                                              # pieces are blurred by their speed, their depth is not
+    gd=ZT.sm((t-TS)/1.8);am=np.array([.090,.092,.098])*(1-gd)+np.array([.150,.135,.120])*gd;su=np.array([.40,.392,.375])*(1-gd)+np.array([.78,.62,.42])*gd;wm=np.array([.95,.50,.18]);x=(img[...,::-1].astype(np.float32)/255)**2.2
+    for G0,VX,GN,PP,sg in LY:
+        o_=layer(q,t,G0,VX,GN,PP,sg,zz,h,w,1.15*VX/.0030)
+        if o_ is None:continue
+        o_=cv2.GaussianBlur(o_,(0,0),(.8+2.2*fast)*h/480);o_=cv2.resize(o_,(W,H),interpolation=cv2.INTER_CUBIC);T=np.clip(o_[...,:1],0,1);x=x*T+(1-T)*am+o_[...,1:2]*su+o_[...,2:3]*wm*.20
+    return (np.clip(x,0,1)**(1/2.2)*255+.5).astype(np.uint8)[...,::-1]
 if __name__=="__main__":
     I,O=sys.argv[1:3];fs=[int(a) for a in sys.argv[3].split(",")] if "," in sys.argv[3] else list(range(int(sys.argv[3]),int(sys.argv[4])+1));k,n=(int(sys.argv[5]),int(sys.argv[6])) if len(sys.argv)>6 else (0,1);os.makedirs(O,exist_ok=True);import time
     for f in fs[k::n]:
