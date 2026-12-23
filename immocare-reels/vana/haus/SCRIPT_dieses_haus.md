@@ -11,15 +11,16 @@
 | 2–4 | unter der Rolle entsteht neue Fassade; das erste Fenster geht an, jemand winkt | | echte Rollaufnahme, Lichtschalter, erster Klavierton |
 | 4–6,3 | Kamera fährt zurück: Es ist ein ganzes Berliner Mietshaus in einer riesigen Hand | | jedes Fenster ist ein Ton, die Straße wird hörbar |
 | 6,3–8,5 | zweiter Zug über die rechte Hälfte | | Luftzug, schnelle Rolle, Töne laufen nach oben |
-| 8,5–11 | Hand weg, es wird Abend, Fenster leuchten, Menschen auf den Balkonen | | Café, Vögel, warmer Akkord |
-| 11–14 | leuchtendes Haus zwischen grauen Nachbarn | **Wir schon.** | kurze Stille vor der Zeile |
-| 14–17 | Logo | **VANA** Kaufen. Sanieren. Wert schaffen. | Schlussakkord |
+| 8,5–10,5 | Hand weg, es wird Abend, die Kamera steigt, Laternen gehen an | | Café, die Vögel verstummen, Laternen zünden |
+| 10,5–13,5 | aus dem Dach steigen Leuchtbuchstaben, die Röhren zünden zweimal | **Wir schon.** | neun Töne aufwärts, kurze Stille, dann voller Akkord |
+| 13,5–17 | die Buchstaben versinken, das Dachschild mit dem Logo kommt hoch, die drei Wörter gehen einzeln an | **VANA** Kaufen. Sanieren. Wert schaffen. | Stahlrahmen rastet ein, ein Ton je Wort, Schlussakkord |
 
-**Status:** Teil 1 (0–9,5 s) im Rendern. Danach Freigabe, dann Teil 2 (9,5–17 s).
+**Status:** Teil 1 am 23.12.2026 freigegeben ("sehr gut, mach es fertig"). Teil 2 fertig gebaut, Endfassung 17 s.
 
 ## Technik
 Maßstab 1:40, Fassade 0,50 × 0,615 m, Rolle 0,25 m breit, zwei Züge. `film3d/`:
-`get.py`, `getm.py`, `props.py`, `tree.py` (Poly Haven, CC0) → `fac.py 7` (alte und neue Fassade als Farb- und Höhenkarten) → `nb.py` (Nachbarhäuser) → `people.py 0..6` (MakeHuman/MPFB, CC0) → `haus.py OUT B H SPP Bilder` (Szene) bzw. `run.sh OUT ANZAHL` → `ton.py`, `sound.py SEK` → `finish.py DIR 1 ANZAHL OUT.mp4`.
+`get.py`, `getm.py`, `props.py`, `tree.py` (Poly Haven, CC0) → `fac.py 7` (alte und neue Fassade als Farb- und Höhenkarten) → `nb.py` (Nachbarhäuser) → `people.py 0..6` (MakeHuman/MPFB, CC0) → `haus.py OUT B H SPP Bilder` (Szene) bzw. `run.sh OUT ANZAHL` → `ton.py`, `sound.py 17`. Für das Ende: `sign.py` (Umrisse aus Gabarito und `logo.svg`) → `mk2.py` (baut aus `haus.py` die Fassung mit Abend, Laternen und Dachschild) → `run2.sh`. Dann `plates.py K N 133` (fallender Putz als eigene Ebene) → `finish.py outk 1 408 OUT.mp4`.
+`haus.py` heißt im Arbeitsordner `haus_v1.py`.
 Die Fassade ist ein Netz in Streifen; nur der Streifen unter der Rolle wird je Bild umgeschaltet (alt → neu), der Übergang liegt verdeckt unter der Rolle. Hand und Ärmel stammen aus `../wand/film3d/hand.py`.
 
 ## Tonquellen (alle CC0)

@@ -9,6 +9,8 @@ def grade(im,f):
     x=cur[(x*1023).astype(np.int32)];l=x.mean(2,keepdims=True);x=l+(x-l)*(1.02+.20*w)
     hi=np.clip((l-.40)/.5,0,1);x*=1+w*(hi*np.array([-.055,.004,.045],np.float32)+(1-hi)*np.array([.035,.006,-.030],np.float32))
     s=cv2.resize(x,(W//4,H//4),interpolation=cv2.INTER_AREA);h=cv2.GaussianBlur(np.clip(s-.74,0,1),(0,0),13*k0);x=x+cv2.resize(h,(W,H))*np.array([.14,.30,.55],np.float32)*(.35+.65*w)
+    nw=sm(9.8,12.,f/24)
+    if nw>0:h=cv2.GaussianBlur(np.clip(s-.62,0,1)**1.2,(0,0),34*k0);x=x+cv2.resize(h,(W,H))*np.array([.20,.46,.80],np.float32)*nw*1.1
     q=np.roll(GR[f%7],(int(f*137%H),int(f*91%W)),(0,1));x=x*VG+q*(.0125*(1.15-l));return (np.clip(x,0,1)*255+.5).astype(np.uint8)
 rd=lambda f:cv2.imread(f"{src}/{f:04d}.png")
 if len(sys.argv)>5:cv2.imwrite(O,np.hstack([cv2.resize(grade(rd(int(f)),int(f)),(540,960),interpolation=cv2.INTER_AREA) for f in sys.argv[5].split(",")]));sys.exit()
