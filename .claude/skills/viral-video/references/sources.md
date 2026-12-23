@@ -46,6 +46,9 @@
   premiumbeat.com 9 essential cuts; izotope.com Mixing Audio for Video part 4. DaVinci Resolve 20 Colorist Guide (Blackmagic PDF): only the skin tone,
   node order and look chapters. Refused automated access, not read: frame.io, editshare, pro-tools-expert, pixflow.
 
+- Motion round 3 (2026-12-23), read: Blender manual pages Fields, Instances and Principled BSDF; Remotion docs on three, transparent videos;
+  schoolofmotion.com tiny typography decisions; linearity.io kinetic typography (most of it). Material 3 motion page gave no text without a browser.
+
 ## Where they disagree
 - **Hook vs. emotion**: Kallaway calls the hook 80 % of the result; the NP Digital chart ranks it below engagement, novelty and
   relatability. Treat the hook as the entry ticket, the content as the reason to share.

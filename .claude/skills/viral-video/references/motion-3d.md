@@ -31,6 +31,27 @@ Remotion `spring()`: defaults mass 1, damping 10, stiffness 100 bounce visibly. 
 `durationInFrames` stretches it to a beat; `delay` staggers. Three.js scenes go in `<ThreeCanvas>`, driven by
 `useCurrentFrame()`; use `<Sequence layout="none">` inside it.
 
+## Type in motion
+- Decide the one thing to read first. Squint: if it is not clear, fix the still before animating. Hierarchy from size, weight, colour,
+  place **or** motion, not all five.
+- One type family. Break lines by meaning and read them aloud. Crowded? Move other things or cut words before shrinking the type.
+- Animate whole lines or words for a serious brand; letters only for playful or rhythmic text. One property at a time.
+- Enter on the beat or the spoken word. If a phone viewer cannot read it at normal speed, hold it longer or say less.
+
+## Geometry Nodes
+- Model one part, **instance** it, and drive all copies with one formula from scene time and a per-point `delay`. That gives a clean
+  build-up without a single key frame per part, and little memory. Example: `immocare-reels/blender/altbau_build.py` (Berlin house).
+- A field is recalculated at every node it reaches. Store a value first (Capture / Store Named Attribute) if the geometry changes after it.
+- Every instance looks the same unless a stored attribute varies it: read it in the shader with an Attribute node set to *Instancer*
+  (used there for windows that light up one after the other).
+- Realize instances only when each copy must be edited.
+- Looks like a toy when: corners have open seams, lit windows are one flat colour (add curtain folds), or the sky fill is too strong.
+
+## 3D into Remotion
+- Transparent export: ProRes 4444 with `yuva444p10le` for editors, VP9 WebM with `yuva420p` for browsers. Render WebM in one pass, alpha can flicker
+  between chunks. Use `<Video>` from `@remotion/media`, no `transparent` prop needed; `<OffthreadVideo>` needs it.
+- `useVideoTexture()` is deprecated. For local Three.js renders set the OpenGL renderer to `angle`.
+
 ## Light (Blender)
 - World strength 0, so only your lights count.
 - **Key** about 45 deg to the side, strongest. **Fill** opposite, larger and weaker, keeps some shadow.
@@ -58,7 +79,7 @@ Remotion `spring()`: defaults mass 1, damping 10, stiffness 100 bounce visibly. 
 
 ## Running it here
 `pip install bpy` works without a Blender install; the wheel must match the Python version (5.3.1 needs Python 3.13, 430 MB).
-Template: `immocare-reels/blender/house_pop.py OUT [--frames 1,16,48] [--width 540] [--alpha]`.
+Templates: `altbau_build.py` (better, same options) and `immocare-reels/blender/house_pop.py OUT [--frames 1,16,48] [--width 540] [--alpha]`.
 - Always check stills first, then render the clip in the background. CPU only, so keep 3D inserts to 1-2 s.
 - `--alpha` gives transparent PNGs to composite in Remotion or ffmpeg.
 - Origin at the bottom centre lets objects grow from the floor.
