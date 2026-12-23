@@ -19,6 +19,7 @@ Written by the supervisor review (now Tue + Fri, 19:41 Berlin). The employee run
 - Three applications queued. Forms on JOIN are never filled in for the owner: applying opens an account, and its terms forbid opening one for someone else. If the company publishes its own address, apply there and ask whether that is enough.
 - Client quotes are live (home DE+EN, webagentur-berlin, website-fuer-handwerker, both reference pages). Ali Erkan and Vahid Naseri approved exactly these texts; never change a word without a new approval. No note below them (owner, 2026-12-23). See `drafts/kundenstimmen.md`.
 - Second search round, no new request that fits: 32 community forums (9 do not answer), Mastodon, Bluesky, RemoteOK, We Work Remotely, Remotive, Blume, charity tenders. ILRI website tender (due 15 Jan) needs Drupal and three years of audited accounts; IFST closed in August. ActiveLink blocks AI crawlers in robots.txt: do not read it automatically.
+- The first try to send the three applications failed: the mailer refuses links outside dop-agency.com (on purpose). Link the reference pages instead. A database check (`dop_inbox_mail_guard`) now refuses such a text when it is written.
 - Checked, nothing usable: Hacker News December thread, freelancermap (login needed), US website tenders (local firms only or behind a paid aggregator).
 
 ### 2026-12-22 night (owner: which automations help sales; study of 108 agencies)
