@@ -79,6 +79,17 @@ Remotion `spring()`: defaults mass 1, damping 10, stiffness 100 bounce visibly. 
 - **Sound**: recordings, not synthesis, for breath, wood and ice. Slowing a recording to .4-.6 makes it bigger. Frozen lakes "twang":
   high tones arrive before low ones. Drop to near silence just before the key moment.
 
+## A building in close-up and in full (own film "Dieses Haus wollte keiner", 2026-12; code in `immocare-reels/vana/haus/film3d`)
+- **Content rule**: a VANA film shows VANA's work on a building (buy, renovate, create value). A touching family story without it was rejected.
+- **One model, two scales**: build the facade as height and colour maps (7 px/mm at 1:40) from real scanned plaster and brick. The same wall
+  then holds a 15 cm close-up and the full house, so the pull-back needs no cut.
+- **Before/after in one take**: one mesh with old and new heights; switch the vertices at a moving line that a real object (roller) covers.
+  Split the mesh into strips and update only the strip under the line. That cut render overhead by more than half.
+- **Lit windows by day look white**: keep walls and curtains deep orange, dim the sun, let the shadow of the opposite roofs climb the lower floors.
+- **Surprise order**: blind wall, first window with a waving person, half old and half new house, whole house. Wide shots at f/22, or it looks like a toy.
+- **Heavy trees**: keep 10 % of the leaves at 2.3 times the size.
+- **Sound**: one note per window from the same timing list as the picture. `loudnorm` in dynamic mode flattened the build-up; use fixed gain plus limiter.
+
 ## Running it here
 `pip install bpy` works without a Blender install; the wheel must match the Python version (5.3.1 needs Python 3.13, 430 MB).
 Templates: `altbau_build.py` (better, same options) and `immocare-reels/blender/house_pop.py OUT [--frames 1,16,48] [--width 540] [--alpha]`.
