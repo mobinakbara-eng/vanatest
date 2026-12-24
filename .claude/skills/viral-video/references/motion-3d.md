@@ -98,6 +98,17 @@ Remotion `spring()`: defaults mass 1, damping 10, stiffness 100 bounce visibly. 
 - **Memory (15 GB, 4 cores)**: four Blender processes, never a fifth beside them; it was killed. Frames as PNG, so an aborted run resumes.
 - **Render time**: about 130 s per frame and process at 720x1280, so 180 frames take about 1.6 h. Background jobs stop after 2 h.
 
+### Destruction in slow motion (film "Alle wollten es abreißen")
+- **Break a wall**: variable Voronoi cells (5 mm at the hit, 30 mm far away), jagged by noise, extruded with plaster in front and brick behind.
+  Two clocks: film time and debris time. Every piece has a loosening time in debris time, so speed ramps need no simulation.
+- **Keep the view free**: draw each launch speed again until the path misses the lens and the line to the lit window. Long planks need a bigger radius.
+- **Dust**: a real volume in post beats sprites. Puffs into a voxel grid with noise, light marched through the grid, then marched to the Cycles
+  depth. 1 s per frame with numba. Shadows inside the cloud make it look real; too much density only looks like fog. Soften the edge at fast pieces.
+- **Speed on the first frame**: the ball sweeps past the lens and pulls ahead, camera tilted and diving from above. A long lens that widens on the
+  approach cancels the growth of the house and feels slow. Check the readable text in the first frame: keep ball and chain beside it.
+- **Hit**: one third of a second in real time, then almost still. Sound sinks like a stopped tape, then only a heartbeat.
+- **Memory**: 3.4 million triangles of debris cost 3.7 to 4.5 GB per process, so two processes for the collapse. Drop the pieces in stages where they are not seen.
+
 ## Running it here
 `pip install bpy` works without a Blender install; the wheel must match the Python version (5.3.1 needs Python 3.13, 430 MB).
 Templates: `altbau_build.py` (better, same options) and `immocare-reels/blender/house_pop.py OUT [--frames 1,16,48] [--width 540] [--alpha]`.
