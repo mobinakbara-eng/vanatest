@@ -29,6 +29,6 @@ Der Text erzählt eine Figur, keine Zahl und kein Versprechen. Kein Preis, keine
 | `kugel_part.py`, `mkb.py` | neue Szenenteile; `mkb.py` setzt sie mit Teilen aus `../haus/film3d/haus_v2.py` zu `kugel.py` zusammen |
 | `staub.py` | Staub als echtes Volumen, mit Tiefe und Licht über die Bilder gelegt |
 | `finish.py` | Staub, Farbe, Korn, Ton |
-| `run_any.sh` | rendert fehlende Bilder, auf mehrere Prozesse verteilt |
+| `run_any.sh`, `final.sh` | rendern fehlende Bilder, auf mehrere Prozesse verteilt (Einsturz nur mit zwei, sonst reicht der Speicher nicht) |
 | `snd_part.py`, `mksnd.py` | Ton; Aufnahmen CC0 (Red Library, SSE Library auf archive.org), Rest synthetisch |
 | `sign.py`, `people3.py`, `props.py`, `get.py` | Dachschild, Frau am Fenster, Requisiten |
