@@ -72,7 +72,7 @@ if "loose" not in E("X",""):
     for i in range(9):
         k=int(rs.integers(3,6));a=np.sort(rs.uniform(0,6.28,k));r_=rs.uniform(.0012,.0052);V=np.array([(r_*math.cos(b)*rs.uniform(.5,1),0,r_*math.sin(b)*rs.uniform(.5,1.3)) for b in a]);me=bpy.data.meshes.new("gls");me.from_pydata([(x,-.00008,z) for x,_,z in V]+[(x,.00008,z) for x,_,z in V],[],[tuple(range(k)),tuple(range(2*k-1,k-1,-1))]+[(j,(j+1)%k,k+(j+1)%k,k+j) for j in range(k)]);me.materials.append(Mgl);GLS.append(me)
     NCR=int(E("NCR","900"))
-    for L_,n,sp,rad,spn in((BRK,64,1.45,.0035,7.),(CRU,NCR,2.0,.0010,16.),(PLK,34,1.7,.009,8.),(GLS,150,2.0,.004,12.)):
+    for L_,n,sp,rad,spn in((BRK,64,1.45,.0035,7.),(CRU,NCR,2.0,.0010,16.),(PLK,30,1.7,.017,8.),(GLS,150,2.0,.004,12.)):
         for i in range(n):
             if L_ is GLS and i%3==0:c0=np.array([-.0417+rs.uniform(-.013,.013),-.006,rs.uniform(.320,.370)]);tc=.012+.01*rs.random();s_=.95                    # from the lamp-lit window
             elif L_ in(GLS,PLK):c0=np.array([.0417+rs.uniform(-.015,.015),-.007,rs.uniform(.318,.372)]);tc=.004*rs.random();s_=1.
@@ -233,11 +233,14 @@ def savez(fn):                                                                  
     os.remove(tm);z=np.clip(np.array(z,np.float32),0,60);z=z[:z.shape[0]//2*2,:z.shape[1]//2*2];z=np.median(np.stack([z[0::2,0::2],z[1::2,0::2],z[0::2,1::2],z[1::2,1::2]]),0);np.save(fn,z.astype(np.float16))
 nz_=ZT.nz_;cam=lambda t:(lambda r:(Vector(r[0]),Vector(r[1]),r[2],r[3]))(ZT.cam(t))
 cd=bpy.data.cameras.new("cam");C=bpy.data.objects.new("cam",cd);col.objects.link(C);s.camera=C;cd.clip_start=.008;cd.lens=45;cd.sensor_width=36;C.rotation_mode='QUATERNION';cd.dof.use_dof=True;QL=[None]
+BLT=bpy.data.lights.new('balllamp','SPOT');BLT.color=(1.,.72,.42);BLT.spot_size=.62;BLT.spot_blend=.8;BLT.shadow_soft_size=.012;BLT.energy=0;_o=bpy.data.objects.new('balllamp',BLT);col.objects.link(_o);_o.location=(.02,-.47,.30);_o.rotation_euler=(Vector((.168,-.262,.03))-Vector((.02,-.47,.30))).to_track_quat('-Z','Y').to_euler()
 def key(f):
     t0=f/FPS;mb=s.render.use_motion_blur;P=[];[o.animation_data_clear() for o in[C,BR]+[b[0] for b in BAL]+[a[0] for a in AWN]+[a[0] for a in WND]];cd.animation_data_clear()
     for k in(-.5,0,.5):
         t=t0+k/FPS;p,tg,l,ro=cam(t);q=(tg-p).to_track_quat('-Z','Y')@Quaternion((0,0,1),math.radians(ro));q=q if not P or q.dot(P[0])>0 else -q;P.append(q);fr=f+k;C.location=p;C.rotation_quaternion=q;C.keyframe_insert("location",frame=fr);C.keyframe_insert("rotation_quaternion",frame=fr)
-        b,a=ball(t);BR.location=b;BR.rotation_euler=(-a,.03*math.sin(t*1.7),.5*math.sin(t*.55)+.4);BR.keyframe_insert("location",frame=fr);BR.keyframe_insert("rotation_euler",frame=fr)
+        b,a=ball(t);BR.location=b;BR.rotation_euler=(-a,.03*math.sin(t*1.7),.5*math.sin(t*.55)+.4)
+        if t0>9.2:BR.location=(.168,-.262,.0290);BR.rotation_euler=(.52,.34,.85)                   # the ball has given up, it lies in the street
+        BR.keyframe_insert("location",frame=fr);BR.keyframe_insert("rotation_euler",frame=fr)
         for e,tb_,_p in BAL:v=bscale(t,tb_);e.scale=(.6+.4*min(1,v),v,.75+.25*min(1,v));e.keyframe_insert("scale",frame=fr)
         for o,ta in AWN:v=bscale(t,ta);o.scale=(1,v,.3+.7*v);o.keyframe_insert("scale",frame=fr)
     cd.lens=cam(t0)[2]
@@ -250,12 +253,13 @@ def key(f):
         e.scale=(1/40,)*3
         for o in e.children:o.hide_render=t0<8.6
     far=t0>9.2
-    for o in LK+list(BR.children):o.hide_render=far
+    for o in LK:o.hide_render=far
     for o in WIR:o.hide_render=t0>3.2
     for e in BAR:
         for o in e.children:o.hide_render=t0>8.4
     for o in OW:o.hide_render=t0>=TI
     flykeys(t0,f,mb);windkeys(t0,f,mb);gran(t0);skey(t0-DT,f);light(t0)
+    BLT.energy=float(E('BLE','4.'))*ZT.night(t0)
     for l,e in HLT:q=t0-TL;l.energy=e*(0 if q<0 else .5 if q<.05 else .1 if q<.12 else 1.)
     s.view_settings.exposure=float(E('EXP','0'))+float(E('EX0','.62'))*(1-gold(t0))+float(E('NX','.45'))*ZT.night(t0);[setattr(x.outputs[0],"default_value",t0) for x in TT];[setattr(x.outputs[0],"default_value",tau(t0)) for x in TAU]
     p,tg,l,_=cam(t0);near=sm((t0-3.5)/.5)*(1-sm((t0-6.4)/.8));cd.dof.use_dof=t0>3.45 and "dof" not in E("X","");cd.dof.focus_distance=(p-tg).length-.004;cd.dof.aperture_fstop=16+16*(1-near)

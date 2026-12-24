@@ -14,7 +14,7 @@ Eine Einstellung ohne Schnitt, vollständig in 3D gebaut (keine KI-Videos, keine
 | 3,4–6,3 s | Einschlag, dann fast Stillstand: Kamera gleitet zwischen Ziegeln, Glas und Putz hindurch zum erleuchteten Fenster | | Knall, dann Stille und Herzschlag |
 | 6,3–8,3 s | Die Zeit läuft wieder: Die alte Hülle stürzt ab, aus dem Staub tritt das sanierte Haus hervor | | Lawine aus Stein |
 | 8,3–10,3 s | Goldenes Licht. Die Frau öffnet das Fenster, bläst den Staub vom Sims und winkt | | warmer Akkord, Vögel |
-| 10,3–14 s | Es wird Nacht, auf dem Dach leuchtet es auf | **Wir nicht.** | Neon |
+| 10,3–14 s | Es wird Nacht, auf dem Dach leuchtet es auf; die Abrissbirne liegt still auf der Straße | **Wir nicht.** | Neon |
 | 14–17,7 s | Schild wechselt zum Logo | **VANA** / **Kaufen. Sanieren. Wert schaffen.** | Schlussakkord |
 
 Der Text erzählt eine Figur, keine Zahl und kein Versprechen. Kein Preis, keine Rendite.
@@ -29,5 +29,6 @@ Der Text erzählt eine Figur, keine Zahl und kein Versprechen. Kein Preis, keine
 | `kugel_part.py`, `mkb.py` | neue Szenenteile; `mkb.py` setzt sie mit Teilen aus `../haus/film3d/haus_v2.py` zu `kugel.py` zusammen |
 | `staub.py` | Staub als echtes Volumen, mit Tiefe und Licht über die Bilder gelegt |
 | `finish.py` | Staub, Farbe, Korn, Ton |
+| `run_any.sh` | rendert fehlende Bilder, auf mehrere Prozesse verteilt |
 | `snd_part.py`, `mksnd.py` | Ton; Aufnahmen CC0 (Red Library, SSE Library auf archive.org), Rest synthetisch |
 | `sign.py`, `people3.py`, `props.py`, `get.py` | Dachschild, Frau am Fenster, Requisiten |
