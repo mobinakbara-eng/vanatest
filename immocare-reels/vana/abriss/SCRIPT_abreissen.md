@@ -32,3 +32,7 @@ Der Text erzählt eine Figur, keine Zahl und kein Versprechen. Kein Preis, keine
 | `run_any.sh`, `final.sh` | rendern fehlende Bilder, auf mehrere Prozesse verteilt (Einsturz nur mit zwei, sonst reicht der Speicher nicht) |
 | `snd_part.py`, `mksnd.py` | Ton; Aufnahmen CC0 (Red Library, SSE Library auf archive.org), Rest synthetisch |
 | `sign.py`, `people3.py`, `props.py`, `get.py` | Dachschild, Frau am Fenster, Requisiten |
+
+## Endfassung (24.12.2026)
+17,75 s, 426 Bilder, 1080×1920, 24 fps, gerendert in 720×1280 und hochskaliert, Ton −15 LUFS, Spitze −1,6 dB, rund 41 MB.
+Renderzeit etwa 5 Stunden: 77–100 s je Bild und Prozess für Fenster und Nacht, etwa 116 s für Flug und Einsturz.
