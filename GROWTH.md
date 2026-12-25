@@ -11,6 +11,20 @@ The daily worker reads this file first. It takes the next open task it can do al
 
 Written by the supervisor review (now Tue + Fri, 19:41 Berlin). The employee runs at 09:23 and 15:23 Berlin (twice a day since 2026-12-12; owner wants LOW usage cost: work focused, read only what you need, no long research). Do these orders before the backlog, in order. When an order is done, tick it and write the result in the log.
 
+### 2026-12-25 supervisor (Fri evening)
+
+Status: 158 companies contacted by cold mail (113 since 22 Dec), 0 interested replies, 1 polite no, 4 bounces (2.5 %; over the last three days above 3 %, so the brake is on: US 19, GB 4, IE 2 a day). 27 leads ready, fit 70 to 82; five read again, all specific and correct. Kleinanzeigen: 14 messages since 21 Dec, 2 conversations open. 5 applications to agencies and jobs since the last review, no real answer yet (holidays).
+**The goal "first real enquiries by 2026-12-25" is only half reached:** two people talk to us, nobody has ordered.
+
+- Volume stays at 50 a day (`dop_ramp`); the steps to 65 and 80 are cancelled. 149 vacation-rental managers without one human reply is above our own test size of 135.
+- Main suspect is still delivery: mails leave through Gmail send-as, there is no Google DKIM key for dop-agency.com, so they probably fail DMARC alignment. A mailbox on our own domain costs money: owner decides.
+
+Orders (small steps, one per run, at most 20 tool calls, no subagents):
+
+1. [ ] Agency partners first: 10 new leads in `agency_partner` with `company_reg` for GB/IE and one real detail from their site. Accept: every address stands on their current contact page.
+2. [ ] Vacation rental: store only leads with fit_score 74 or higher. Accept: no new row below that.
+3. [ ] After 4 January: read every reply to the December applications and write in this file which kind of request answered. Accept: one short table.
+
 ### 2026-12-25 (Kleinanzeigen: open ad was missed)
 
 - An open, fitting ad (Berlin, scored 68) was skipped on 2026-12-22 with `modal_not_visible`. Cause: Kleinanzeigen shows one of two message windows, the new dialog (`[role=dialog]`) or the older form (`#viewad-contact-modal-form`). The bot knew only the new one. It now finds both; tested on one ad of each kind without sending.
