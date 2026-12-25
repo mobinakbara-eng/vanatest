@@ -11,6 +11,12 @@ The daily worker reads this file first. It takes the next open task it can do al
 
 Written by the supervisor review (now Tue + Fri, 19:41 Berlin). The employee runs at 09:23 and 15:23 Berlin (twice a day since 2026-12-12; owner wants LOW usage cost: work focused, read only what you need, no long research). Do these orders before the backlog, in order. When an order is done, tick it and write the result in the log.
 
+### 2026-12-25 (Kleinanzeigen: open ad was missed)
+
+- An open, fitting ad (Berlin, scored 68) was skipped on 2026-12-22 with `modal_not_visible`. Cause: Kleinanzeigen shows one of two message windows, the new dialog (`[role=dialog]`) or the older form (`#viewad-contact-modal-form`). The bot knew only the new one. It now finds both; tested on one ad of each kind without sending.
+- The other seven good ads that had been skipped were opened again: all really deleted, nothing else was lost.
+- Technical trouble on an open ad is now tried up to three times. After that the row says so: `summary` starts with `Technik:`. **Supervisor, every review:** `select id,title,summary from dop_projects where platform='kleinanzeigen.de' and summary like 'Technik:%'`; a hit means a fault in the bot, not a dead ad: fix it, restore the summary and set the row back to `new`.
+
 ### 2026-12-23 (owner: go on, find new customers)
 
 - Numbers so far: 0 human replies to cold mail; the real answers came from published requests. So the search went to places where people ask for help themselves.
