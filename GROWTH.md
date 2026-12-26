@@ -11,6 +11,11 @@ The daily worker reads this file first. It takes the next open task it can do al
 
 Written by the supervisor review (now Tue + Fri, 19:41 Berlin). The employee runs at 09:23 and 15:23 Berlin (twice a day since 2026-12-12; owner wants LOW usage cost: work focused, read only what you need, no long research). Do these orders before the backlog, in order. When an order is done, tick it and write the result in the log.
 
+### 2026-12-26 (owner: keep looking for projects)
+- Two AI agencies that invite freelancers on their own career page, both for n8n work: Netzhandwerker (their form, receipt confirmed) and Prozessmeister Hamburg (e-mail). Career pages of small AI agencies are a good source: remote, on invoice, no CV needed.
+- Checked and dropped: Friends of the Saint Paul Public Library (only firms in Minnesota), Lund Vermont (three client references with phone, clinical data, due 4 January), Halian n8n project (over since September), machdudas n8n job (closed), n8n Community "junior automation engineer" (full since 25 December).
+- Open lead: a US foundation merges two websites, budget 25,000 USD, proposals by e-mail until 8 January. Only a paid aggregator names it; the original page was not found in two searches.
+
 ### 2026-12-25 supervisor (Fri evening)
 
 Status: 158 companies contacted by cold mail (113 since 22 Dec), 0 interested replies, 1 polite no, 4 bounces (2.5 %; over the last three days above 3 %, so the brake is on: US 19, GB 4, IE 2 a day). 27 leads ready, fit 70 to 82; five read again, all specific and correct. Kleinanzeigen: 14 messages since 21 Dec, 2 conversations open. 5 applications to agencies and jobs since the last review, no real answer yet (holidays).
