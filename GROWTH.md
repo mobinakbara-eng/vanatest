@@ -11,6 +11,10 @@ The daily worker reads this file first. It takes the next open task it can do al
 
 Written by the supervisor review (now Tue + Fri, 19:41 Berlin). The employee runs at 09:23 and 15:23 Berlin (twice a day since 2026-12-12; owner wants LOW usage cost: work focused, read only what you need, no long research). Do these orders before the backlog, in order. When an order is done, tick it and write the result in the log.
 
+### 2026-12-26 (owner: 50 more applications)
+
+- 2026-12-26 (owner: "send 50 more"): 7 more individual applications queued to agencies that invite freelancers on their own page (6 DE, 1 AT; best fit: an AI/n8n automation role). About 380 agency sites scanned in total, 1-2 % invite freelancers, so 50 honest ones do not exist in one day. No cold mail or mass text used to fill the number. Next: check replies from 4 January, then scan new domains only in small batches.
+
 ### 2026-12-26 (owner: keep looking for projects)
 - Two AI agencies that invite freelancers on their own career page, both for n8n work: Netzhandwerker (their form, receipt confirmed) and Prozessmeister Hamburg (e-mail). Career pages of small AI agencies are a good source: remote, on invoice, no CV needed.
 - Checked and dropped: Friends of the Saint Paul Public Library (only firms in Minnesota), Lund Vermont (three client references with phone, clinical data, due 4 January), Halian n8n project (over since September), machdudas n8n job (closed), n8n Community "junior automation engineer" (full since 25 December).
