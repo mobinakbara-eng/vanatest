@@ -11,6 +11,21 @@ The daily worker reads this file first. It takes the next open task it can do al
 
 Written by the supervisor review (now Tue + Fri, 19:41 Berlin). The employee runs at 09:23 and 15:23 Berlin (twice a day since 2026-12-12; owner wants LOW usage cost: work focused, read only what you need, no long research). Do these orders before the backlog, in order. When an order is done, tick it and write the result in the log.
 
+### 2026-12-29 supervisor (Tue evening)
+
+Status: 162 companies contacted by cold mail (4 new since 25 Dec, brake and holidays), 0 interested replies, 1 polite no, 1 "stop", 4 bounces (2.5 %, brake off again). 54 leads ready, fit 70 to 82; the ones read again are specific and correct. Since the last review: 9 applications to agencies (1 answer: a friendly no, wants to come back to us), 1 proposal for a public tender, 7 Kleinanzeigen messages since 27 Dec. Kleinanzeigen conversations: one client asked for references again and was answered; no order yet. 4 reminders sent so far, one of them was followed by an answer within 16 minutes.
+Site: 646 page views in 4 days, but only 1 came from Google; many of the rest are probably bots, so do not read them as interest.
+**The goal "first real enquiries by 2026-12-25" was reached only in part:** people talk to us on published requests, nobody has ordered.
+
+- Lesson: we told a client to search for the names of our reference sites, and a web search finds neither. The hint now stands in `dop_references.note`; three lessons are in `dop_learnings`.
+- Volume stays at 50 a day at most (`dop_ramp`). DKIM for dop-agency.com is still missing: SPF names Google, DMARC is `p=none`, there is no `google._domainkey`. Mails sent through Gmail "send as" keep gmail.com as envelope sender and signature, so DMARC alignment fails ([one guide says the same](https://agentpedia.codes/blog/free-custom-domain-email-cloudflare-brevo-gmail)). A mailbox on our own domain is the owner's decision.
+
+Orders (small steps, at most 20 tool calls, no subagents; the 25 Dec orders stay valid):
+
+1. [ ] After 4 January: one table of the December applications (source, sent, answered, what they said). Accept: every row checked in `dop_inbox` or Gmail.
+2. [ ] Agency partners before vacation rentals; vacation rental only with fit_score 74 or higher. Accept: no new row below that.
+3. [ ] Before any new application, check `dop_projects` and `dop_inbox` for an earlier mail to the same address (one tender office was asked the same question twice). Accept: no address written to twice without an answer.
+
 ### 2026-12-26 (owner: 50 more applications)
 
 - 2026-12-26 (owner: "send 50 more"): 7 more individual applications queued to agencies that invite freelancers on their own page (6 DE, 1 AT; best fit: an AI/n8n automation role). About 380 agency sites scanned in total, 1-2 % invite freelancers, so 50 honest ones do not exist in one day. No cold mail or mass text used to fill the number. Next: check replies from 4 January, then scan new domains only in small batches.
