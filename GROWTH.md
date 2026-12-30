@@ -427,3 +427,8 @@ curl -s -X PUT -H "Authorization: Bearer proxy-injected" \
 - 2026-12-11 (supervisor, late): 3 parallel sessions wrote website-fuer-handwerker, n8n-agentur-berlin, ki-chatbot; footer links added; QA ok; deployed.
 - 2026-12-11 (supervisor): Competitor research. Five orders written. Employee now runs twice a day. Supervisor review daily at 19:41.
 - 2026-12-11: Plan created. Done: technical SEO, five landing pages, OG image, JSON-LD, sitemap, 404. Next: website-fuer-handwerker, the first lead radar, the user's Search Console and Business Profile.
+
+### 2026-12-31 project search (night round)
+- Read in the original: Lowestoft Town Hall (dropped: UK insurer with 5m cover, UK hosting, meetings in person), Choose Clean Water audit (dropped: needs nonprofit audits and Squarespace experience), Fayetteville WV and a Massachusetts nonprofit (questions queued by e-mail, no price).
+- The Portland chamber call is gone from its own site (404). Aggregators keep dead calls: always open the original first.
+- Lesson: public tenders mostly fail on insurance, references or location. Fresh small German requests on freebeen fit better, but need the owner's account.
