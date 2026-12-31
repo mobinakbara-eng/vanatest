@@ -432,3 +432,12 @@ curl -s -X PUT -H "Authorization: Bearer proxy-injected" \
 - Read in the original: Lowestoft Town Hall (dropped: UK insurer with 5m cover, UK hosting, meetings in person), Choose Clean Water audit (dropped: needs nonprofit audits and Squarespace experience), Fayetteville WV and a Massachusetts nonprofit (questions queued by e-mail, no price).
 - The Portland chamber call is gone from its own site (404). Aggregators keep dead calls: always open the original first.
 - Lesson: public tenders mostly fail on insurance, references or location. Fresh small German requests on freebeen fit better, but need the owner's account.
+
+## 2026-12-31 New strategy (four research reports, replaces the channel order above)
+
+- Recount: 189 cold mails, 0 interested, 7 bounces; 25 answers to published requests, 2 conversations; 12 agency applications, 1 friendly no. Referrals never tried.
+- Main niche (60-day test): small Berlin law firms with foreign-language clients. Backup: renovation firms. Offer: multilingual, cookie-free website, fixed written price.
+- Channel order: 1 introductions, 2 published requests with a strict fit filter, 3 individual paper letters, 4 local partners. No cold e-mail, DM or cold call in Germany.
+- Answer rule: answer the person's own question first, then ask one. Never write "genau das machen wir" when no matching reference exists. No WordPress, Shopify or PHP jobs without a real reference.
+- Checks: 1 February (fewer than 3 law-firm conversations: move to renovation); 1 March (10 conversations without a deposit: change offer or price).
+- Waiting for the owner: whether cold mail to rental managers stops, letter budget, phone number for the site.
