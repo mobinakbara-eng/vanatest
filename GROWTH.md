@@ -441,3 +441,9 @@ curl -s -X PUT -H "Authorization: Bearer proxy-injected" \
 - Answer rule: answer the person's own question first, then ask one. Never write "genau das machen wir" when no matching reference exists. No WordPress, Shopify or PHP jobs without a real reference.
 - Checks: 1 February (fewer than 3 law-firm conversations: move to renovation); 1 March (10 conversations without a deposit: change offer or price).
 - Waiting for the owner: whether cold mail to rental managers stops, letter budget, phone number for the site.
+
+## 2026-12-31 E-mail sending is OFF (owner decision)
+
+- The owner stopped all DOP e-mail: the shared mailbox must not be put at risk. Off: n8n Daily Run, Antworten, Formular-Eingang; planners A, B, C; database trigger `dop_mail_lock` parks every mail row as `owner`.
+- Do not switch any of it on again without the owner's word. Any later mail needs a separate mailbox first.
+- Still on: Kleinanzeigen bot, planners K and D, community and freelancer readers. The website form still stores requests, but sends no confirmation.
