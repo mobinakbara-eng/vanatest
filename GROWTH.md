@@ -11,6 +11,12 @@ The daily worker reads this file first. It takes the next open task it can do al
 
 Written by the supervisor review (now Tue + Fri, 19:41 Berlin). The employee runs at 09:23 and 15:23 Berlin (twice a day since 2026-12-12; owner wants LOW usage cost: work focused, read only what you need, no long research). Do these orders before the backlog, in order. When an order is done, tick it and write the result in the log.
 
+### 2027-01-01 supervisor (Fri evening)
+
+- All e-mail sending is still off (owner decision of 31 December); nothing left the mailbox since the stop. 29 cold mails had gone out between the last review and the stop, no interested reply.
+- Kleinanzeigen bot runs and is logged in; 2 new answers sent, no reply yet. No new website form requests.
+- The team's packages (site, replies, finder, referrals, control) are built but not installed: waiting for the owner's yes. The review task no longer covers e-mail outreach.
+
 ### 2026-12-29 supervisor (Tue evening)
 
 Status: 162 companies contacted by cold mail (4 new since 25 Dec, brake and holidays), 0 interested replies, 1 polite no, 1 "stop", 4 bounces (2.5 %, brake off again). 54 leads ready, fit 70 to 82; the ones read again are specific and correct. Since the last review: 9 applications to agencies (1 answer: a friendly no, wants to come back to us), 1 proposal for a public tender, 7 Kleinanzeigen messages since 27 Dec. Kleinanzeigen conversations: one client asked for references again and was answered; no order yet. 4 reminders sent so far, one of them was followed by an answer within 16 minutes.
