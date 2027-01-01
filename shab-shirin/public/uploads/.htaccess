@@ -1,0 +1,10 @@
+# فقط عکس‌های WebP که خود سایت ساخته است؛ هیچ کدی اینجا اجرا نمی‌شود
+Options -Indexes -ExecCGI
+SetHandler default-handler
+Require all denied
+<FilesMatch "^[0-9a-f]{24}-(1200|480)\.webp$">
+Require all granted
+</FilesMatch>
+<IfModule mod_php.c>
+php_flag engine off
+</IfModule>

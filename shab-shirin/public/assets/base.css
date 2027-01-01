@@ -1,0 +1,28 @@
+@font-face{font-family:Messiri;src:url(fonts/el-messiri-arabic.woff2) format("woff2");font-weight:400 700;font-display:swap;unicode-range:U+0600-06FF,U+0750-077F,U+200C-200E,U+FB50-FDFF,U+FE70-FEFC}
+@font-face{font-family:Messiri;src:url(fonts/el-messiri-latin.woff2) format("woff2");font-weight:400 700;font-display:swap;unicode-range:U+20-7E,U+AB,U+BB,U+B7}
+@font-face{font-family:Estedad;src:url(fonts/estedad-arabic.woff2) format("woff2");font-weight:100 900;font-display:swap;unicode-range:U+0600-06FF,U+0750-077F,U+200C-200E,U+FB50-FDFF,U+FE70-FEFC}
+@font-face{font-family:Estedad;src:url(fonts/estedad-latin.woff2) format("woff2");font-weight:100 900;font-display:swap;unicode-range:U+20-7E,U+AB,U+BB,U+B7}
+/* نور روز، آب‌نبات و ابریشم: سفید، صورتی شکری، زردآلو، پسته. هیچ سطح تیره‌ای نیست. */
+:root{
+  --white:#fff;--sugar:#ffe3e8;--rose:#ffc2ce;--apricot:#ffe0c2;--pistachio:#e3efcf;
+  --ink:#5a1436;--soft:#85506a;--line:#f0d3da;
+  --accent:#c81e58;--accent-deep:#a31245;--ok:#3f6b22;--warn:#9a4a00;
+  --display:Messiri,Estedad,Tahoma,sans-serif;--text:Estedad,Tahoma,sans-serif;
+  --r:14px;--ease:cubic-bezier(.2,.7,.2,1);--gutter:max(5vw,16px)
+}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--white);color:var(--ink);font:400 16px/1.85 var(--text);overflow-x:clip;color-scheme:only light}
+h1,h2,h3{font-family:var(--display);font-weight:500;line-height:1.35;margin:0;text-wrap:balance}
+p{margin:0;text-wrap:pretty}img{display:block;max-width:100%}a{color:inherit}
+button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}
+[hidden]{display:none!important}
+:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:52px;padding:4px 28px;border:0;border-radius:99px;background:var(--accent);color:#fff;font-weight:600;text-decoration:none;transition:background .2s,transform .3s var(--ease)}
+.btn:hover{background:var(--accent-deep)}.btn:active{transform:scale(.98)}
+.btn.soft{background:var(--sugar);color:var(--ink)}.btn.soft:hover{background:var(--rose)}
+.btn:disabled{opacity:.55;cursor:not-allowed}
+.field{display:grid;gap:4px;font-weight:600}.field>*{font-weight:400}
+.field input,.field select,.field textarea{width:100%;min-height:50px;padding:8px 14px;border:1px solid #d9a9b7;border-radius:var(--r);background:#fff;font-size:16px}
+.field .err{color:var(--accent-deep);font-size:14px}.field [aria-invalid=true]{border-color:var(--accent);border-width:2px}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after,::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none!important;transition:none!important}}

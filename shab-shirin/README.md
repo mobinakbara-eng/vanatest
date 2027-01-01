@@ -1,6 +1,7 @@
-# شب شیرین: نمونهٔ وبسایت مزون
+# فروشگاه شب شیرین
 
-- `index.html`، `style.css`، `app.js`: سایت و پرتال (`#portal`، رمز نمایشی ۱۴۰۵).
-- `node build.mjs` همه‌چیز را در `dist/shab-shirin.html` جمع می‌کند (یک فایل، بدون اینترنت هم باز می‌شود).
-- داده‌ها فعلاً در IndexedDB همان مرورگر می‌مانند و رمز امنیت واقعی ندارد. برای نسخهٔ اصلی، شیء `store` در `app.js` و ورود مدیر باید به سرور وصل شوند.
-- عکس‌های `img/` با هوش مصنوعی ساخته شده‌اند و نمونه‌اند. قلم‌ها: El Messiri و Estedad (مجوز OFL).
+- `public/` ریشهٔ وب (فروشگاه و پرتال)، `app/` کد سرور PHP، `data/` پایگاه داده (در گیت نیست).
+- `dist/shab-shirin-demo.html` نسخهٔ نمایشی در یک فایل؛ با `node build-demo.mjs` ساخته می‌شود. ورود پرتال نمایشی: admin و 1405.
+- نصب: `docs/INSTALL.fa.md`، بررسی فروشگاه‌ها: `docs/RESEARCH.fa.md`، قرارداد بخش‌ها: `docs/CONTRACT.md`.
+- آزمون‌ها: `bash tests/server/run.sh`، `node tests/admin/run.js`، `node tests/e2e.js`.
+- قلم‌ها: El Messiri و Estedad (مجوز OFL).

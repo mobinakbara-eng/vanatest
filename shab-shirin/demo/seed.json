@@ -1,0 +1,660 @@
+{
+ "note": "همه‌چیز در این فایل نمونه است: نام‌ها، قیمت‌ها و موجودی.",
+ "settings": {
+  "shop": {
+   "name": "شب شیرین",
+   "tagline": "مزون لباس زنانه در چالوس",
+   "phone": "",
+   "whatsapp": "",
+   "instagram": "",
+   "address": "",
+   "hours": "",
+   "map_url": "",
+   "enamad_id": "",
+   "enamad_code": ""
+  },
+  "shipping": [
+   {
+    "id": "post",
+    "name": "پست پیشتاز",
+    "note": "سراسر ایران، ۳ تا ۵ روز کاری",
+    "price": 90000,
+    "pay_on_delivery": false,
+    "needs_address": true
+   },
+   {
+    "id": "tipax",
+    "name": "تیپاکس",
+    "note": "هزینه را هنگام تحویل می‌پردازید",
+    "price": 0,
+    "pay_on_delivery": true,
+    "needs_address": true
+   },
+   {
+    "id": "pickup",
+    "name": "تحویل در مزون",
+    "note": "چالوس، با هماهنگی قبلی",
+    "price": 0,
+    "pay_on_delivery": false,
+    "needs_address": false
+   }
+  ],
+  "free_ship_over": 5000000,
+  "pay": {
+   "online": true,
+   "card": true,
+   "cod": false
+  },
+  "card": {
+   "number": "",
+   "holder": "",
+   "bank": ""
+  },
+  "return_days": 7,
+  "pages": {
+   "about": "شب شیرین یک مزون لباس زنانه در چالوس است. لباس‌ها را می‌توانید اینجا سفارش بدهید یا در مزون پرو کنید.",
+   "returns": "تا ۷ روز بعد از تحویل می‌توانید لباس را پس بدهید یا سایز آن را عوض کنید، به شرط آن‌که پوشیده نشده باشد و برچسبش سالم باشد.\n\nبرای شروع، کد سفارش را در واتساپ برای ما بفرستید.\n\nاگر ایراد از دوخت یا ارسال اشتباه باشد، هزینهٔ برگشت با مزون است.",
+   "privacy": "نام، شماره و نشانی شما فقط برای فرستادن سفارش نگه داشته می‌شود و به کسی فروخته نمی‌شود.\n\nپرداخت در صفحهٔ بانک انجام می‌شود و ما شمارهٔ کارت شما را نمی‌بینیم.",
+   "sizeguide": ""
+  }
+ },
+ "categories": [
+  {
+   "slug": "manto",
+   "name": "مانتو"
+  },
+  {
+   "slug": "dress",
+   "name": "پیراهن"
+  },
+  {
+   "slug": "blouse",
+   "name": "شومیز"
+  },
+  {
+   "slug": "formal",
+   "name": "مجلسی"
+  },
+  {
+   "slug": "scarf",
+   "name": "شال و روسری"
+  }
+ ],
+ "products": [
+  {
+   "slug": "linen-manto",
+   "name": "مانتو لینن جلو باز",
+   "cat": "manto",
+   "tone": "#e9b98f",
+   "colors": [
+    {
+     "name": "زردآلویی",
+     "hex": "#e9b98f"
+    },
+    {
+     "name": "سفید",
+     "hex": "#f4efe9"
+    },
+    {
+     "name": "پسته‌ای",
+     "hex": "#b9cf95"
+    }
+   ],
+   "variants": [
+    {
+     "color": "زردآلویی",
+     "size": "۳۸",
+     "stock": 3
+    },
+    {
+     "color": "زردآلویی",
+     "size": "۴۰",
+     "stock": 2
+    },
+    {
+     "color": "زردآلویی",
+     "size": "۴۲",
+     "stock": 4
+    },
+    {
+     "color": "زردآلویی",
+     "size": "۴۴",
+     "stock": 0
+    },
+    {
+     "color": "سفید",
+     "size": "۳۸",
+     "stock": 4
+    },
+    {
+     "color": "سفید",
+     "size": "۴۰",
+     "stock": 0
+    },
+    {
+     "color": "سفید",
+     "size": "۴۲",
+     "stock": 1
+    },
+    {
+     "color": "سفید",
+     "size": "۴۴",
+     "stock": 3
+    },
+    {
+     "color": "پسته‌ای",
+     "size": "۳۸",
+     "stock": 1
+    },
+    {
+     "color": "پسته‌ای",
+     "size": "۴۰",
+     "stock": 3
+    },
+    {
+     "color": "پسته‌ای",
+     "size": "۴۲",
+     "stock": 2
+    },
+    {
+     "color": "پسته‌ای",
+     "size": "۴۴",
+     "stock": 4
+    }
+   ],
+   "price": 2450000,
+   "old_price": null,
+   "desc": "سبک و خنک، با آستین راسته و دو جیب مخفی در درز پهلو.",
+   "fabric": "لینن شسته‌شده",
+   "care": "شست‌وشو با آب سرد، اتو با حرارت کم.",
+   "size_note": "قالب اندازهٔ معمول است.",
+   "featured": true
+  },
+  {
+   "slug": "satin-dress",
+   "name": "پیراهن ساتن بلند",
+   "cat": "dress",
+   "tone": "#d9527c",
+   "colors": [
+    {
+     "name": "گلی",
+     "hex": "#d9527c"
+    },
+    {
+     "name": "شیری",
+     "hex": "#f3e6d8"
+    }
+   ],
+   "variants": [
+    {
+     "color": "گلی",
+     "size": "۳۸",
+     "stock": 3
+    },
+    {
+     "color": "گلی",
+     "size": "۴۰",
+     "stock": 2
+    },
+    {
+     "color": "گلی",
+     "size": "۴۲",
+     "stock": 4
+    },
+    {
+     "color": "شیری",
+     "size": "۳۸",
+     "stock": 4
+    },
+    {
+     "color": "شیری",
+     "size": "۴۰",
+     "stock": 0
+    },
+    {
+     "color": "شیری",
+     "size": "۴۲",
+     "stock": 1
+    }
+   ],
+   "price": 3200000,
+   "old_price": null,
+   "desc": "قد بلند و یقهٔ گرد، با چرخش نرم در دامن.",
+   "fabric": "ساتن کرپ",
+   "care": "خشک‌شویی.",
+   "size_note": "قالب اندازهٔ معمول است.",
+   "featured": true
+  },
+  {
+   "slug": "bow-blouse",
+   "name": "شومیز یقه پاپیونی",
+   "cat": "blouse",
+   "tone": "#f2a7b5",
+   "colors": [
+    {
+     "name": "صورتی",
+     "hex": "#f2a7b5"
+    },
+    {
+     "name": "آبی روشن",
+     "hex": "#a9c8e6"
+    }
+   ],
+   "variants": [
+    {
+     "color": "صورتی",
+     "size": "۳۸",
+     "stock": 3
+    },
+    {
+     "color": "صورتی",
+     "size": "۴۰",
+     "stock": 2
+    },
+    {
+     "color": "صورتی",
+     "size": "۴۲",
+     "stock": 4
+    },
+    {
+     "color": "صورتی",
+     "size": "۴۴",
+     "stock": 0
+    },
+    {
+     "color": "آبی روشن",
+     "size": "۳۸",
+     "stock": 4
+    },
+    {
+     "color": "آبی روشن",
+     "size": "۴۰",
+     "stock": 0
+    },
+    {
+     "color": "آبی روشن",
+     "size": "۴۲",
+     "stock": 1
+    },
+    {
+     "color": "آبی روشن",
+     "size": "۴۴",
+     "stock": 3
+    }
+   ],
+   "price": 1380000,
+   "old_price": 1650000,
+   "desc": "پاپیون جدا می‌شود و بدون آن هم یقهٔ ساده دارد.",
+   "fabric": "کرپ حریر",
+   "care": "شست‌وشو با آب سرد، اتو با حرارت کم.",
+   "size_note": "قالب اندازهٔ معمول است.",
+   "featured": true
+  },
+  {
+   "slug": "velvet-formal",
+   "name": "لباس مجلسی مخمل",
+   "cat": "formal",
+   "tone": "#3f8f74",
+   "colors": [
+    {
+     "name": "زمردی",
+     "hex": "#3f8f74"
+    },
+    {
+     "name": "زرشکی",
+     "hex": "#a8324f"
+    }
+   ],
+   "variants": [
+    {
+     "color": "زمردی",
+     "size": "۳۸",
+     "stock": 3
+    },
+    {
+     "color": "زمردی",
+     "size": "۴۰",
+     "stock": 2
+    },
+    {
+     "color": "زمردی",
+     "size": "۴۲",
+     "stock": 4
+    },
+    {
+     "color": "زرشکی",
+     "size": "۳۸",
+     "stock": 4
+    },
+    {
+     "color": "زرشکی",
+     "size": "۴۰",
+     "stock": 0
+    },
+    {
+     "color": "زرشکی",
+     "size": "۴۲",
+     "stock": 1
+    }
+   ],
+   "price": 5600000,
+   "old_price": null,
+   "desc": "آستین بلند و قد تا زمین.",
+   "fabric": "مخمل کش",
+   "care": "خشک‌شویی.",
+   "size_note": "قالب اندازهٔ معمول است.",
+   "featured": true
+  },
+  {
+   "slug": "cotton-shawl",
+   "name": "شال نخی حاشیه‌دار",
+   "cat": "scarf",
+   "tone": "#f4c86a",
+   "colors": [
+    {
+     "name": "خردلی",
+     "hex": "#f4c86a"
+    },
+    {
+     "name": "یاسی",
+     "hex": "#cdb6e3"
+    },
+    {
+     "name": "پسته‌ای",
+     "hex": "#b9cf95"
+    }
+   ],
+   "variants": [
+    {
+     "color": "خردلی",
+     "size": "تک‌سایز",
+     "stock": 3
+    },
+    {
+     "color": "یاسی",
+     "size": "تک‌سایز",
+     "stock": 4
+    },
+    {
+     "color": "پسته‌ای",
+     "size": "تک‌سایز",
+     "stock": 1
+    }
+   ],
+   "price": 420000,
+   "old_price": null,
+   "desc": "روی سر سُر نمی‌خورد. اندازه ۷۰ در ۲۰۰ سانتی‌متر.",
+   "fabric": "نخ پنبه",
+   "care": "شست‌وشو با آب سرد، اتو با حرارت کم.",
+   "size_note": "۷۰ در ۲۰۰ سانتی‌متر.",
+   "featured": false
+  },
+  {
+   "slug": "pleated-manto",
+   "name": "مانتو پلیسه",
+   "cat": "manto",
+   "tone": "#8fb3d9",
+   "colors": [
+    {
+     "name": "آبی",
+     "hex": "#8fb3d9"
+    },
+    {
+     "name": "شیری",
+     "hex": "#f3e6d8"
+    }
+   ],
+   "variants": [
+    {
+     "color": "آبی",
+     "size": "۳۸",
+     "stock": 3
+    },
+    {
+     "color": "آبی",
+     "size": "۴۰",
+     "stock": 2
+    },
+    {
+     "color": "آبی",
+     "size": "۴۲",
+     "stock": 4
+    },
+    {
+     "color": "آبی",
+     "size": "۴۴",
+     "stock": 0
+    },
+    {
+     "color": "شیری",
+     "size": "۳۸",
+     "stock": 4
+    },
+    {
+     "color": "شیری",
+     "size": "۴۰",
+     "stock": 0
+    },
+    {
+     "color": "شیری",
+     "size": "۴۲",
+     "stock": 1
+    },
+    {
+     "color": "شیری",
+     "size": "۴۴",
+     "stock": 3
+    }
+   ],
+   "price": 2780000,
+   "old_price": 3100000,
+   "desc": "پلیسهٔ ثابت که با شست‌وشو باز نمی‌شود.",
+   "fabric": "کرپ پلیسه",
+   "care": "شست‌وشو با آب سرد، اتو با حرارت کم.",
+   "size_note": "قالب اندازهٔ معمول است.",
+   "featured": false
+  },
+  {
+   "slug": "flower-dress",
+   "name": "پیراهن گل‌دار نخی",
+   "cat": "dress",
+   "tone": "#a9c98a",
+   "colors": [
+    {
+     "name": "سبز",
+     "hex": "#a9c98a"
+    },
+    {
+     "name": "صورتی",
+     "hex": "#f2a7b5"
+    }
+   ],
+   "variants": [
+    {
+     "color": "سبز",
+     "size": "۳۸",
+     "stock": 3
+    },
+    {
+     "color": "سبز",
+     "size": "۴۰",
+     "stock": 2
+    },
+    {
+     "color": "سبز",
+     "size": "۴۲",
+     "stock": 4
+    },
+    {
+     "color": "سبز",
+     "size": "۴۴",
+     "stock": 0
+    },
+    {
+     "color": "صورتی",
+     "size": "۳۸",
+     "stock": 4
+    },
+    {
+     "color": "صورتی",
+     "size": "۴۰",
+     "stock": 0
+    },
+    {
+     "color": "صورتی",
+     "size": "۴۲",
+     "stock": 1
+    },
+    {
+     "color": "صورتی",
+     "size": "۴۴",
+     "stock": 3
+    }
+   ],
+   "price": 1950000,
+   "old_price": null,
+   "desc": "گل ریز، کمر کش، مناسب هر روز.",
+   "fabric": "نخ پنبه",
+   "care": "شست‌وشو با آب سرد، اتو با حرارت کم.",
+   "size_note": "کمی آزاد است؛ بین دو سایز، کوچک‌تر را بردارید.",
+   "featured": false
+  },
+  {
+   "slug": "silk-scarf",
+   "name": "روسری ابریشم",
+   "cat": "scarf",
+   "tone": "#ef8f6b",
+   "colors": [
+    {
+     "name": "مرجانی",
+     "hex": "#ef8f6b"
+    },
+    {
+     "name": "آبی",
+     "hex": "#8fb3d9"
+    }
+   ],
+   "variants": [
+    {
+     "color": "مرجانی",
+     "size": "تک‌سایز",
+     "stock": 3
+    },
+    {
+     "color": "آبی",
+     "size": "تک‌سایز",
+     "stock": 4
+    }
+   ],
+   "price": 890000,
+   "old_price": null,
+   "desc": "لبه دست‌دوز، ۹۰ در ۹۰ سانتی‌متر.",
+   "fabric": "ابریشم توییل",
+   "care": "شست‌وشو با دست.",
+   "size_note": "۹۰ در ۹۰ سانتی‌متر.",
+   "featured": false
+  },
+  {
+   "slug": "lace-formal",
+   "name": "لباس مجلسی گیپور",
+   "cat": "formal",
+   "tone": "#c9a3cf",
+   "colors": [
+    {
+     "name": "یاسی",
+     "hex": "#c9a3cf"
+    }
+   ],
+   "variants": [
+    {
+     "color": "یاسی",
+     "size": "۳۸",
+     "stock": 0
+    },
+    {
+     "color": "یاسی",
+     "size": "۴۰",
+     "stock": 0
+    },
+    {
+     "color": "یاسی",
+     "size": "۴۲",
+     "stock": 0
+    }
+   ],
+   "price": 6400000,
+   "old_price": null,
+   "desc": "آستر کامل، آستین گیپور، پشت دکمه‌دار.",
+   "fabric": "گیپور و کرپ",
+   "care": "خشک‌شویی.",
+   "size_note": "قالب اندازهٔ معمول است.",
+   "featured": false
+  },
+  {
+   "slug": "wide-blouse",
+   "name": "شومیز آستین پفی",
+   "cat": "blouse",
+   "tone": "#f0d9a8",
+   "colors": [
+    {
+     "name": "کره‌ای",
+     "hex": "#f0d9a8"
+    },
+    {
+     "name": "سفید",
+     "hex": "#f4efe9"
+    }
+   ],
+   "variants": [
+    {
+     "color": "کره‌ای",
+     "size": "۳۸",
+     "stock": 3
+    },
+    {
+     "color": "کره‌ای",
+     "size": "۴۰",
+     "stock": 2
+    },
+    {
+     "color": "کره‌ای",
+     "size": "۴۲",
+     "stock": 4
+    },
+    {
+     "color": "سفید",
+     "size": "۳۸",
+     "stock": 4
+    },
+    {
+     "color": "سفید",
+     "size": "۴۰",
+     "stock": 0
+    },
+    {
+     "color": "سفید",
+     "size": "۴۲",
+     "stock": 1
+    }
+   ],
+   "price": 1240000,
+   "old_price": null,
+   "desc": "پف نرم در آستین و مچ دکمه‌دار.",
+   "fabric": "پوپلین نخی",
+   "care": "شست‌وشو با آب سرد، اتو با حرارت کم.",
+   "size_note": "قالب اندازهٔ معمول است.",
+   "featured": false
+  }
+ ],
+ "coupons": [
+  {
+   "code": "SHIRIN10",
+   "type": "percent",
+   "value": 10,
+   "min": 1000000,
+   "max_uses": 100,
+   "expires": null,
+   "active": true
+  }
+ ]
+}
