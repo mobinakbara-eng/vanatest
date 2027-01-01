@@ -63,7 +63,7 @@ const cover=(p,tone,size='thumb')=>p.photos?.[0]?`<img src="${esc(p.photos[0][si
 /* ---------- تکه‌های مشترک ---------- */
 const I={bag:'<path d="M5 8h14l1 13H4zM8.500 8V6.500a3.500 3.500 0 017 0V8"/>',find:'<circle cx="11" cy="11" r="6.500"/><path d="M16 16l5 5"/>',menu:'<path d="M3 7h18M3 12h18M3 17h18"/>',x:'<path d="M5 5l14 14M19 5L5 19"/>'};
 const ico=k=>`<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.700" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${I[k]}</svg>`;
-const price=p=>`<span class="price">${p.old_price>p.price?`<s>${fa(p.old_price)}</s> `:''}${toman(p.price)}</span>`;
+const price=p=>`<span class="price">${p.old_price>p.price?`<s>${fa(p.old_price)}</s> `:''}<span>${toman(p.price)}</span></span>`;
 const card=p=>`<a class="card" href="${to('p',p.slug)}" data-p="${esc(p.id)}"><span class="pic">${cover(p)}${p.sold_out?'<span class="tag">ناموجود</span>':p.old_price>p.price?`<span class="tag off">${fa(Math.round(100-p.price/p.old_price*100))}٪ تخفیف</span>`:''}</span>
   <b>${esc(p.name)}</b>${price(p)}<span class="dots" aria-label="${fa(p.colors.length)} رنگ">${p.colors.map(c=>`<i data-bg="${hex(c.hex)}" title="${esc(c.name)}"></i>`).join('')}</span></a>`;
 const paint=(r=document)=>$$('[data-bg]',r).forEach(e=>e.style.backgroundColor=e.dataset.bg);
@@ -93,21 +93,32 @@ const contact=()=>{const s=B.settings.shop,w=waLink('سلام، سؤالی دا�
   if(https(s.map_url))r.push(`<a href="${esc(s.map_url)}" target="_blank" rel="noopener">مسیر روی نقشه</a>`);
   return r.join('')||(DEMO?'<p>نشانی، ساعت کار و شماره‌ها را از پرتال وارد کنید.</p>':'<p>چالوس</p>')};
 
+/* ---------- دسته‌ها: پارچهٔ آویزان، نوار متر، قرقره ---------- */
+const look=c=>{const ps=B.products.filter(p=>p.cat_id===c.id),p=ps[0]||{slug:c.slug,name:c.name,fabric:'',tone:['#f2a7b5','#e9b98f','#b9cf95','#f4c766'][hash(c.slug)%4]},w=weave(p,p.tone);
+  return{p,svg:`<svg class="fab" aria-hidden="true"><defs>${w.d}</defs><rect width="100%" height="100%" fill="url(#${w.id})"/></svg>`,sub:ps.length?`${fa(ps.length)} لباس، از ${toman(Math.min(...ps.map(p=>p.price)))}`:'به‌زودی'}};
+const tape=`<div class="tape" aria-hidden="true"><svg width="4800" height="46">${Array.from({length:301},(_,i)=>`<path d="M${i*16} 0v${i%5?9:i%10?15:20}"/>`).join('')}${Array.from({length:30},(_,i)=>`<text x="${(30-i)*160-8}" y="37">${fa((i+1)*10)}</text>`).join('')}</svg></div>`;
+const hue=h=>{const[a,b,c]=[1,3,5].map(i=>parseInt(hex(h).substr(i,2),16)/255),x=Math.max(a,b,c),d=x-Math.min(a,b,c);return d<.09?9-x:((x===a?(b-c)/d+6:x===b?(c-a)/d+2:(a-b)/d+4)%6)};
+const spools=()=>{const m=new Map();B.products.forEach(p=>p.colors.forEach(c=>{if(p.variants.some(v=>v.color===c.name&&v.stock>0))m.set(c.name,{h:hex(c.hex),n:(m.get(c.name)?.n||0)+1})}));if(m.size<3)return'';
+  return`<section class="spoolsec"><div class="wrap"><h2>با رنگ پیدا کنید</h2></div><div class="spools">${[...m].sort((a,b)=>hue(a[1].h)-hue(b[1].h)).map(([n,c])=>{const hi=mix(c.h,'#ffffff',.38),lo=mix(c.h,'#7a1744',.26);
+    return`<button type="button" data-color="${esc(n)}"><svg viewBox="0 0 110 170" aria-hidden="true"><path class="tail" d="M84 112c16 8 4 26-8 24s-6-18 6-14 14 26 2 46" fill="none" stroke="${c.h}" stroke-width="3" stroke-linecap="round" pathLength="1"/><rect x="24" y="30" width="62" height="86" rx="5" fill="${c.h}"/><rect x="31" y="30" width="13" height="86" fill="${hi}"/><rect x="71" y="30" width="15" height="86" rx="4" fill="${lo}" fill-opacity=".55"/><path class="wind" d="${Array.from({length:12},(_,i)=>`M24 ${36+i*7}l62 -5`).join('')}" stroke="${lo}" stroke-width="1.6" stroke-opacity=".75"/><path d="M16 22q0-8 8-8h62q8 0 8 8v9H16zM16 115h78v9q0 8-8 8H24q-8 0-8-8z" fill="#ffe0c2"/><path d="M16 26h78v5H16zM16 125h78q-1 7-8 7H24q-7 0-8-7z" fill="#eebd92"/><ellipse cx="55" cy="14" rx="9" ry="2.500" fill="#b9795a"/></svg><b>${esc(n)}</b><span>${fa(c.n)} لباس</span></button>`}).join('')}</div></section>`};
+
 /* ---------- صفحه‌ها ---------- */
 const V={};
 V.home=()=>{const s=B.settings,feat=B.products.filter(p=>p.featured),list=(feat.length?feat:B.products).slice(0,4),rest=B.products.filter(p=>!list.includes(p)).slice(0,4);
   const post=s.shipping.find(x=>x.needs_address),pick=s.shipping.find(x=>!x.needs_address);
   return{html:`<section class="hero"><canvas id="silk" aria-hidden="true"></canvas><div class="wrap"><h1>${esc(s.shop.name||'شب شیرین')}</h1><p>${esc(s.shop.tagline)}. آنلاین سفارش بدهید یا بیایید و پرو کنید.</p><a class="btn" href="${to('all')}">دیدن لباس‌ها</a></div></section>
-  <section class="rack" aria-label="دسته‌ها">${B.categories.map((c,i)=>{const p=B.products.find(p=>p.cat_id===c.id)||{slug:c.slug,name:c.name,fabric:'',tone:'#f2a7b5'},w=weave(p,p.tone);
-    return`<a href="${to('c',c.slug)}"><svg aria-hidden="true"><defs>${w.d}</defs><rect width="100%" height="100%" fill="url(#${w.id})"/></svg><span><b>${esc(c.name)}</b>${fa(B.products.filter(p=>p.cat_id===c.id).length)} لباس</span></a>`}).join('')}</section>
+  <section class="rail" aria-label="دسته‌ها"><canvas aria-hidden="true"></canvas><div class="rack">${B.categories.map(c=>{const k=look(c);
+    return`<a class="cloth" href="${to('c',c.slug)}" data-cat="${esc(c.slug)}">${k.svg}<span><b>${esc(c.name)}</b>${k.sub}</span></a>`}).join('')}</div></section>
+  ${tape}<div class="sewn"><svg class="thread" aria-hidden="true"></svg>
   <section class="wrap sec"><div class="row"><h2>انتخاب مزون</h2><a href="${to('all')}">دیدن همه</a></div><div class="grid">${list.map(card).join('')}</div></section>
   <section class="facts"><div class="wrap">
     ${post?`<div><h3>ارسال</h3><p>${esc(post.name)}: ${esc(post.note)}.${s.free_ship_over?` برای خرید بالای ${toman(s.free_ship_over)} رایگان.`:''}</p></div>`:''}
     ${s.return_days?`<div><h3>${fa(s.return_days)} روز فرصت تعویض</h3><p>اگر اندازه نبود، سایز را عوض کنید یا پس بدهید. <a href="${to('returns')}">شرایط</a></p></div>`:''}
     ${pick?`<div><h3>پرو در مزون</h3><p>آنلاین انتخاب کنید و در چالوس تحویل بگیرید.</p></div>`:''}</div></section>
-  ${rest.length?`<section class="wrap sec"><div class="row"><h2>لباس‌های دیگر</h2><a href="${to('all')}">دیدن همه</a></div><div class="grid">${rest.map(card).join('')}</div></section>`:''}`,after:silk}};
+  ${rest.length?`<section class="wrap sec"><div class="row"><h2>لباس‌های دیگر</h2><a href="${to('all')}">دیدن همه</a></div><div class="grid">${rest.map(card).join('')}</div></section>`:''}
+  ${spools()}</div>`,after(r){silk();drape(r);sew(r);const sp=$('.spools',r);if(sp)sp.onclick=e=>{const b=e.target.closest('[data-color]');if(!b)return;F={size:'',color:b.dataset.color,stock:false,sort:'new',q:''};keepF=1;go(to('all'))}}}};
 
-let F={size:'',color:'',stock:false,sort:'new',q:''};
+let keepF=0,F={size:'',color:'',stock:false,sort:'new',q:''};
 const list=(cat)=>{
   const base=B.products.filter(p=>!cat||p.cat_id===cat.id),sizes=[...new Set(base.flatMap(p=>p.variants.map(v=>v.size)))].sort((a,b)=>latin(a).localeCompare(latin(b),undefined,{numeric:true})),cols=new Map(base.flatMap(p=>p.colors.map(c=>[c.name,c.hex])));
   if(F.size&&!sizes.includes(F.size))F.size='';if(F.color&&!cols.has(F.color))F.color='';
@@ -116,14 +127,14 @@ const list=(cat)=>{
       return q.every(w=>hay.includes(w))&&(!F.stock||!p.sold_out)&&(!(F.size||F.color)||p.variants.some(v=>(!F.size||v.size===F.size)&&(!F.color||v.color===F.color)&&(!F.stock||v.stock>0)))});
     return F.sort==='low'?r.sort((a,b)=>a.price-b.price):F.sort==='high'?r.sort((a,b)=>b.price-a.price):r};
   const grid=()=>{const r=sel();return`<p class="n" role="status">${fa(r.length)} لباس${F.q?` برای «${esc(F.q)}»`:''}</p><div class="grid">${r.map(card).join('')}</div>${r.length?'':`<div class="nores"><p>با این انتخاب‌ها لباسی پیدا نشد.</p><button class="btn soft" data-clear>پاک کردن فیلترها</button></div>`}`};
-  return{title:cat?cat.name:'همهٔ لباس‌ها',html:`<section class="wrap list"><h1>${esc(cat?cat.name:'همهٔ لباس‌ها')}</h1>
-  <nav class="chips" aria-label="دسته‌ها"><a href="${to('all')}"${cat?'':' aria-current="page"'}>همه</a>${B.categories.map(c=>`<a href="${to('c',c.slug)}"${cat?.id===c.id?' aria-current="page"':''}>${esc(c.name)}</a>`).join('')}</nav>
+  return{title:cat?cat.name:'همهٔ لباس‌ها',html:`${cat?`<section class="rail wide"><canvas aria-hidden="true"></canvas><div class="rack"><div class="cloth" data-cat="${esc(cat.slug)}">${look(cat).svg}<span><h1>${esc(cat.name)}</h1>${look(cat).sub}</span></div></div></section>`:''}<section class="wrap list">${cat?'':'<h1>همهٔ لباس‌ها</h1>'}
+  <nav class="chips" aria-label="دسته‌ها"><a href="${to('all')}"${cat?'':' aria-current="page"'}>همه</a>${B.categories.map(c=>`<a href="${to('c',c.slug)}"${cat?.id===c.id?' aria-current="page"':''}>${look(c).svg}${esc(c.name)}</a>`).join('')}</nav>
   <form class="filters" role="search"><label class="q">${ico('find')}<input id="f-q" type="search" placeholder="جست‌وجو در لباس‌ها" aria-label="جست‌وجو" value="${esc(F.q)}"></label>
   <label><select id="f-size" aria-label="سایز"><option value="">همهٔ سایزها</option>${sizes.map(s=>`<option${s===F.size?' selected':''}>${esc(s)}</option>`).join('')}</select></label>
   <label><select id="f-color" aria-label="رنگ"><option value="">همهٔ رنگ‌ها</option>${[...cols.keys()].map(s=>`<option${s===F.color?' selected':''}>${esc(s)}</option>`).join('')}</select></label>
   <label><select id="f-sort" aria-label="ترتیب">${[['new','ترتیب مزون'],['low','ارزان‌ترین'],['high','گران‌ترین']].map(([k,n])=>`<option value="${k}"${k===F.sort?' selected':''}>${n}</option>`).join('')}</select></label>
   <label class="tick"><input type="checkbox" id="f-stock"${F.stock?' checked':''}>فقط موجودها</label></form><div id="res">${grid()}</div></section>`,
-  after(r){const f=$('.filters',r),up=()=>{F={q:$('#f-q').value,size:$('#f-size').value,color:$('#f-color').value,sort:$('#f-sort').value,stock:$('#f-stock').checked};$('#res').innerHTML=grid();paint(r)};
+  after(r){const f=$('.filters',r),up=()=>{F={q:$('#f-q').value,size:$('#f-size').value,color:$('#f-color').value,sort:$('#f-sort').value,stock:$('#f-stock').checked};$('#res').innerHTML=grid();paint(r);hang(r)};drape(r);
     f.oninput=up;f.onsubmit=e=>{e.preventDefault();document.activeElement.blur()};
     $('#res').onclick=e=>{if(e.target.closest('[data-clear]')){F={size:'',color:'',stock:false,sort:'new',q:''};render()}};
     if(list.focus){list.focus=0;$('#f-q').focus()}}}};
@@ -260,15 +271,93 @@ const silk=()=>{const cv=$('#silk');if(!cv)return;const gl=cv.getContext('webgl'
   cv.addEventListener('webglcontextlost',()=>{dead=true;cv.classList.remove('on')});
   stopSilk=()=>{dead=true;ro.disconnect();io.disconnect();document.removeEventListener('visibilitychange',wake);gl.getExtension('WEBGL_lose_context')?.loseContext();stopSilk=()=>{}}};
 
+/* ---------- پارچه‌های آویزان: هر دسته یک پارچهٔ زنده که با انگشت و اسکرول تکان می‌خورد ---------- */
+let stopDrape=()=>{};
+const sew2d=(el,w,h,img,name,sub,i)=>{ /* طرح، لبه، گیره و نوشته روی یک بوم؛ بعد بافت پارچه می‌شود */
+  const c=document.createElement('canvas'),x=c.getContext('2d'),k=Math.min(2,1100/w);c.width=w*k;c.height=h*k;x.scale(k,k);
+  const pins=Math.max(3,Math.round(w/110)),a=14,b=w-14,top=26,g=(b-a)/(pins-1),end=h-22,tone=img.tone;
+  x.beginPath();x.moveTo(a-8,top);x.lineTo(a,top-3);for(let n=0;n<pins-1;n++)x.quadraticCurveTo(a+g*(n+.5),top+22,a+g*(n+1),top-3);x.lineTo(b+8,top);x.lineTo(w-6,end);
+  const kind=i%3,m=Math.round(w/(kind===1?30:15)),q=(w-12)/m;for(let n=0;n<m;n++){const r=w-6-n*q;kind===1?x.arc(r-q/2,end,q/2,0,Math.PI):(x.lineTo(r-q/2,end+(kind?0:9)),x.lineTo(r-q,end))}x.closePath();
+  x.save();x.clip();x.drawImage(img,0,0,w,h);x.fillStyle='#ffffff38';x.fillRect(0,0,w,top+26);x.strokeStyle='#ffffffb0';x.lineWidth=2;x.setLineDash([9,7]);x.beginPath();x.moveTo(0,end-16);x.lineTo(w,end-16);x.moveTo(0,top+27);x.lineTo(w,top+27);x.stroke();x.restore();
+  if(kind===2){x.strokeStyle=mix(tone,'#7a1744',.15);x.lineWidth=2;x.beginPath();for(let r=9;r<w-6;r+=7){x.moveTo(r,end-1);x.lineTo(r+(r%3-1),h-3)}x.stroke()}
+  for(let n=0;n<pins;n++){const r=a+g*n;x.fillStyle='#a31245';x.beginPath();x.roundRect(r-4.500,top-9,9,20,3);x.fill();x.lineWidth=3.500;x.strokeStyle='#a31245';x.beginPath();x.arc(r,11,8.500,0,7);x.stroke()}
+  const L=[1,3,5].map(n=>parseInt(hex(tone).substr(n,2),16)),dark=L[0]*.3+L[1]*.59+L[2]*.11<150;
+  x.direction='rtl';x.textAlign='center';x.textBaseline='alphabetic';x.fillStyle=dark?'#fff':'#5a1436';let f=Math.min(h*.36,96);x.font=`600 ${f}px Messiri`;f*=Math.min(1,w*.8/x.measureText(name).width);x.font=`600 ${f}px Messiri`;const y=w>h?h*.6:h*.56;x.fillText(name,w/2,y);
+  x.font=`600 ${w<230?15:17}px Estedad`;x.fillText(sub,w/2,y+Math.max(34,f*.55));return c};
+const drape=root=>{const box=$('.rail',root),cv=$('canvas',box||document.createElement('i'));if(!cv)return;
+  const gl=cv.getContext('webgl',{alpha:true,antialias:true,premultipliedAlpha:true});if(!gl)return;
+  const Z=`precision highp float;uniform float T,P,F,G,A,S;uniform vec2 M;
+  float Z(vec2 u){float k=.12+.88*u.y;float f=.6*sin(u.x*F+P+.6*sin(u.y*3.+T*.6+P))+.24*sin(u.x*F*2.3-P*2.+T*.45);
+    float w=(.34+S)*sin(u.y*5.5-T*1.8+u.x*2.5+P);vec2 d=(u-M)*vec2(A,1.);return (f+w)*k+G*1.5*exp(-dot(d,d)*16.)*min(1.,u.y*5.);}`;
+  const sh=(t,x)=>{const o=gl.createShader(t);gl.shaderSource(o,x);gl.compileShader(o);return o},p=gl.createProgram();
+  gl.attachShader(p,sh(gl.VERTEX_SHADER,Z+`attribute vec2 a;uniform vec2 R;uniform vec4 B;uniform float W,D,L,O;varying vec2 u;
+  void main(){u=a;float z=Z(a),v=a.y,s=1.+.045*L;vec2 q=vec2((a.x-.5)*B.z*s,v*B.w*D*(1.+.03*L));
+    q.x+=sin(W)*B.w*D*pow(v,1.5)+z*5.*min(1.,v*4.);q.y*=mix(1.,cos(W),.8);q.y+=z*v*5.;
+    q+=vec2(B.x+B.z*.5,B.y)+O*vec2(-10.,14.)*(.3+v);gl_Position=vec4(q.x/R.x*2.-1.,1.-q.y/R.y*2.,0.,1.);}`));
+  gl.attachShader(p,sh(gl.FRAGMENT_SHADER,Z+`uniform sampler2D I;uniform float O;varying vec2 u;
+  void main(){vec4 c=texture2D(I,u);if(O>.5){gl_FragColor=vec4(.48,.09,.27,1.)*c.a*.13;return;}
+    float e=.004,x=(Z(u+vec2(e,0.))-Z(u-vec2(e,0.)))/(2.*e),y=(Z(u+vec2(0.,e))-Z(u-vec2(0.,e)))/(2.*e);
+    float l=clamp(x/F*.42-y*.03,-.6,.6);
+    vec3 k=c.rgb*(1.+l*.62)+c.a*pow(max(l,0.),2.)*.5;gl_FragColor=vec4(min(k,vec3(c.a)),c.a);}`));
+  gl.linkProgram(p);if(!gl.getProgramParameter(p,gl.LINK_STATUS))return;gl.useProgram(p);
+  const nx=26,ny=30,v=[],ix=[];for(let y=0;y<=ny;y++)for(let x=0;x<=nx;x++)v.push(x/nx,y/ny);for(let y=0;y<ny;y++)for(let x=0;x<nx;x++){const a=y*(nx+1)+x,b=a+nx+1;ix.push(a,b,a+1,a+1,b,b+1)}
+  gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(v),gl.STATIC_DRAW);gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,new Uint16Array(ix),gl.STATIC_DRAW);
+  const at=gl.getAttribLocation(p,'a');gl.enableVertexAttribArray(at);gl.vertexAttribPointer(at,2,gl.FLOAT,false,0,0);gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);
+  const U={};for(const n of'TPFGASMRBWDLOI')U[n]=gl.getUniformLocation(p,n);
+  const C=$$('.cloth',box).map((el,i)=>({el,i,w:0,h:0,ang:0,vel:0,g:0,lift:0,mx:.5,my:.5,x:null,tex:null,cat:B.categories.find(c=>c.slug===el.dataset.cat)}));
+  let raf=0,last=0,seen=false,dead=false,born=0,hot=null,px=null,sy=scrollY,cw=0,ch=0,job=0;
+  const textures=async()=>{const me=++job;await Promise.all([document.fonts.load('600 60px Messiri','مانتو'),document.fonts.load('600 17px Estedad','لباس')]).catch(()=>{});
+    for(const c of C){const w=c.el.clientWidth,h=c.el.clientHeight;if(c.tex&&Math.abs(w-c.w)<2&&Math.abs(h-c.h)<2)continue;const k=look(c.cat),W=weave(k.p,k.p.tone),q=1.35;
+      const im=new Image();im.src='data:image/svg+xml,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="${w*2}" height="${h*2}" viewBox="0 0 ${w/q} ${h/q}"><defs>${W.d}</defs><rect width="100%" height="100%" fill="url(#${W.id})"/></svg>`);
+      try{await im.decode()}catch{return}if(dead||me!==job)return;im.tone=k.p.tone;c.w=w;c.h=h;c.tex??=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,c.tex);gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,true);
+      gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,sew2d(c.el,w,h,im,c.cat.name,k.sub,c.i));for(const[a,b]of[[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE],[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR]])gl.texParameteri(gl.TEXTURE_2D,a,b)}
+    box.classList.add('live');wake();if(calm)draw(4000)};
+  const draw=n=>{const dt=Math.min(.033,(n-last)/1000||.016);last=n;const o=cv.getBoundingClientRect(),dy=scrollY-sy;sy=scrollY;if(!born)born=n;
+    gl.viewport(0,0,cv.width,cv.height);gl.clear(gl.COLOR_BUFFER_BIT);gl.uniform2f(U.R,cw,ch);gl.uniform1f(U.T,calm?4:n/1000%2000);
+    for(const c of C){const b=c.el.getBoundingClientRect();c.b=b;const moved=c.x===null?0:b.left-c.x;c.x=b.left;
+      c.vel+=-moved*.055+Math.max(-50,Math.min(50,dy))*(c.i%2?1:-1)*.006;c.vel+=(-46*c.ang-3.1*c.vel)*dt;c.ang=Math.max(-.3,Math.min(.3,c.ang+c.vel*dt));const on=c===hot?1:0;c.g+=(on-c.g)*.1;c.lift+=(on-c.lift)*.12}
+    for(const c of[...C].sort((a,b)=>a.lift-b.lift)){if(!c.tex||c.b.right<-80||c.b.left>innerWidth+80)continue;const t=calm?1:Math.max(0,Math.min(1,(n-born-c.i*110)/1250)),D=t===1?1:1-Math.pow(2,-9*t)*Math.cos(t*9);
+      gl.bindTexture(gl.TEXTURE_2D,c.tex);gl.uniform4f(U.B,c.b.left-o.left,c.b.top-o.top,c.w,c.h);gl.uniform1f(U.P,c.i*1.9+.7);gl.uniform1f(U.F,Math.max(11,c.w/17));gl.uniform1f(U.A,c.w/c.h);gl.uniform1f(U.G,c.g);gl.uniform1f(U.S,Math.min(.9,Math.abs(c.vel)*.6));
+      gl.uniform2f(U.M,c.mx,c.my);gl.uniform1f(U.W,c.ang);gl.uniform1f(U.D,D);gl.uniform1f(U.L,c.lift);for(const q of[1,0]){gl.uniform1f(U.O,q);gl.drawElements(gl.TRIANGLES,ix.length,gl.UNSIGNED_SHORT,0)}}};
+  const loop=n=>{raf=0;if(dead||!seen||document.hidden)return;raf=requestAnimationFrame(loop);draw(n)};
+  const wake=()=>{if(!raf&&!calm&&!dead&&seen&&box.classList.contains('live')){last=performance.now();sy=scrollY;raf=requestAnimationFrame(loop)}};
+  const size=()=>{const d=Math.min(devicePixelRatio||1,2);cw=Math.max(1,cv.clientWidth);ch=Math.max(1,cv.clientHeight);cv.width=cw*d;cv.height=ch*d;textures()};
+  const ro=new ResizeObserver(size),io=new IntersectionObserver(e=>{seen=e[0].isIntersecting;wake()},{rootMargin:'60px'});ro.observe(cv);io.observe(cv);document.addEventListener('visibilitychange',wake);
+  box.onpointermove=e=>{const el=e.target.closest('.cloth'),c=C.find(c=>c.el===el);if(c?.b){c.mx=(e.clientX-c.b.left)/c.b.width;c.my=(e.clientY-c.b.top)/c.b.height;if(px!==null&&e.pointerType==='mouse')c.vel+=Math.max(-40,Math.min(40,e.clientX-px))*.012}hot=c||null;px=e.clientX};
+  box.onpointerleave=box.onpointercancel=()=>{hot=null;px=null};box.addEventListener('focusin',e=>{hot=C.find(c=>c.el===e.target&&e.target.matches(':focus-visible'))||null});box.addEventListener('focusout',()=>{hot=null});
+  if(calm)$('.rack',box).onscroll=()=>draw(4000);
+  cv.addEventListener('webglcontextlost',()=>{dead=true;box.classList.remove('live')});
+  stopDrape=()=>{dead=true;ro.disconnect();io.disconnect();document.removeEventListener('visibilitychange',wake);gl.getExtension('WEBGL_lose_context')?.loseContext();stopDrape=()=>{}}};
+
+/* ---------- نخ و سوزن: درز بخش‌ها با اسکرول دوخته می‌شود؛ نوار متر هم با آن می‌لغزد ---------- */
+let stopSew=()=>{};
+const sew=root=>{const box=$('.sewn',root),sv=$('.thread',root),tp=$('.tape svg',root);if(!box)return;let path,mask,ndl,len=0,Y=[],cur=0,goal=0,raf=0,top0=0,tapeY=0;
+  const build=()=>{const W=box.clientWidth,H=box.clientHeight,g=Math.max(9,Math.min(34,W*.022)),cuts=$$(':scope>section',box).slice(1).map(x=>x.offsetTop);let right=true,d=`M${W-g} 0`,y=0;
+    for(const c of cuts){const a=right?W-g:g,b=right?g:W-g,m=W/2,k=right?-1:1,r=Math.min(46,W*.07);d+=`L${a} ${c-60}C${a} ${c-8} ${a+k*30} ${c} ${a+k*90} ${c}L${m} ${c}c${k*r*1.6} 0 ${k*r*1.6} ${-r*1.5} 0 ${-r*1.5}s${-k*r*1.6} ${r*1.5} 0 ${r*1.5}L${b-k*90} ${c}C${b-k*30} ${c} ${b} ${c+8} ${b} ${c+60}`;right=!right;y=c}
+    d+=`L${right?W-g:g} ${H-30}`;sv.setAttribute('viewBox',`0 0 ${W} ${H}`);
+    sv.innerHTML=`<mask id="sewm" maskUnits="userSpaceOnUse" x="0" y="0" width="${W}" height="${H}"><path d="${d}" fill="none" stroke="#fff" stroke-width="14"/></mask><path d="${d}" fill="none" stroke="#c81e58" stroke-width="3" stroke-dasharray="13 9" stroke-linecap="round" mask="url(#sewm)"/><g><path d="M4 0C-6 -4.500 -40 -3 -52 0C-40 3 -6 4.500 4 0z" transform="translate(50 0)" fill="#85506a"/><path d="M3 0h9" stroke="#fff" stroke-width="2.200" stroke-linecap="round"/></g>`;
+    mask=$('mask path',sv);ndl=$('g',sv);len=mask.getTotalLength();mask.style.strokeDasharray=len;Y=[];let hi=0;for(let i=0;i<=240;i++){hi=Math.max(hi,mask.getPointAtLength(len*i/240).y);Y.push(hi)}
+    const o=box.getBoundingClientRect();top0=o.top+scrollY;if(tp)tapeY=tp.parentElement.getBoundingClientRect().top+scrollY;cur=Math.min(cur,len);aim();put()};
+  const aim=()=>{const y=scrollY+innerHeight*.68-top0;let i=Y.findIndex(v=>v>=y);goal=calm||i<0?len:y<=0?0:len*i/240;if(tp&&!calm)tp.style.transform=`translateX(${Math.max(-900,Math.min(900,(scrollY+innerHeight/2-tapeY)*.55))}px)`;if(!raf)raf=requestAnimationFrame(step)};
+  const put=()=>{mask.style.strokeDashoffset=len-cur;const a=mask.getPointAtLength(Math.max(0,cur-3)),b=mask.getPointAtLength(Math.min(len,cur+3));ndl.setAttribute('transform',`translate(${b.x} ${b.y}) rotate(${Math.atan2(b.y-a.y,b.x-a.x)*57.296})`)};
+  const step=()=>{raf=0;if(!box.isConnected)return;cur=calm?goal:cur+(goal-cur)*.085;if(Math.abs(goal-cur)<1)cur=goal;put();if(cur!==goal)raf=requestAnimationFrame(step)};
+  const ro=new ResizeObserver(build);ro.observe(box);addEventListener('scroll',aim,{passive:true});
+  stopSew=()=>{ro.disconnect();removeEventListener('scroll',aim);cancelAnimationFrame(raf);stopSew=()=>{}}};
+
+/* کارت‌ها وقتی دیده می‌شوند یک بار از سنجاق تاب می‌خورند؛ قبل از آن هم دیده می‌شوند */
+const swing=new IntersectionObserver(es=>es.forEach((e,i)=>{if(!e.isIntersecting)return;swing.unobserve(e.target);e.target.style.setProperty('--d',i*90+'ms');e.target.classList.add('drop')}),{threshold:.15});
+const hang=r=>{swing.disconnect();if(!calm)$$('.card:not(.drop),.spools button',r).forEach(c=>swing.observe(c))};
+const halt=()=>{stopSilk();stopDrape();stopSew()};
+
 /* ---------- نمایش ---------- */
 let turn=0,prev='';
 const render=async(top)=>{const n=++turn,w=where();$$('dialog[open]').forEach(d=>d.close());
   const P=$('#portal');if(DEMO&&P){const adm=w.v==='admin',was=!P.hidden;P.hidden=!adm;for(const s of['#head','#app','#foot'])$(s).hidden=adm;
-    if(adm){stopSilk();document.title='پرتال';scrollTo(0,0);window.Portal.shopHref='#home';return window.Portal.mount(P)}if(was){window.Portal.unmount();await load();frame()}}
-  if(w.v==='c'&&w.a!==prev.a||w.v==='all'&&prev.v&&!['all','p'].includes(prev.v)&&!list.focus)F={...F,size:'',color:''};
+    if(adm){halt();document.title='پرتال';scrollTo(0,0);window.Portal.shopHref='#home';return window.Portal.mount(P)}if(was){window.Portal.unmount();await load();frame()}}
+  if(w.v==='c'&&w.a!==prev.a||w.v==='all'&&prev.v&&!['all','p'].includes(prev.v)&&!list.focus&&!keepF)F={...F,size:'',color:''};keepF=0;
   let r;try{r=await(Object.hasOwn(V,w.v)?V[w.v](w.a,w.t,w):null)}catch(e){if(e?.status===undefined)console.error(e);r={title:'پیدا نشد',html:empty(e?.status===404||e?.status===401?'این سفارش پیدا نشد':'صفحه باز نشد',esc(e?.status!==undefined?e.message:'دوباره امتحان کنید.'),`<a class="btn" href="${to('track')}">پیگیری سفارش</a>`)}}
   if(n!==turn)return;r=r||{title:'پیدا نشد',html:empty('این صفحه پیدا نشد','شاید لباس از سایت برداشته شده باشد.')};
-  const put=()=>{stopSilk();if(top)$('#toast').classList.remove('on');const a=$('#app');a.innerHTML=r.html;a.dataset.v=w.v;paint(a);r.after?.(a);document.title=(r.title?r.title+' | ':'')+(B.settings.shop.name||'شب شیرین');
+  const put=()=>{halt();if(top)$('#toast').classList.remove('on');const a=$('#app');a.innerHTML=r.html;a.dataset.v=w.v;paint(a);r.after?.(a);hang(a);document.title=(r.title?r.title+' | ':'')+(B.settings.shop.name||'شب شیرین');
     $$('#head nav a').forEach(x=>x.toggleAttribute('data-on',x.getAttribute('href')===(w.v==='c'?to('c',w.a):w.v==='all'?to('all'):'-')));if(top)scrollTo({top:0,behavior:'instant'})};
   const src=top&&prev&&w.v==='p'&&!calm?$(`.card[href="${CSS.escape(to('p',w.a))}"] .pic`):null;prev=w;
   if(top&&document.startViewTransition&&!calm&&!document.hidden){if(src)src.style.viewTransitionName='cloth';
@@ -281,7 +370,7 @@ document.addEventListener('click',e=>{const c=e.target.closest('[data-copy]');
   if(a&&'skip'in a.dataset){e.preventDefault();const m=$('#app');m.tabIndex=-1;m.focus();return}
   if(a?.dataset.a==='bag'&&where().v!=='cart'&&where().v!=='checkout'){e.preventDefault();return openBag()}
   if(a?.dataset.a==='find'){list.focus=1;if(['all','c'].includes(where().v)){list.focus=0;$('#f-q').focus()}else go(to('all'));return}
-  if(a?.dataset.a==='menu'){const d=$('#drawer');d.className='side start';d.innerHTML=`<div class="dh"><span class="logo"><i></i>${esc(B.settings.shop.name)}</span><button class="ib" data-x aria-label="بستن">${ico('x')}</button></div><nav class="mm"><a href="${to('all')}">همهٔ لباس‌ها</a>${B.categories.map(c=>`<a href="${to('c',c.slug)}">${esc(c.name)}</a>`).join('')}</nav><nav class="mm small"><a href="${to('track')}">پیگیری سفارش</a>${Object.entries(PAGES).map(([k,n])=>`<a href="${to(k)}">${n}</a>`).join('')}</nav>`;d.onclick=e=>{if(e.target===d||e.target.closest('[data-x],a'))d.close()};d.showModal();return}
+  if(a?.dataset.a==='menu'){const d=$('#drawer');d.className='side start';d.innerHTML=`<div class="dh"><span class="logo"><i></i>${esc(B.settings.shop.name)}</span><button class="ib" data-x aria-label="بستن">${ico('x')}</button></div><nav class="mm"><a href="${to('all')}">همهٔ لباس‌ها</a>${B.categories.map(c=>`<a href="${to('c',c.slug)}">${look(c).svg}${esc(c.name)}</a>`).join('')}</nav><nav class="mm small"><a href="${to('track')}">پیگیری سفارش</a>${Object.entries(PAGES).map(([k,n])=>`<a href="${to(k)}">${n}</a>`).join('')}</nav>`;d.onclick=e=>{if(e.target===d||e.target.closest('[data-x],a'))d.close()};d.showModal();return}
   if(DEMO||e.defaultPrevented||e.button||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;
   const l=e.target.closest('a[href^="/"]');if(l&&!l.target&&!/^\/(admin|setup|uploads)/.test(l.getAttribute('href'))){e.preventDefault();go(l.getAttribute('href'))}});
 addEventListener(DEMO?'hashchange':'popstate',()=>render(DEMO));
